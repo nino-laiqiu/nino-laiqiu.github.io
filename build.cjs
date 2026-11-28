@@ -460,6 +460,10 @@ function main() {
   for (const tag of tags) {
     for (let n = 2; n <= 6; n++) redirects.push([`tags/${tag.slug}/page/${n}`, `/tags/${tag.slug}/`]);
   }
+  // 三篇 SQL 拆分稿曾短暂上线，合订后统一跳回合集
+  for (const slug of ['SQL-Basics-Cookbook', 'SQL-Practice', 'SQL-Warehouse-Report']) {
+    redirects.push([`2024/01/01/${slug}`, '/2024/01/01/SQL-Notes/']);
+  }
   for (const [from, to] of redirects) writeRedirect(from, to);
 
   // 旧站 search.xml（Hexo 本地搜索格式）

@@ -1,11 +1,2561 @@
 ---
-title: "SQL 练习题合集（1—31）"
+title: "SQL 笔记合集：速查、练习题与数仓报表"
 date: 2024-01-01T10:00:00+08:00
-permalink: "2024/01/01/SQL-Practice"
+permalink: "2024/01/01/SQL-Notes"
 categories: ["Data Analysis", "SQL"]
-tags: ["SQL","Practice"]
-summary: "31 组 SQL 练习题：从基础查询、窗口函数，到连续登录、留存、拉链表这些经典题。"
+tags: ["SQL","Cookbook","Practice","Data Warehouse"]
+summary: "37 章 SQL 笔记：基础与 Cookbook、31 组练习题、数仓报表与快手面试题，一次性收在一篇里。"
 ---
+# 练习提纲与总结
+
+### 提纲
+SQL题的练习
+注意spark-SQL 和 HQL语法的区别
+学习SQL中的技巧
+训练一下
+
+练习题来自网络和leedcode
+还有把hive的复习纲要上面的函数与练习题都练习一遍
+把数仓SQL题再写一遍
+一共大致200道SQL题争取一个月内完成!!!!!
+
+### 把一些反馈记录下来
+2-3
+1.写了30道SQL题发现的问题是懒惰,执行出错急于看答案,对于一些不会的题目脑子里没有印象,我应该再写一遍,继续总结.大部分题目都是简单题,我要做的是不会写的题目要有思路,而不是寻求答案,暂且,还有实践的空间
+
+2-10
+2.写了100道SQL题,发现leedcode的题目过于简单,比较难的题目就是题目难理解的题目了,
+这些题目中,比较难的题目的解决思想有构造一个辅助表,0与union all row_number结合构造0-max的数,在having中使用聚合函数进行判断,构造一个tag,等量代换的解决方法,还有一个就是case when的巧妙应用,在leedcode篇章我会进行说明,还有要重点关注一类题型分类讨论:我对这类题目比较生疏
+把题目刷完要注意结合实际业务对SQL进行复习和精进
+
+2-11
+3.leedcode全部的题目刷完,下一步梳理错题与总结SQL题的解题思路和方法
+leedcode的高频题还没再写一遍:
+下一个阶段的任务是
+1.如上,继续发掘leedcode习题,完成高频题
+2.写一篇博客总结SQL题的解题方法(2月底完成)
+3.把牛客网错题总结一下,把互联网50题在写一遍,把数仓项目的SQL再写一遍
+
+2-20
+4.10天后我再一次写SQL题,这次写了20道题,梳理了一下了牛客网的题目,感觉进步很大,但是对having过滤的使用不够清晰,对序列号的处理不够清晰......
+
+3-21
+一个月后,基本上各种SQL题都做过了,提供一些较难的SQL题类型:left join 和 join 的选择问题,事实上并不简单,行转列/列转行的问题,涉及split,炸裂函数的使用我认为是较难的题目,以及复杂类型的处理:array/struct/map等处理起来还是细节性质的,最后是SQL中的数据倾斜问题应该怎么避免,SQL结构的优化问题
+
+5-30
+发现在SQL的处理上遇到了一些瓶颈了,对数据还是不怎么敏感,以及对时间的处理不是很擅长
+最近要读一点数据分析的书籍了
+
+8-12
+SQL处理是掌握了,目前主要就是整理SQL与分类,上班其实没有什么SQL上的难点,主要就是对业务的理解,以及使用SQL来解决问题,因此下一步的重点是治理
+我尝试一些SQL的优化方法,但是并没有取得什么关键的效果,知道和使用其实相差很大的
+
+10-30
+要关注一些多join连接的性能问题,高枚举值的Join连接性能问题
+要关注一些sql的参数设置优化性能
+
+2022-02-15
+1. 归因分析，漏斗分析，路径分析的设计方案
+2. 大表join大表的加速方案
+3. 加速明细表去重的问题
+4. 加速高基数维度的查询问题
+
+### 把一些知识点记录下来
+1.sum() 窗口自连接的实现
+2.行转列的操作
+3.avg() sum() 等窗口函数在同一个select中开窗,大小不同有妙用,解决了group by 字段维度不一致时要join的问题
+4.注意null的处理,我要总结一下,还是不太明白
+5.row_number() 和dense_rank() 的效率
+6.中位数求法的妙用,使用两个序列函数asc desc来实现:题目:给定数字的频率查询中位数
+7.union 和 or 哪个的效率高
+8.SQL中,去重有哪些优化的方法
+9.位运算的使用
+10 where联合字段的使用
+11.max等聚合函数与group by获取最大值的问题,使用窗口函数,或使用子查询获取每个组内的最大值,外边where联合字段查询并列情况
+12.all关键字的使用
+13.信息min/sum的开窗与题意的结合
+14.注意没有主键情况下 != 尽量转化为 not in 等(采坑)
+15.辨析left join 中条件过滤 on和where的区别
+16.count():求1,id,出现的id出现的次数,不包含0
+17.联合去重distinct 
+18.distinct与count()一起用采坑
+19.分类讨论的解决方法
+20.辅助表的构造方法
+21.使用自连接,解决等量代换的问题
+22.采用一个组内全局的count来获取,top问题
+23.mysql中的function
+24.hive中的分位函数和桶函数
+25.14天趋势计算
+26.同比计算的通用式
+27.除数/被除数=0 的解决思路
+28.数据倾斜的定位和真正的优化
+29.同比报表化的SQL逻辑
+30.不同计算引擎在null/0/NAN处理一致性方案
+### 把一些总结记录下来
+
+问题1:自连接问题
+sum() 窗口的解决思路
+序列函数(rank等) 实现思路
+分组topN不用窗口怎么写
+
+问题2:重点题
+多条件过滤,总结篇第一题
+用户购买平台
+hapaer平台
+查询球队积分
+
+问题3:递归的问题
+
+问题4.标签的问题
+
+问题5.用基本的SQL语法来替换函数
+
+问题6.多map嵌套下的同比计算解决方案
+
+# Cookbook：SQL 写法速查
+
+>总结的挺好的复制一下吧........
+
+## 一.检索记录
+
+### 1.1 从表中检索所有行和列
+
+需要检索所有列，一般是直接用"*"来代表
+需要注意如果是查看数据库中的数据可以用 星号来代替，如果是代码中，最好将每个列都列明，方便后面引用列。
+
+代码:
+
+```sql
+select * from emp
+
+```
+
+### 1.2 从表中检索部分行
+
+使用where子句可以指定要保留哪些行。
+
+例如要查看部门编号为10的所有员工:
+
+```sql
+select * from emp where deptno = 10
+
+```
+
+### 1.3 查找满足多个条件的行
+
+使用 where子句以及 OR 和 AND 子句。
+
+例如，如果要查找部门10中所有员工，且有提成的员工
+
+```sql
+select *
+  from emp
+ where deptno = 20
+   and comm is not null
+
+```
+
+### 1.4 从表中检索部分列
+
+指定感兴趣的列。
+
+例如，如果只查看员工的名字、部门号和工资
+
+```sql
+select ename,deptno,sal
+  from emp
+
+```
+
+### 1.5 为列取有意义的名称
+
+要改变查询结果列名,可以按这种格式使用AS关键字: 原名 AS 新名(一些数据库可以省略AS)
+
+```sql
+select sal as salary, comm as commission
+  from emp
+
+```
+
+### 1.6 在where子句中引用取别名的列
+
+[MySQL在where子句中引用取别名的列](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F107937828)
+
+### 1.7 连接列值
+
+[MySQL 连接列值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F107950271)
+
+### 1.8 在select语句中使用条件逻辑
+
+使用CASE 表达式 直接在 SELECT 语句中执行条件逻辑。
+
+需求: 要产生一个结果集如果一个员工工资小于2000美金，就返回消息"UNDERPAID"，如果大于等于4000美金，就返回消息"OVERPAID",如果在这两者之间，就返回"OK".
+
+```sql
+select ename, sal,
+       case when sal <= 2000 then 'UNDERPAID'
+            when sal >= 4000 then 'OVERPAID'
+            else 'OK'
+        end as status
+  from  emp
+
+```
+
+### 1.9 限制返回行数
+
+限制查询中返回的行数，这里不关心顺序，返回任何n行都行。
+
+```sql
+select * from emp limit 5
+
+```
+
+### 1.10 从表中随机返回n行数据
+
+[从表中随机返回n行数据](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108321768)
+
+### 1.11 查找空值
+
+要查找某列值为空的所有行。
+
+要确定值是否为空，必须使用 IS NULL
+
+```sql
+select * from emp where comm is null
+
+```
+
+### 1.12 将空值转为实际值
+
+在一些行中包含空值，需要使用非空值来代替这些空值。
+
+使用coalesce函数用实际的值替换控制,coalesce函数有1个或多个参数，改函数返回第一个非空值。
+
+```sql
+select coalesce(comm,0) from emp
+
+```
+
+### 1.13 按模式搜索
+
+需求: 在部门10和部门20，需要返回名字中有一个 "I" 或者职务(job title)中带有 "ER" 的员工。
+
+使用LIKE运算符和SQL通配符"%"
+
+```sql
+select ename, job
+  from emp
+ where deptno in (10,20)
+   and (ename like '%I' or job like '%ER')
+```
+
+<meta charset="utf-8">
+
+## 二.查询结果排序
+
+### 2.1 以指定的次序返回查询结果
+
+需求: 显示部门10中员工名字、职位和工资，并按照工资的升序排列。
+
+使用ORDER BY 子句可以对结果集进行排序。解决方案按SAL升序对行进行排列。
+默认情况下，ORDER BY以升序方式排列，因此ASC子句是可选的。DESC表示降序排列。
+
+```sql
+select ename, job, sal
+  from emp
+ where deptno = 10
+ order by sal asc;
+
+-- 等同于
+select ename, job, sal
+  from emp
+ where deptno = 10
+ order by 3 asc;
+
+```
+
+### 2.2 按多个字段排序
+
+需求: 在EMP表中，首先按照DEPTNO的升序排序行，然后按照工资的降序排列。
+
+在ORDER BY子句中列出不同的排序列，使用逗号分隔:
+
+```sql
+select empno,deptno,sal,ename,job
+  from emp
+ order by deptno, sal desc
+
+```
+
+### 2.3 按子串排序
+
+需求: 按字符串的某一部分对查询结果集排序，要从EMP表中返回员工名字和职位，并且按照职位字段的最后两个字符排序。
+
+在ORDER BY子句中使用SUBSTR函数:
+
+```sql
+select ename,job
+  from emp
+ order by substr(job,length(job)-2)
+
+```
+
+### 2.4 处理排序的空值
+
+需求: 在EMP中根据COMM排序结果。但是，这个字段可以有空值，需要指定是否将空值排在最后。
+
+```sql
+select ename,sal,comm
+  from (
+select ename,sal,comm,
+       case when comm is null then 0 else 1 end as is_null
+  from emp
+       ) x
+ order by is_null,comm desc
+
+```
+
+### 2.5 根据数据项的键排序
+
+[MySQL根据数据项的键排序](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108337872)
+
+## 三.操作多个表
+
+### 3.1 记录集的叠加
+
+需求: 要将来自多个表的数据组织到一起，就想将一个结果集叠加到另一个上面一样。这些表不必有相同的关机子，但是，他们对应累的数据类型应相同。
+
+例如，要显示EMP表部门10中员工的名字和部门编号，以及DEPT表中每个部门的名字和部门编号。
+
+使用集合操作 UNION ALL把多个表中的行组合到一起
+
+```sql
+select ename as ename_and_dname, deptno
+  from emp
+ where deptno = 10
+union all
+select '----------', null
+union all
+select dname,deptno
+  from dept
+
+```
+
+### 3.2 组合相关的行
+
+需求: 多个表有一些相同的列，或有些列的值相同，要通过连接这些列得到结果。
+
+例如:要显示部门10中所有员工的名字，以及每个员工所在部门的工作地点，这些数据存储在两个独立的表中
+
+```sql
+select e.ename, d.loc
+  from emp e, dept d
+ where e.deptno = d.deptno
+   and e.deptno = 10;
+
+-- 等同于
+select e.ename, d.loc
+  from emp e
+ inner join dept d
+ on e.deptno = d.deptno
+ where e.deptno = 10;
+
+```
+
+**讨论**
+该解决方案是连接的一种，更准确地说是等值连接,这是内连接(inner join)的一种类型。
+连接操作会将来自两个表的行组合到一个表中。等值连接的嵌套条件是相同条件。
+
+从概念上来说，要得到连接的结果集，首先要创建from子句后列出的表的笛卡尔积(所有可能的情况)
+
+```sql
+select e.ename, d.loc,
+       e.deptno as emp_deptno,
+       d.deptno as dept_deptno
+  from emp e, dept d
+ where e.deptno = 10
+
+```
+
+笛卡尔积:
+
+```sql
+mysql> select e.ename, d.loc,
+    ->        e.deptno as emp_deptno,
+    ->        d.deptno as dept_deptno
+    ->   from emp e, dept d
+    ->  where e.deptno = 10;
++--------+----------+------------+-------------+
+| ename  | loc      | emp_deptno | dept_deptno |
++--------+----------+------------+-------------+
+| CLARK  | NEW YORK |         10 |          10 |
+| KING   | NEW YORK |         10 |          10 |
+| MILLER | NEW YORK |         10 |          10 |
+| CLARK  | DALLAS   |         10 |          20 |
+| KING   | DALLAS   |         10 |          20 |
+| MILLER | DALLAS   |         10 |          20 |
+| CLARK  | CHICAGO  |         10 |          30 |
+| KING   | CHICAGO  |         10 |          30 |
+| MILLER | CHICAGO  |         10 |          30 |
+| CLARK  | BOSTON   |         10 |          40 |
+| KING   | BOSTON   |         10 |          40 |
+| MILLER | BOSTON   |         10 |          40 |
++--------+----------+------------+-------------+
+12 rows in set (0.01 sec)
+
+```
+
+这将返回表EMP部门10中所有员工，以及DEPT的所有部门。
+然后，在WHERE子句的表达式中使用 e.deptno 和 d.deptno 来限制结果集，只返回EMP.DEPTNo和DEPT.DEPTNO相等的那些行。
+
+```sql
+select e.ename, d.loc
+  from emp e, dept d
+ where e.deptno = d.deptno
+   and e.deptno = 10;
+
+```
+
+测试记录:
+
+```sql
+mysql> select e.ename, d.loc
+    ->   from emp e, dept d
+    ->  where e.deptno = d.deptno
+    ->    and e.deptno = 10;
++--------+----------+
+| ename  | loc      |
++--------+----------+
+| CLARK  | NEW YORK |
+| KING   | NEW YORK |
+| MILLER | NEW YORK |
++--------+----------+
+3 rows in set (0.00 sec)
+
+mysql>
+
+```
+
+### 3.3 在两个表中查找相同的行
+
+需求:
+查找两个表中共同行，但有多列可以用来连接这两个表。
+
+```sql
+create view v_test2
+as
+select ename,job,sal
+  from emp
+ where job = 'CLERK'
+
+```
+
+要返回正确的结果，必须按所有必要的列进行连接。或者，如果不想进行连接，也可以使用子查询 in 。
+
+```sql
+select e.ename,e.job,e.sal
+  from emp e,v_test2 v
+ where e.ename = v.ename
+   and e.job = v.job
+   and e.sal = v.sal;
+
+select ename,job,sal
+  from emp
+ where (ename,job,sal) in
+ (select ename,job,sal from v_test2);
+
+```
+
+### 3.4 从一个表中找到另一个表中没有的值
+
+需求:
+要从一个表(称为源表)中查找在另一目标表中不存在的值。
+
+例如，要从表DEPT中查找在表EMP中不存在的数据的所有部门。
+在示例数据库中，DEPTNO值为40的记录在表EMP中不存在。
+
+MySQL可以使用not in
+
+```sql
+select deptno
+  from dept
+ where deptno not in (select deptno from emp);
+
+```
+
+**不过not in 存在一个问题**
+如果not in 后面的结果集中有null的话，前面的查询结果会返回所有的值。
+
+```sql
+select deptno
+  from dept 
+ where deptno not in (10 ,20, null);
+
+```
+
+测试记录:
+
+```sql
+mysql> select deptno
+    ->   from dept
+    ->  where deptno not in (10 ,20, null);
+Empty set (0.00 sec)
+
+mysql>
+
+```
+
+deptno not in (10,20,null)等同于:
+not (deptno = 10 or deptno = 50 or deptno = null)
+
+(false or fasle or null) 最后的结果为null，所以不会有什么输出
+
+**此时可以把not in 改为not exists可以避免上述问题**
+
+```sql
+select deptno
+  from dept d
+ where not exists (select 1 from emp e where e.deptno = d.deptno );
+
+```
+
+### 3.5 在一个表中查找与其它表不匹配的记录
+
+需求:
+对于具有相同关键字的两个表，要在一个表中查找与另外一个表中不匹配的行。
+例如: 要查找没有支援的部门
+
+解决方案:
+首先返回一个表中的所有行,以及另一个表中与公共列匹配的行或不存在匹配行，然后，仅保留不匹配的行。
+
+```sql
+select d.*
+  from dept d
+  left join emp e
+  on (d.deptno = e.deptno)
+ where e.deptno is null;
+
+```
+
+### 3.6 像查询中增加连接而不影响其它连接
+
+emp_bonus表:
+
+```sql
+create table emp_bonus(empno int,received date,type int);
+
+insert into emp_bonus(empno,received,type) values (7369,'2005-03-14',1);
+insert into emp_bonus(empno,received,type) values (7900,'2005-03-14',2);
+insert into emp_bonus(empno,received,type) values (7788,'2005-03-14',3);
+
+```
+
+问题:
+已经有了一个查询可以返回所需要的值，还需要得到其他信息，但当加入这些信息时，发现原始结果集中的数据有丢失。
+
+例如，要返回所有的员工信息、他们工作部门的地点及所获得的奖励。
+要求将每个员工说获得的奖励的日期列加入到结果数据中，但是连接到emp_bonus表后，所返回的记录数要比所希望的要少，因为并不是每个员工都有奖励。
+
+```sql
+select e.ename, d.loc
+  from emp e, dept d
+ where e.deptno = d.deptno;
+
+```
+
+解决方案:
+可以使用外连接来获取这些附加的信息，并且原始查询中的数据不会丢失。
+
+```sql
+select e.ename, d.loc,eb.received
+  from emp e
+ inner join dept d
+   on e.deptno = d.deptno
+ left join emp_bonus eb
+   on e.empno = eb.empno
+ order by 2;
+
+```
+
+其实也可以使用标量子查询
+
+```sql
+select e.ename, 
+       d.loc,
+       (select eb.received from emp_bonus eb where eb.empno = e.empno) as received
+  from emp e, dept d
+ where e.deptno = d.deptno
+ order by 2;
+
+```
+
+### 3.7 检测两个表中是否有相同数据
+
+[检测两个表中是否有相同数据](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108355792)
+
+### 3.8 识别和消除笛卡尔积
+
+需求:
+要返回在部门10中每个员工的姓名，以及部门的工作地点
+
+```sql
+select e.ename, d.loc
+  from emp e, dept d
+ where e.deptno = 10
+
+```
+
+测试记录:
+
+```sql
+mysql> select e.ename, d.loc
+    ->   from emp e, dept d
+    ->  where e.deptno = 10;
++--------+----------+
+| ename  | loc      |
++--------+----------+
+| CLARK  | NEW YORK |
+| KING   | NEW YORK |
+| MILLER | NEW YORK |
+| CLARK  | DALLAS   |
+| KING   | DALLAS   |
+| MILLER | DALLAS   |
+| CLARK  | CHICAGO  |
+| KING   | CHICAGO  |
+| MILLER | CHICAGO  |
+| CLARK  | BOSTON   |
+| KING   | BOSTON   |
+| MILLER | BOSTON   |
++--------+----------+
+12 rows in set (0.00 sec)
+
+```
+
+可以看到多了很多不必要的输出，因为忘记写表连接条件了
+emp表4条记录，dept表3条记录，笛卡尔积产生的数据就是4*3=12条
+
+其实真正需要的输出是4条
+
+解决方案:
+在from子句对表进行连接来返回正确的结果集:
+
+```sql
+select e.ename, d.loc
+  from emp e, dept d
+ where e.deptno = 10
+   and d.deptno = e.deptno;
+
+```
+
+### 3.9 聚集与连接
+
+emp_bonus表:
+
+```sql
+create table emp_bonus(empno int,received date,type int);
+
+insert into emp_bonus(empno,received,type) values (7934,'2005-03-17',1);
+insert into emp_bonus(empno,received,type) values (7934,'2005-09-15',2);
+insert into emp_bonus(empno,received,type) values (7839,'2005-09-15',3);
+insert into emp_bonus(empno,received,type) values (7782,'2005-09-15',1);
+
+```
+
+需求:
+要在包含多个表的查询中执行聚集运算，要确保表间连接不能使聚集运算发生错误。
+
+例如，要查找在部门10中所有员工的工资合计和奖金合计。由于有些员工的工资的奖金纪录不止一条，在表EMP表EMP_BONUS之间做连接会导致聚集函数SUM算得的值错误。
+
+解决方案:
+当处理聚集与连接混合操作时，一定要小心。如果连接产生重复行，可以有两种方法来避免聚集函数计算错误:
+
+方法1：
+只要在调用聚集函数时使用关键字DISTINCT，这样每个值只能参与计算一次
+
+方法2：
+在进行连接操作前前先执行聚集操作(在内联视图中)，这样，因为聚集计算已经在进行连接前完成了，所以可以避免聚集函数计算有误，可以规避此类问题。
+
+方法1使用distinct，个人感觉存在问题，如果真有不同员工的工资相同，会少计算了
+
+```sql
+select  deptno,
+        sum(distinct sal) as total_sal,
+        sum(bonus) as total_bonus
+  from  (
+select  e.empno,
+        e.ename,
+        e.sal,
+        e.deptno,
+        e.sal* case when eb.type = 1 then 0.1 when eb.type =2 then 0.2 else 0.3 end as bonus
+  from  emp e, emp_bonus eb
+ where  e.empno = eb.empno
+   and  e.deptno = 10
+) x
+ group by deptno;
+
+```
+
+方法2在表连接在聚集运算之前
+
+```sql
+select d.deptno,
+       d.total_sal,
+       sum(e.sal*case when eb.type = 1 then 0.1 when eb.type =2 then 0.2 else 0.3 end) as bonus
+  from emp e,
+       emp_bonus eb,
+       (
+select deptno, sum(sal) as total_sal
+  from emp
+ where deptno = 10
+ group by deptno
+       ) d
+ where e.deptno = d.deptno
+   and e.empno = eb.empno
+ group by d.deptno,d.total_sal; 
+
+```
+
+### 3.10 聚集与外连接
+
+emp_bonus表:
+
+```sql
+create table emp_bonus(empno int,received date,type int);
+
+insert into emp_bonus(empno,received,type) values (7934,'2005-03-17',1);
+insert into emp_bonus(empno,received,type) values (7934,'2005-09-15',2);
+
+```
+
+方法1使用distinct，个人感觉存在问题，如果真有不同员工的工资相同，会少计算了
+
+```sql
+select  deptno,
+        sum(distinct sal) as total_sal,
+        sum(bonus) as total_bonus
+  from  (
+select  e.empno,
+        e.ename,
+        e.sal,
+        e.deptno,
+        e.sal* case when eb.type = 1 then 0.1 when eb.type =2 then 0.2 when eb.type =3 then 0.3 end as bonus
+  from  emp e
+  left join emp_bonus eb
+    on  e.empno = eb.empno
+  where 1 = 1
+   and  e.deptno = 10
+) x
+ group by deptno;
+
+```
+
+方法2在表连接在聚集运算之前
+
+```sql
+select d.deptno,
+       d.total_sal,
+       sum(e.sal*case when eb.type = 1 then 0.1 when eb.type =2 then 0.2 else 0.3 end) as bonus
+  from emp e,
+       emp_bonus eb,
+       (
+select deptno, sum(sal) as total_sal
+  from emp
+ where deptno = 10
+ group by deptno
+       ) d
+ where e.deptno = d.deptno
+   and e.empno = eb.empno
+ group by d.deptno,d.total_sal; 
+
+```
+
+### 3.11 从多个表中返回丢失的数据
+
+此处解决方案是full out join全连接
+
+参考之前写的表连接的blog:
+[MySQL表连接小结](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F106348552)
+
+### 3.12 在运算和比较时使用null值
+
+需求:
+NULL值永远不会等于或不等于任何值，也不等于NULL值自己，但是需要像计算真实值一样计算可为空的返回值。
+
+例如，需要在表EMP中查出所有比"WARD"提成(COMM)低的员工，提成为NULL(空)的员工也应当包括在其中。
+
+解决方案:
+使用COALESCE函数将NULL值转换为一个可以用来作为标准值进行比较的真实值:
+
+```sql
+select ename,comm
+  from emp
+ where coalesce(comm,0) < ( select comm
+                             from  emp
+                            where  ename = 'WARD'）
+```
+
+<meta charset="utf-8">
+
+## 四.插入、更新与删除
+
+### 4.1 插入新纪录
+
+需求:
+像表中插入一条新的记录。
+
+例如，要想DEPT表中插入一条新的记录。其中，DEPTNO值为50、DNAME的值为"PROGRAMMING"、LOC的值为"BALTIMORE"
+
+解决方案:
+使用VALUES子句的INSERT语句来插入一行:
+
+```sql
+insert into dept (deptno,dname,loc)
+ values (50,'PROGRAMMING','BALTIMORE');
+
+```
+
+对于MySQL，可以选择一次插入一行，或者用多个值列表一次插入多行:
+
+```sql
+/* multi row insert */
+insert into dept (deptno,dname,loc)
+ values (1,'A','B'),
+        (2,'C','D');
+
+```
+
+### 4.2 插入默认值
+
+需求:
+定义表时可以为某些列定义默认值。现要以默认值插入一行，而无需指定各列的值。
+
+```sql
+create table D (id int default 0,name varchar(20));
+
+```
+
+解决方案:
+插入语句可以直接用default或者不指定
+
+```sql
+insert into D (id, name) values (default, 'test1');
+insert into D (name) values ('test2');
+
+```
+
+### 4.3 使用NULL代替默认值
+
+需求:
+在一个定义了默认值的列插入数据，并且需要不管该列的默认值是什么，都将该列值设为null
+
+```sql
+create table D ( id int default 0, name varchar(10));
+
+```
+
+解决方案:
+可以在值列表中明确地指定NULL值
+
+```sql
+insert into d (id, name) values (null, 'test3');
+
+```
+
+### 4.4 从一个表向另外的表中复制行
+
+```sql
+create table DEPT_EAST like dept;
+
+```
+
+需求:
+要使用查询从一个表中向另外的表中富支行。该查询可能非常复杂，也可能非常简单，但是最终是需要将查询的结果插入到其它的表中。
+
+例如,要将表dept中的行复制到表DEPT_EAST中。
+
+解决方案:
+说使用的方法就是在INSERT语句后面紧跟一个用来产生说要插入的行的查询:
+
+```sql
+insert into dept_east(deptno, dname,loc)
+select deptno,dname,loc
+  from dept
+ where loc in ('NEW YORK','BOSTON');
+
+```
+
+### 4.5 复制表定义
+
+需求:
+要创建新表，该表与已有表的列设置相同。
+
+例如，想要创建一个DEPT表的副本，名为DEPT_1,但只是想复杂表结构而不想要复制源表中的记录。
+
+解决方案:
+可以使用CTAS命令，也可以使用like命令
+
+```sql
+create table dept_1 as select * from dept where 1 = 0;
+
+create table dept_2 like dept;
+
+```
+
+查看表结构:
+
+```sql
+mysql> show create table dept_1\G
+*************************** 1. row ***************************
+       Table: dept_1
+Create Table: CREATE TABLE `dept_1` (
+  `deptno` int NOT NULL,
+  `dname` varchar(14) DEFAULT NULL,
+  `loc` varchar(13) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql> show create table dept_2\G
+*************************** 1. row ***************************
+       Table: dept_2
+Create Table: CREATE TABLE `dept_2` (
+  `deptno` int NOT NULL,
+  `dname` varchar(14) DEFAULT NULL,
+  `loc` varchar(13) DEFAULT NULL,
+  PRIMARY KEY (`deptno`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+1 row in set (0.00 sec)
+
+mysql>
+
+```
+
+### 4.6 一次性向多个表中插入记录
+
+目前MySQL还不支持此功能
+
+目前Oracle、DB2、Hive支持此功能，但是实现方式不同。
+
+### 4.7 阻止对某几列插入
+
+[阻止对某几列插入](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108375548)
+
+### 4.8 在表中编辑纪录
+
+问题:
+要修改表中某写(或全部)行的值。
+
+例如，可能想要将部门20中所有员工的工资增加10%。
+
+解决方案:
+使用Update语句来修改数据库表中已有行。
+
+```sql
+update emp
+   set sal = sal * 1.1
+  where deptno = 20;
+
+```
+
+### 4.9 当相应行存在时更新
+
+```sql
+create table emp_bonus(empno int,received date,type int);
+
+insert into emp_bonus(empno,received,type) values (7369,'2005-03-14',1);
+insert into emp_bonus(empno,received,type) values (7900,'2005-03-14',2);
+insert into emp_bonus(empno,received,type) values (7788,'2005-03-14',3);
+
+```
+
+问题:
+仅当另一个表中相应的行存在时，更新某表中的一些行。
+
+例如，如果表emp_bonus中存在某位员工，则要将该员工的工资增加20%(在表emp中)。
+
+解决方案:
+可以在where子句中结合子查询使用
+
+```sql
+update emp
+   set sal = sal* 1.2
+ where empno in (select empno from emp_bonus);
+
+```
+
+### 4.10 用其它表中的值更新
+
+[用其它表中的值更新](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108397868)
+
+### 4.11 合并记录
+
+目前只有Oracle的merge语句可以解决此类问题。
+MySQL暂不支持此类需求。
+
+### 4.12 从表中删除所有记录
+
+```sql
+delete from emp;
+
+```
+
+### 4.13 删除指定记录
+
+```sql
+delete from emp where deptno = 10;
+
+```
+
+### 4.14 删除单个记录
+
+从表中删除单个记录，一般需要找到表的主键列，然后根据主键列进行删除。
+
+```sql
+delete from emp where empno = 7369;
+
+```
+
+### 4.15 删除违反参照完整性的记录
+
+例如，需要删除emp表中deptno在dept表中不存在的记录。
+
+此时可以使用not exists来解决。
+
+```sql
+delete from emp
+ where not exists (
+   select 1 from dept 
+     where dept.deptno = emp.deptno
+   );
+
+```
+
+### 4.16 删除重复记录
+
+```sql
+create table test_repeat(id int,name varchar(20),mobile varchar(20));
+
+insert into test_repeat(id ,name, mobile) values (1,'A','123456');
+insert into test_repeat(id ,name, mobile) values (2,'B','123456');
+insert into test_repeat(id ,name, mobile) values (3,'C','123456');
+insert into test_repeat(id ,name, mobile) values (4,'A','123456');
+insert into test_repeat(id ,name, mobile) values (5,'A','123456');
+insert into test_repeat(id ,name, mobile) values (6,'B','123456');
+
+```
+
+需要删除重复记录，此时可以根据其它列进行分组，然后保留主键id列最大的一条记录。
+
+```sql
+delete from test_repeat
+  where id not in 
+      ( select max_id from 
+      (  select max(id) as max_id from test_repeat group by name,mobile) tmp );
+
+```
+
+测试记录:
+
+```sql
+mysql> select * from test_repeat;
++------+------+--------+
+| id   | name | mobile |
++------+------+--------+
+|    1 | A    | 123456 |
+|    2 | B    | 123456 |
+|    3 | C    | 123456 |
+|    4 | A    | 123456 |
+|    5 | A    | 123456 |
+|    6 | B    | 123456 |
++------+------+--------+
+6 rows in set (0.00 sec)
+mysql> delete from test_repeat
+    ->   where id not in
+    ->       ( select max_id from
+    ->       (  select max(id) as max_id from test_repeat group by name,mobile) tmp );
+Query OK, 3 rows affected (0.01 sec)
+
+mysql> select * from test_repeat;
++------+------+--------+
+| id   | name | mobile |
++------+------+--------+
+|    3 | C    | 123456 |
+|    5 | A    | 123456 |
+|    6 | B    | 123456 |
++------+------+--------+
+3 rows in set (0.00 sec)
+
+mysql>
+
+```
+
+### 4.17 删除从其它表引用的记录
+
+需求:
+从一个表中删除被另一个表应用的记录。
+
+考虑下面的dept_accidents表，其中每行代表生产过程中的一次失误，每行中记录了事故发生的部门以及事故类型。
+
+```sql
+create table dept_accidents
+( deptno    int,
+  accident_name varchar(20) );
+
+insert into dept_accidents values (10, 'BROKEN FOOT');
+insert into dept_accidents values (10, 'FLESH WOUND');
+insert into dept_accidents values (20, 'FIRE');
+insert into dept_accidents values (20, 'FIRE');
+insert into dept_accidents values (20, 'FLOOD');
+insert into dept_accidents values (30, 'BRUISED GLUTE');
+
+```
+
+要从表EMP中删除所在部门已经发生了三次以上的事务的所有员工的记录。
+
+解决方案:
+使用子查询和聚集函数count来查找出发生三次事故以上的部门，然后将这些部门的员工全部删除。
+
+```sql
+delete from emp
+ where deptno in ( select deptno 
+                     from dept_accidents
+                    group by deptno
+                   having count(*) >= 3 );
+```
+
+<meta charset="utf-8">
+
+## 五.元数据查询
+
+[元数据查询](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108440653)
+
+包含5.1到5.4章节
+
+### 5.1 列出模式的表
+
+```sql
+select table_name
+from information_schema.tables
+where table_schema = 'ZQS';
+
+```
+
+### 5.2 列出表的列
+
+```sql
+select column_name,data_type,ordinal_position
+from information_schema.columns
+where table_schema = 'ZQS'
+and   table_name = 'EMP';
+
+```
+
+### 5.3 列出表的索引列
+
+```sql
+show index from emp\G
+
+```
+
+### 5.4 列出表的约束
+
+```sql
+select  a.table_name,
+        a.constraint_name,
+        b.column_name,
+        a.constraint_type
+from information_schema.table_constraints a,
+     information_schema.key_column_usage b
+where a.table_name = 'EMP'
+and   a.table_schema  = 'ZQS'
+and   a.table_name = b.table_name
+and   a.table_schema = b.table_schema
+and   a.constraint_name = b.constraint_name;
+
+```
+
+### 5.5 列出没有相应索引的外键
+
+可以使用 SHOW INDEX 命令来检查索引信息，例如索引名，在索引中的列和在索引中这些列的顺序。
+另外，可以查询INFORMATION_SCHEMA.KEY_COLUMN_USAGE列出指定表的外键。
+
+在MySQL 5中，外键号称可以自动索引，但事实上是可以解除索引的。
+
+要检测外键索引是否被解除，可以对该表执行 SHOW INDEX命令，并且将结果跟INFORMATION_SCHEMA.KEY_COLUMN_USAGE.COLUMN_NAME中同一个表的结果相比，如果KEY_COLUMN_USAGE中有COLUMN_NAME,但SHOW INDEX的结果中没有，则该列没有被索引。
+
+### 5.6 使用SQL来生成SQL
+
+[使用SQL来生成SQL](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108592750)
+
+## 六.使用字符串
+
+### 6.1 遍历字符串
+
+[MySQL 遍历字符串](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108614833)
+
+### 6.2 字符串文字中包含引号
+
+[字符串中包含引号](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108614890)
+
+### 6.3 计算字符在字符串中出现的次数
+
+[计算字符在字符串中出现的次数](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108635521)
+
+### 6.4 从字符串中删除不需要的字符
+
+[从字符串中删除不需要的字符](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108660999)
+
+### 6.5 将字符串和数字数据分离
+
+此解决方案需要使用到translate，MySQL暂时不支持
+
+### 6.6 判断字符串是不是数字字符类型
+
+[判断字符串是不是数字字符类型](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108703782)
+
+### 6.7 提取姓名大写首字母缩写
+
+[提取姓名大写首字母缩写](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F108995845)
+
+### 6.8 按字符串中的部分内容排序
+
+前面章节已经涉及
+order by substr(col_name,length(col_name) - 2)
+
+### 6.9 按字符串中的数值排序
+
+此解决方案需要使用到translate，MySQL暂时不支持
+
+### 6.10 根据表中的行创建一个分隔列表
+
+[根据表中的行创建一个分隔列表](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109021640)
+
+### 6.11 将分隔数据转换为多值IN列表
+
+[将分隔数据转换为多值IN列表](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109026972)
+
+### 6.12 按字母顺序排列其中的各个字符
+
+[按字母顺序排列其中的各个字符](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109050042)
+
+### 6.13 判别可以作为数值的字符串
+
+[提取字符和数字里面的数字](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109072332)
+
+### 6.14 提取第n个分隔的子串
+
+需求:
+从字符串中提取出一个指定的、由分隔符隔开的子字符串。
+
+例如，去除每行中第二个姓名。
+
+```sql
+create view V as
+select 'mo,larry,curly' as name
+union all
+select 'tina,gina,jaunita,regina,leena' as name;
+
+drop table if exists t10;
+
+create table t10(id int);
+
+insert into t10 values (1),(2),(3),(4),(5),(6),(7),(8),(9),(10);
+
+```
+
+解决方案:
+解决此问题的关键就是将每个姓名作为单独的行返回，并保留每个姓名在列表中的顺序。
+
+```sql
+select v.name,
+       t10.id,
+       substring_index(v.name,',',t10.id) as middle_name,
+       substring_index(substring_index(v.name,',',t10.id),',',-1)  as new_name
+  from V
+ inner join t10
+ on t10.id <= length(v.name) - length(replace(v.name,',','')) + 1 
+ order by v.name,t10.id;
+
+```
+
+测试记录:
+
+```sql
+mysql> select v.name,
+    ->        t10.id,
+    ->        substring_index(v.name,',',t10.id) as middle_name,
+    ->        substring_index(substring_index(v.name,',',t10.id),',',-1)  as new_name
+    ->   from V
+    ->  inner join t10
+    ->  on t10.id <= length(v.name) - length(replace(v.name,',','')) + 1
+    ->  order by v.name,t10.id;
++--------------------------------+------+--------------------------------+----------+
+| name                           | id   | middle_name                    | new_name |
++--------------------------------+------+--------------------------------+----------+
+| mo,larry,curly                 |    1 | mo                             | mo       |
+| mo,larry,curly                 |    2 | mo,larry                       | larry    |
+| mo,larry,curly                 |    3 | mo,larry,curly                 | curly    |
+| tina,gina,jaunita,regina,leena |    1 | tina                           | tina     |
+| tina,gina,jaunita,regina,leena |    2 | tina,gina                      | gina     |
+| tina,gina,jaunita,regina,leena |    3 | tina,gina,jaunita              | jaunita  |
+| tina,gina,jaunita,regina,leena |    4 | tina,gina,jaunita,regina       | regina   |
+| tina,gina,jaunita,regina,leena |    5 | tina,gina,jaunita,regina,leena | leena    |
++--------------------------------+------+--------------------------------+----------+
+8 rows in set (0.00 sec)
+
+```
+
+### 6.15 分解IP地址
+
+[分解IP地址](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109183381)
+
+## 七.使用数字
+
+### 7.1 计算平均值
+
+```sql
+select avg(sal) from emp;
+
+```
+
+### 7.2 求某列的最小/最大值
+
+```sql
+select min(sal) as min_sal,max(sal) as max_sal from emp;
+
+```
+
+### 7.3 对某列的值求和
+
+```sql
+select sum(sal) from emp ;
+
+select deptno,sum(sal) from emp group by deptno;
+
+```
+
+### 7.4 求一个表的行数
+
+```sql
+select count(*) from emp;
+
+select deptno,count(*) from emp group by deptno;
+
+```
+
+### 7.5 求某列值的个数
+
+[求某列值的个数](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109199498)
+
+### 7.6 生成累计和
+
+[生成累计和](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109218929)
+
+### 7.7 生成累计乘积
+
+[生成累计乘积](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109241500)
+
+### 7.8 计算累积差
+
+[MySQL 生成累计差](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109285329)
+
+### 7.9 计算模式
+
+需求:
+查找某个列中值的模式(数学中的模式概念就是对于给定的数据集出现最频繁的元素)。
+
+例如，查找deptno 20中工资的模式。
+
+解决方案:
+
+```sql
+select sal
+ from 
+  (
+select sal,
+       dense_rank() over (order by cnt desc) as rnk
+  from (
+select sal,count(*) as cnt
+  from emp
+ where deptno = 20
+ group by sal
+       ) x
+  ) y
+ where rnk = 1
+
+```
+
+### 7.10 计算中间值
+
+[计算中间值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109309863)
+
+### 7.11 求总和的百分比
+
+```sql
+select (sum(
+         case when deptno = 10 then sal end)/ sum(sal)
+       )*100 as pct
+  from emp;
+
+```
+
+### 7.12 对可空列做聚集
+
+对空值做聚集的时候，最好将空值转为0，不然会影响到平均值的计算。
+
+```sql
+select avg(coalesce(comm,0)) as avg_comm from emp where deptno = 30;
+
+```
+
+测试记录:
+
+```sql
+mysql> select ename,comm from emp where deptno = 30;
++--------+---------+
+| ename  | comm    |
++--------+---------+
+| ALLEN  |  700.00 |
+| WARD   |  500.00 |
+| MARTIN | 1400.00 |
+| BLAKE  |    NULL |
+| TURNER |    0.00 |
+| JAMES  |    NULL |
++--------+---------+
+6 rows in set (0.00 sec)
+
+mysql> select avg(comm) from emp where deptno = 30;
++------------+
+| avg(comm)  |
++------------+
+| 650.000000 |
++------------+
+1 row in set (0.00 sec)
+
+mysql> select avg(coalesce(comm,0)) as avg_comm from emp where deptno = 30;
++------------+
+| avg_comm   |
++------------+
+| 433.333333 |
++------------+
+1 row in set (0.00 sec)
+
+mysql>
+
+```
+
+### 7.13 计算不包含最大值和最小值的均值
+
+[计算不包含最大值和最小值的均值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109357670)
+
+### 7.14 把字母数字串转换为数值
+
+MySQL目前不支持translate函数，暂时无解决方案。
+
+### 7.15 更改累积和中的值
+
+问题:
+根据另一列中的值修改累计和中的值。
+
+假设一个场景，要显示信用卡账号的事务处理历史遗迹每次事务处理之后的当前余额。
+
+```sql
+create view v (id,amt,trx)
+as
+select 1, 100 , '存款'
+union all
+select 2, 100 , '存款'
+union all
+select 3, 50 , '取款'
+union all
+select 4, 100 , '存款'
+union all
+select 5, 200 , '取款'
+union all
+select 6, 50 , '取款'
+
+```
+
+解决方案:
+使用标量子查询创建累计和，并使用CASE表达式判断事务处理的类型
+
+```sql
+select  id,
+        amt,
+        trx,
+        sum(new_amt) over (order by id)  as balance
+  from 
+ (
+select  case when v.trx = '取款' then -amt
+             when v.trx = '存款' then amt
+        else null end as new_amt,
+        id,
+        amt,
+        trx
+  from v
+) tmp1;
+
+```
+
+测试记录:
+
+```sql
+mysql> select  id,
+    ->         amt,
+    ->         trx,
+    ->         sum(new_amt) over (order by id)  as balance
+    ->   from
+    ->  (
+    -> select  case when v.trx = '取款' then -amt
+    ->              when v.trx = '存款' then amt
+    ->         else null end as new_amt,
+    ->         id,
+    ->         amt,
+    ->         trx
+    ->   from v
+    -> ) tmp1;
++----+-----+--------+---------+
+| id | amt | trx    | balance |
++----+-----+--------+---------+
+|  1 | 100 | 存款   |     100 |
+|  2 | 100 | 存款   |     200 |
+|  3 |  50 | 取款   |     150 |
+|  4 | 100 | 存款   |     250 |
+|  5 | 200 | 取款   |      50 |
+|  6 |  50 | 取款   |       0 |
++----+-----+--------+---------+
+6 rows in set (0.00 sec)
+```
+<meta charset="utf-8">
+
+## 八.日期运算
+
+### 8.1 加减日、月、年
+
+```sql
+select hiredate - interval 5 day     as d_minus_5d,
+       hiredate + interval 5 day     as d_plus_5D,
+       hiredate - interval 5 month   as d_minus_5M,
+       hiredate + interval 5 month   as d_plus_5M,
+       hiredate - interval 5 year    as d_minus_5Y,
+       hiredate + interval 5 year    as d_plus_5Y
+  from emp
+ where deptno = 10;
+
+```
+
+### 8.2 计算两个日期之间的天数
+
+```sql
+select ward_hd,allen_hd,datediff(ward_hd,allen_hd)
+  from (
+select hiredate as ward_hd
+  from emp
+ where ename = 'WARD'
+       ) x,
+       (
+select hiredate as allen_hd
+  from emp 
+ where ename = 'ALLEN'
+       ) y
+
+```
+
+### 8.3 确定两个日期之间工作日数目
+
+weekday 返回数值的星期数
+0 = Monday, 1 = Tuesday, … 6 = Sunday
+根据这个剔除，然后count(*) 求总数即可
+
+### 8.4 确定两个日期之间的月份数或年数
+
+```sql
+select mnth, mnth/12
+  from (
+select (year(max_hd) - year(min_hd)) *12 +
+        (month(max_hd) - month(min_hd)) as mnth
+  from (
+select min(hiredate) as min_hd, max(hiredate) as max_hd
+  from emp
+       ) x
+       ) y;
+
+```
+
+### 8.5 确定两个日期之间秒、分、小时数
+
+```sql
+select datediff(ward_hd,allen_hd)*24 hr,
+       datediff(ward_hd,allen_hd)*24*60 min,
+       datediff(ward_hd,allen_hd)*24*60*60 sec
+  from (
+select max(case when ename = 'WARD'
+                then hiredate
+           end) as ward_hd,
+       max(case when ename = 'ALLEN'
+                then hiredate
+           end) as allen_hd
+  from emp
+       ) x
+
+```
+
+### 8.6 计算一年中周内各日期次数
+
+生成包含一年的所有日期
+
+使用DATE_FORMAT函数，确定每个日期为星期几，然后计算周内各日期的次数。
+
+```sql
+with recursive c(n) as
+(
+ select 1 
+ union all
+ select n + 1  from c where n < 400
+),
+tmp1 as
+(
+select '2021-01-01' as dt 
+),
+tmp2 as
+(
+select adddate(dt,n-1) dt
+  from tmp1
+inner join c
+)
+select date_format(dt,'%a'),
+       count(*)
+  from tmp2
+where dt < '2022-01-01'
+group by date_format(dt,'%a')
+
+```
+
+### 8.7 确定当前记录和下一条记录之间相差的天数
+
+问题:
+求两个日期之间相差的天数。
+
+例如，对于deptno 10中的每个员工，确定聘用他们的日期及聘用下一个员工的日期之间相差的天数。
+
+解决方案：
+这个问题的解决方案是找到当前员工聘用的最早hiredate，再来求差。
+
+```sql
+select x.*,
+       datediff(x.next_hd,x.hiredate) diff
+  from (
+select e.deptno, e.ename, e.hiredate,
+       (select min(d.hiredate) from emp d
+         where d.hiredate > e.hiredate) next_hd
+  from emp e
+ where e.deptno = 10
+       ) x;
+
+```
+
+## 九.日期操作
+
+### 9.1 确定一年是否为闰年
+
+[计算今年是否为闰年](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109381861)
+
+### 9.2 确定一年内的天数
+
+[计算本年的天数](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109449470)
+
+### 9.3 从日期中提取时间的各部分
+
+```sql
+select date_format(current_timestamp,'%k') hr,
+       date_format(current_timestamp,'%i') min,
+       date_format(current_timestamp,'%s') sec,
+       date_format(current_timestamp,'%d') dy,
+       date_format(current_timestamp,'%m') mon,
+       date_format(current_timestamp,'%Y') yr;
+
+```
+
+### 9.4 确定某个月的第一天和最后一天
+
+[计算本月的第一天及最后一天](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109471312)
+
+### 9.5 确定一年内属于周内某一天的所有日期
+
+```sql
+with recursive c(n) as
+(
+ select 1 
+ union all
+ select n + 1  from c where n < 400
+),
+tmp1 as
+(
+select '2021-01-01' as dt 
+),
+tmp2 as
+(
+select adddate(dt,n-1) dt
+  from tmp1
+inner join c
+)
+select dt,
+       date_format(dt,'%a') week
+  from tmp2
+where dt < '2022-01-01'
+  and date_format(dt,'%a') = 'Fri'
+order by dt;
+
+```
+
+### 9.6 确定某月内第一个和最后一个"周内某天"的日期
+
+[计算本月的第一个和最后一个周一](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109489942)
+
+### 9.7 创建日历
+
+[打印本月日历](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109495960)
+
+### 9.8 列出一年中每个季度的开始日期和结束日期
+
+```sql
+select quarter(adddate(dy,-1)) qtr,
+       date_add(dy,interval -3 month) q_start,
+       adddate(dy,-1) q_end
+  from (
+select date_add(dy,interval (3*id) month) dy
+  from (
+select id,
+       adddate(current_date,-dayofyear(current_date) + 1 ) dy
+  from t10
+ where id <= 4
+       ) x
+       ) y;
+
+```
+
+测试记录:
+
+```sql
+mysql> select quarter(adddate(dy,-1)) qtr,
+    ->        date_add(dy,interval -3 month) q_start,
+    ->        adddate(dy,-1) q_end
+    ->   from (
+    -> select date_add(dy,interval (3*id) month) dy
+    ->   from (
+    -> select id,
+    ->        adddate(current_date,-dayofyear(current_date) + 1 ) dy
+    ->   from t10
+    ->  where id <= 4
+    ->        ) x
+    ->        ) y;
++------+------------+------------+
+| qtr  | q_start    | q_end      |
++------+------------+------------+
+|    1 | 2021-01-01 | 2021-03-31 |
+|    2 | 2021-04-01 | 2021-06-30 |
+|    3 | 2021-07-01 | 2021-09-30 |
+|    4 | 2021-10-01 | 2021-12-31 |
++------+------------+------------+
+4 rows in set (0.00 sec)
+
+```
+
+### 9.9 确定某个给定季度的开始日期和结束日期
+
+下面这个sql输出还是存在一点问题
+
+```sql
+select date_add(adddate(q_start,-day(q_start)+1) , interval -2 month) q_start,
+       q_end
+  from 
+  (
+select date_format(q_end,'%Y-%m-%d') as q_start,
+       q_end 
+  from (
+select last_day(
+       str_to_date(
+          concat(
+          substr(yrq,1,4), mod(yrq,10)*3), '%Y%m')) as q_end
+  from (
+select 20211 as yrq union all
+select 20212 as yrq union all
+select 20213 as yrq union all
+select 20214 as yrq 
+       ) x
+       ) y
+       ) z
+
+```
+
+测试记录:
+
+```sql
+mysql> select date_add(
+    ->        adddate(q_end,-day(q_end)+1),
+    ->                interval -2 month) q_start,
+    ->        q_end
+    ->   from (
+    -> select last_day(
+    ->        str_to_date(
+    ->           concat(
+    ->           substr(yrq,1,4), mod(yrq,10)*3), '%Y%m')) q_end
+    ->   from (
+    -> select 20211 as yrq union all
+    -> select 20212 as yrq union all
+    -> select 20213 as yrq union all
+    -> select 20214 as yrq
+    ->        ) x
+    ->        ) y
+    ->       ;
++---------+------------+
+| q_start | q_end      |
++---------+------------+
+| NULL    | 2021-03-31 |
+| NULL    | 2021-06-30 |
+| NULL    | 2021-09-30 |
+| NULL    | 2021-12-31 |
++---------+------------+
+4 rows in set, 4 warnings (0.00 sec)
+
+mysql> select date_add(adddate(q_start,-day(q_start)+1) , interval -2 month) q_start,
+    ->        q_end
+    ->   from
+    ->   (
+    -> select date_format(q_end,'%Y-%m-%d') as q_start,
+    ->        q_end
+    ->   from (
+    -> select last_day(
+    ->        str_to_date(
+    ->           concat(
+    ->           substr(yrq,1,4), mod(yrq,10)*3), '%Y%m')) as q_end
+    ->   from (
+    -> select 20211 as yrq union all
+    -> select 20212 as yrq union all
+    -> select 20213 as yrq union all
+    -> select 20214 as yrq
+    ->        ) x
+    ->        ) y
+    ->        ) z;
++------------+------------+
+| q_start    | q_end      |
++------------+------------+
+| 2021-01-01 | 2021-03-31 |
+| 2021-04-01 | 2021-06-30 |
+| 2021-07-01 | 2021-09-30 |
+| 2021-10-01 | 2021-12-31 |
++------------+------------+
+4 rows in set (0.00 sec)
+
+mysql>
+
+```
+
+### 9.10 填充丢失的日期
+
+需求:
+为给定范围内的每个日期(每个月、周或年)生成一行信息。这样的行集通常用于生成综合报告。
+
+例如，计算没年内每个月聘用的员工数。
+
+解决方案:
+这里的敲门是为每个月返回一行信息，即使并未聘用任何员工(此时该数为0)。
+由于1980年1987年间并不是每个月都聘用过员工，因此必须生成这些月份，然后把按HIREDATE(聘用日期)与表EMP进行外连接(对HIREDATE截取月份，以便它能与生成的月份相匹配)。
+
+```sql
+with recursive c(n) as
+(
+select 1 as n
+union all
+select n + 1 from c
+ where n < 400
+),
+tmp1 as
+(
+select min(hiredate) min_hiredate,max(hiredate) max_hiredate
+  from emp
+),
+tmp2 as
+(
+select min_hiredate,
+       adddate(min_hiredate,-dayofyear(min_hiredate) + 1) new_min_hiredate,
+       max_hiredate,
+       date_add(adddate(max_hiredate,-dayofyear(max_hiredate) + 1),interval 12 month) new_max_hiredate
+  from tmp1
+),
+tmp3 as
+(
+select date_add(new_min_hiredate, interval c.n - 1 month)  new_min_hiredate2
+  from tmp2
+inner join c
+where date_add(new_min_hiredate, interval c.n - 1 month) < new_max_hiredate
+)
+select date_format(new_min_hiredate2,'%Y-%m') hired_mth,
+       count(e.hiredate) as hired_nums
+  from tmp3
+ left join emp e
+ on date_format(new_min_hiredate2,'%Y-%m') = date_format(e.hiredate,'%Y-%m')
+ group by date_format(new_min_hiredate2,'%Y-%m')
+ order by date_format(new_min_hiredate2,'%Y-%m')
+
+```
+
+测试记录:
+
+```sql
+mysql> with recursive c(n) as
+    -> (
+    -> select 1 as n
+    -> union all
+    -> select n + 1 from c
+    ->  where n < 400
+    -> ),
+    -> tmp1 as
+    -> (
+    -> select min(hiredate) min_hiredate,max(hiredate) max_hiredate
+    ->   from emp
+    -> ),
+    -> tmp2 as
+    -> (
+    -> select min_hiredate,
+    ->        adddate(min_hiredate,-dayofyear(min_hiredate) + 1) new_min_hiredate,
+    ->        max_hiredate,
+    ->        date_add(adddate(max_hiredate,-dayofyear(max_hiredate) + 1),interval 12 month) new_max_hiredate
+    ->   from tmp1
+    -> ),
+    -> tmp3 as
+    -> (
+    -> select date_add(new_min_hiredate, interval c.n - 1 month)  new_min_hiredate2
+    ->   from tmp2
+    -> inner join c
+    -> where date_add(new_min_hiredate, interval c.n - 1 month) < new_max_hiredate
+    -> )
+    -> select date_format(new_min_hiredate2,'%Y-%m') hired_mth,
+    ->        count(e.hiredate) as hired_nums
+    ->   from tmp3
+    ->  left join emp e
+    ->  on date_format(new_min_hiredate2,'%Y-%m') = date_format(e.hiredate,'%Y-%m')
+    ->  group by date_format(new_min_hiredate2,'%Y-%m')
+    ->  order by date_format(new_min_hiredate2,'%Y-%m');
++-----------+------------+
+| hired_mth | hired_nums |
++-----------+------------+
+| 1980-01   |          0 |
+| 1980-02   |          0 |
+| 1980-03   |          0 |
+| 1980-04   |          0 |
+| 1980-05   |          0 |
+| 1980-06   |          0 |
+| 1980-07   |          0 |
+| 1980-08   |          0 |
+| 1980-09   |          0 |
+| 1980-10   |          0 |
+| 1980-11   |          0 |
+| 1980-12   |          1 |
+| 1981-01   |          0 |
+| 1981-02   |          2 |
+| 1981-03   |          0 |
+| 1981-04   |          1 |
+| 1981-05   |          1 |
+| 1981-06   |          1 |
+| 1981-07   |          0 |
+| 1981-08   |          0 |
+| 1981-09   |          2 |
+| 1981-10   |          0 |
+| 1981-11   |          1 |
+| 1981-12   |          2 |
+| 1982-01   |          1 |
+| 1982-02   |          0 |
+| 1982-03   |          0 |
+| 1982-04   |          0 |
+| 1982-05   |          0 |
+| 1982-06   |          0 |
+| 1982-07   |          0 |
+| 1982-08   |          0 |
+| 1982-09   |          0 |
+| 1982-10   |          0 |
+| 1982-11   |          0 |
+| 1982-12   |          0 |
+| 1983-01   |          0 |
+| 1983-02   |          0 |
+| 1983-03   |          0 |
+| 1983-04   |          0 |
+| 1983-05   |          0 |
+| 1983-06   |          0 |
+| 1983-07   |          0 |
+| 1983-08   |          0 |
+| 1983-09   |          0 |
+| 1983-10   |          0 |
+| 1983-11   |          0 |
+| 1983-12   |          0 |
+| 1984-01   |          0 |
+| 1984-02   |          0 |
+| 1984-03   |          0 |
+| 1984-04   |          0 |
+| 1984-05   |          0 |
+| 1984-06   |          0 |
+| 1984-07   |          0 |
+| 1984-08   |          0 |
+| 1984-09   |          0 |
+| 1984-10   |          0 |
+| 1984-11   |          0 |
+| 1984-12   |          0 |
+| 1985-01   |          0 |
+| 1985-02   |          0 |
+| 1985-03   |          0 |
+| 1985-04   |          0 |
+| 1985-05   |          0 |
+| 1985-06   |          0 |
+| 1985-07   |          0 |
+| 1985-08   |          0 |
+| 1985-09   |          0 |
+| 1985-10   |          0 |
+| 1985-11   |          0 |
+| 1985-12   |          0 |
+| 1986-01   |          0 |
+| 1986-02   |          0 |
+| 1986-03   |          0 |
+| 1986-04   |          0 |
+| 1986-05   |          0 |
+| 1986-06   |          0 |
+| 1986-07   |          0 |
+| 1986-08   |          0 |
+| 1986-09   |          0 |
+| 1986-10   |          0 |
+| 1986-11   |          0 |
+| 1986-12   |          0 |
+| 1987-01   |          0 |
+| 1987-02   |          0 |
+| 1987-03   |          0 |
+| 1987-04   |          0 |
+| 1987-05   |          0 |
+| 1987-06   |          2 |
+| 1987-07   |          0 |
+| 1987-08   |          0 |
+| 1987-09   |          0 |
+| 1987-10   |          0 |
+| 1987-11   |          0 |
+| 1987-12   |          0 |
++-----------+------------+
+96 rows in set (0.00 sec)
+
+mysql>
+
+```
+
+### 9.11 按照给定的时间单位进行查找
+
+需求:
+查找与给定月份、星期几或其它时间单位相匹配的日期。
+例如，找到2月份和12月份聘用的所有员工，或者查找星期二聘用的所有员工。
+
+解决方案:
+用MySQL自带的函数即可。
+
+```sql
+select ename
+  from emp
+ where month(hiredate) in (2,12) or weekday(hiredate) = 1;
+
+```
+
+测试记录:
+
+```sql
+mysql> select ename
+    ->   from emp
+    ->  where month(hiredate) in (2,12) or weekday(hiredate) = 1;
++--------+
+| ename  |
++--------+
+| SMITH  |
+| ALLEN  |
+| WARD   |
+| CLARK  |
+| KING   |
+| TURNER |
+| JAMES  |
+| FORD   |
++--------+
+8 rows in set (0.00 sec)
+
+```
+
+### 9.12 使用日期的特殊部分比较记录
+
+需求:
+查找聘用日期月份和周内日期都相同的员工。
+
+例如，如果在1983年3月10日星期一聘用了某个员工，而在2001年3月2日星期一聘用了另一个员工，那么二者的聘用日都在星期一，而且月份名一致，则可以认为他们相匹配。
+
+解决方案:
+因为要把一个员工的hiredate与另一个员工的hiredate相比较，所以需要对表emp进行自连接，这样，就可以对hiredate的每种组合进行比较，然后从每个hiredate中提取它是星期几及月份名，并进行比较。
+
+```sql
+select concat(e1.ename,' was hired on the same month and weekday as ',e2.ename) as str
+  from emp e1
+ inner join emp e2
+ on month(e1.hiredate) = month(e2.hiredate)
+and weekday(e1.hiredate) = weekday(e2.hiredate)
+and e1.empno <  e2.empno
+
+```
+
+测试记录:
+
+```sql
+mysql> select concat(e1.ename,' was hired on the same month and weekday as ',e2.ename) as str
+    ->   from emp e1
+    ->  inner join emp e2
+    ->  on month(e1.hiredate) = month(e2.hiredate)
+    -> and weekday(e1.hiredate) = weekday(e2.hiredate)
+    -> and e1.empno <  e2.empno;
++--------------------------------------------------------+
+| str                                                    |
++--------------------------------------------------------+
+| SCOTT was hired on the same month and weekday as ADAMS |
+| JAMES was hired on the same month and weekday as FORD  |
++--------------------------------------------------------+
+2 rows in set (0.00 sec)
+
+```
+
+### 9.13 识别重叠的日期范围
+
+```sql
+
+create table emp_project(empno int, ename varchar(20), proj_id int, proj_start date, proj_end date);
+
+insert into emp_project values (7782,'CLARK',1,'2005-06-16','2005-06-18');
+insert into emp_project values (7782,'CLARK',4,'2005-06-19','2005-06-24');
+insert into emp_project values (7782,'CLARK',7,'2005-06-22','2005-06-25');
+insert into emp_project values (7782,'CALRK',10,'2005-06-25','2005-06-28');
+insert into emp_project values (7782,'CLARK',13,'2005-06-28','2005-07-02');
+insert into emp_project values (7839,'KING',2,'2005-06-17','2005-06-21');
+insert into emp_project values (7839,'KING',8,'2005-06-23','2005-06-25');
+insert into emp_project values (7839,'KING',14,'2005-06-29','2005-06-30');
+insert into emp_project values (7839,'KING',11,'2005-06-26','2005-06-27');
+insert into emp_project values (7839,'KING',5,'2005-06-20','2005-06-24');
+insert into emp_project values (7934,'MILLER',3,'2005-06-18','2005-06-22');
+insert into emp_project values (7934,'MILLER',12,'2005-06-27','2005-06-28');
+insert into emp_project values (7934,'MILLER',15,'2005-06-30','2005-07-03');
+insert into emp_project values (7934,'MILLER',9,'2005-06-24','2005-06-27');
+insert into emp_project values (7934,'MILLER',6,'2005-06-21','2005-06-23');
+
+```
+
+需求:
+查找员工在老工程结束之前就开始新工程的所有实例。
+
+观察一下员工KING的结果，会浮现KING在完成PROJ_ID 5之前开始了PROJ_ID 8，而且在完成PROJ_ID之前又开始了PROJ_ID5.
+
+解决方案:
+这里的关键是,找打PROJ_START(新工程的开始日期)出现另一个工程的PROJ_START之后PROJ_END日期之前的那些行。
+首先，应该把同一个员工的每个工程与另一个工程相比较。
+对EMP_PROJECT按员工进行自连接，得到每个员工任意两个工程的所有组合。
+要找到重叠的情况，只需找到一个PROJ_ID的PROJ_START介于另一个PROJ_ID的PROJ_START和PROJ_END之间的所有行即可。
+
+```sql
+select a.empno, a.ename,
+       concat('project ',b.proj_id,
+               ' overlaps project ',a.proj_id) as msg
+  from emp_project a,
+       emp_project b
+ where a.empno = b.empno
+   and b.proj_start >= a.proj_start
+   and b.proj_start <= a.proj_end
+   and a.proj_id != b.proj_id;
+
+```
+
+测试记录:
+
+```sql
+mysql> select a.empno, a.ename,
+    ->        concat('project ',b.proj_id,
+    ->                ' overlaps project ',a.proj_id) as msg
+    ->   from emp_project a,
+    ->        emp_project b
+    ->  where a.empno = b.empno
+    ->    and b.proj_start >= a.proj_start
+    ->    and b.proj_start <= a.proj_end
+    ->    and a.proj_id != b.proj_id;
++-------+--------+--------------------------------+
+| empno | ename  | msg                            |
++-------+--------+--------------------------------+
+|  7782 | CLARK  | project 7 overlaps project 4   |
+|  7782 | CLARK  | project 10 overlaps project 7  |
+|  7782 | CALRK  | project 13 overlaps project 10 |
+|  7839 | KING   | project 8 overlaps project 5   |
+|  7839 | KING   | project 5 overlaps project 2   |
+|  7934 | MILLER | project 12 overlaps project 9  |
+|  7934 | MILLER | project 6 overlaps project 3   |
++-------+--------+--------------------------------+
+7 rows in set (0.00 sec)
+
+mysql>
+```
+
+<meta charset="utf-8">
+
+<article class="_2rhmJa">
+
+## 十.范围处理
+
+### 10.1 定位连续值范围
+
+[定位连续值范围](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109503303)
+
+### 10.2 查找同一组或分区中行之前的差
+
+[查找同一组或分区中行的差](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109503356)
+
+### 10.3 定义连续值范围的开始和结束点
+
+[定义连续值范围的开始点和结束点](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109525116)
+
+### 10.4 补充范围内丢失的值
+
+问题:
+返回1980年起始的十年间每年聘用的员工数，但有些奶粉并没有聘用员工。
+
+解决方案:
+这个解决方案的技巧是，对为聘用任何员工的年份返回0。
+
+```sql
+with recursive c(n) as
+(
+select 1 as n
+union all
+select n + 1 from c where n < 10
+),
+tmp1 as
+(
+select year(min(hiredate)) min_hiredate
+  from emp
+),
+tmp2 as
+(
+select min_hiredate + n as new_hired
+  from tmp1
+ inner join c
+ )
+ select new_hired,
+        count(emp.hiredate)
+   from tmp2
+ left join emp 
+   on tmp2.new_hired = year(hiredate)
+ group by new_hired
+ order by new_hired
+
+```
+
+测试记录:
+
+```sql
+mysql> with recursive c(n) as
+    -> (
+    -> select 1 as n
+    -> union all
+    -> select n + 1 from c where n < 10
+    -> ),
+    -> tmp1 as
+    -> (
+    -> select year(min(hiredate)) min_hiredate
+    ->   from emp
+    -> ),
+    -> tmp2 as
+    -> (
+    -> select min_hiredate + n as new_hired
+    ->   from tmp1
+    ->  inner join c
+    ->  )
+    ->  select new_hired,
+    ->         count(emp.hiredate)
+    ->    from tmp2
+    ->  left join emp
+    ->    on tmp2.new_hired = year(hiredate)
+    ->  group by new_hired
+    ->  order by new_hired;
++-----------+---------------------+
+| new_hired | count(emp.hiredate) |
++-----------+---------------------+
+|      1981 |                  10 |
+|      1982 |                   1 |
+|      1983 |                   0 |
+|      1984 |                   0 |
+|      1985 |                   0 |
+|      1986 |                   0 |
+|      1987 |                   2 |
+|      1988 |                   0 |
+|      1989 |                   0 |
+|      1990 |                   0 |
++-----------+---------------------+
+10 rows in set (0.00 sec)
+
+```
+
+### 10.5 生成连续数字
+
+[生成连续数字](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109113113)
+
+## 十一.高级查找
+
+### 11.1 给结果集分页
+
+[按结果集分页](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109525157)
+
+### 11.2 跳过表中的n行
+
+[跳过表中的n行](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109569366)
+
+### 11.3 在外连接中用OR逻辑
+
+[在外连接中用 or 逻辑](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109569429)
+
+### 11.4 确定哪些行是彼此互换的
+
+[确定那些行是彼此互换的](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109601897)
+
+### 11.5 选择前n个记录
+
+[选择前n个记录](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109601926)
+
+### 11.6 找到包含最大值和最小值的记录
+
+[找到包含最大值和最小值的记录](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109613638)
+
+### 11.7 存取"未来"行
+
+[存取“未来”行](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109613697)
+
+### 11.8 轮换行值
+
+[轮换行值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109636330)
+
+### 11.9 给结果集分等级
+
+[给结果集分等级](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109636366)
+
+### 11.10 抑制重复
+
+[抑制重复](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109670015)
+
+### 11.11 找到骑士值
+
+[找到骑士值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F109670104)
+
+### 11.12 生成简单的预测
+
+[生成简单的预测](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F110126163)
+
+## 十二.报表和数据仓库运算
+
+### 12.1 将结果集转为一行
+
+[将结果集转置为一行](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F110184847)
+
+### 12.2 把结果集转置为多行
+
+[把结果集转置为多行](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F110231043)
+
+### 12.3 反向转置结果集
+
+[反向转置结果集](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F110386260)
+
+### 12.4 将结果集反向转置为一列
+
+[将结果集反向转为一列](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113246568)
+
+### 12.5 抑制结果集中的重复值
+
+[抑制结果集中的重复值](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113307778)
+
+### 12.6 转置结果集以利于跨行计算
+
+[转置结果集以利于跨行计算](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113369692)
+
+### 12.7 创建固定大小的数据桶
+
+[创建固定大小的桶](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113524185)
+
+### 12.8 创建预定数目的桶
+
+[创建预定数目的桶](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113540800)
+
+### 12.9 创建横向直方图
+
+[创建横向直方图](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113589048)
+
+### 12.10 创建纵向直方图
+
+[创建纵向直方图](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113589279)
+
+### 12.11 返回未包含在group by中的列
+
+[返回未包含在group by中的列](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113644853)
+
+### 12.12 计算简单的小计
+
+[计算简单的小计](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113645053)
+
+### 12.13 计算所有表达式组合的小计
+
+[计算所有表达式组合的小计](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113680352)
+
+### 12.14 判别非小计的行
+
+[分组语句](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F106466884)
+
+根据grouping来判断是否是小计的行
+
+### 12.15 使用case表达式给行做标记
+
+[使用CASE表达式给行做标记](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113680651)
+
+### 12.16 创建稀疏矩阵
+
+需求:
+创建一个稀疏的矩阵。
+
+例如这个sql:
+
+```sql
+select  case deptno when 10 then ename end as d10,
+        case deptno when 20 then ename end as d20,
+        case deptno when 30 then ename end as d30,
+        case job when 'CLERK' then ename end as clerks,
+        case job when 'MANAGER' then ename end as mgrs,
+        case job when 'PRESIDENT' then ename end as prez,
+        case job when 'ALALYST' then ename end as anals,
+        case job when 'SALESMAN' then ename end as sales
+  from  emp;
+
+```
+
+生成了一个稀疏的矩阵
+
+解决方案:
+把deptno和job行变换为列，只需使用case表达式，判断由这些行返回的可能性。这就是对它的所有解释。
+另外，如果想使报表变'稠密',并去除一些null行，就需要找到分组的依据。
+
+例如，使用串口函数row_number over,为每个deptno中的每个员工分等级，然后使用聚集函数max去掉一些null
+
+```sql
+mysql> select  case deptno when 10 then ename end as d10,
+    ->         case deptno when 20 then ename end as d20,
+    ->         case deptno when 30 then ename end as d30,
+    ->         case job when 'CLERK' then ename end as clerks,
+    ->         case job when 'MANAGER' then ename end as mgrs,
+    ->         case job when 'PRESIDENT' then ename end as prez,
+    ->         case job when 'ALALYST' then ename end as anals,
+    ->         case job when 'SALESMAN' then ename end as sales
+    ->   from  emp;
++--------+-------+--------+--------+-------+------+-------+--------+
+| d10    | d20   | d30    | clerks | mgrs  | prez | anals | sales  |
++--------+-------+--------+--------+-------+------+-------+--------+
+| NULL   | SMITH | NULL   | SMITH  | NULL  | NULL | NULL  | NULL   |
+| NULL   | NULL  | ALLEN  | NULL   | NULL  | NULL | NULL  | ALLEN  |
+| NULL   | NULL  | WARD   | NULL   | NULL  | NULL | NULL  | WARD   |
+| NULL   | JONES | NULL   | NULL   | JONES | NULL | NULL  | NULL   |
+| NULL   | NULL  | MARTIN | NULL   | NULL  | NULL | NULL  | MARTIN |
+| NULL   | NULL  | BLAKE  | NULL   | BLAKE | NULL | NULL  | NULL   |
+| CLARK  | NULL  | NULL   | NULL   | CLARK | NULL | NULL  | NULL   |
+| NULL   | SCOTT | NULL   | NULL   | NULL  | NULL | NULL  | NULL   |
+| KING   | NULL  | NULL   | NULL   | NULL  | KING | NULL  | NULL   |
+| NULL   | NULL  | TURNER | NULL   | NULL  | NULL | NULL  | TURNER |
+| NULL   | ADAMS | NULL   | ADAMS  | NULL  | NULL | NULL  | NULL   |
+| NULL   | NULL  | JAMES  | JAMES  | NULL  | NULL | NULL  | NULL   |
+| NULL   | FORD  | NULL   | NULL   | NULL  | NULL | NULL  | NULL   |
+| MILLER | NULL  | NULL   | MILLER | NULL  | NULL | NULL  | NULL   |
++--------+-------+--------+--------+-------+------+-------+--------+
+14 rows in set (0.00 sec)
+
+```
+
+解决方案:
+
+```sql
+select  max(case deptno when 10 then ename end) as d10,
+        max(case deptno when 20 then ename end) as d20,
+        max(case deptno when 30 then ename end) as d30,
+        max(case job when 'CLERK' then ename end) as clerks,
+        max(case job when 'MANAGER' then ename end) as mgrs,
+        max(case job when 'PRESIDENT' then ename end) as prez,
+        max(case job when 'ANALYST' then ename end) as anals,
+        max(case job when 'SALESMAN' then ename end) as sales
+  from  ( 
+  select deptno, job, ename,
+         row_number() over (partition by deptno order by empno) rn
+    from emp
+   ) x
+ group by rn
+  ;
+
+```
+
+### 12.17 按时间按单位给行分组
+
+[按时间单位进行分组](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113935397)
+
+### 12.18 对不同组/分区同时实现聚集
+
+[对不同组/分区进行聚集](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113985289)
+
+### 12.19 对移动范围内的值进行聚集
+
+[对移动范围内的值进行聚集](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F113985417)
+
+### 12.20 转置带小计的结果集
+
+[转置带小计的结果集](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114021285)
+
+## 十三.分层查询
+
+### 13.1 表示父子关系
+
+[表示 父-子关系](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114021411)
+
+### 13.2 表示父-子-祖关系
+
+[表示 子-父-祖父关系](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114078449)
+
+### 13.3 创建表的分层视图
+
+[创建表的分层视图](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114078584)
+
+### 13.4 为给定父行找到所有子行
+
+[为给定父行找到所有子行](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114128041)
+
+### 13.5 确定哪些是叶节点、分支节点及根节点
+
+[确定哪些是叶节点、分子节点、根节点](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114128175)
+
+## 十四.若干另类目标
+
+### 14.4 从不固定位置提取字符串元素
+
+[从不固定位置提取字符串元素](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114261191)
+
+### 14.8 转置已分等级的结果集
+
+[转置已分等级的结果集](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114261240)
+
+### 14.9 给两次转置的结果集增加列头
+
+[给两次转置的结果集增加列头](https://links.jianshu.com/go?to=https%3A%2F%2Fblog.csdn.net%2Fu010520724%2Farticle%2Fdetails%2F114310170)
+
+# 经纬度点到点距离公式
+
+1. 需求:判断点(经纬度)是否在半径内
+2. 难点:如何求取点在不规则的范围内
+
+公式:(米)
+```
+sqrt(power(6371393*abs(a.lat-b.lat)*3.14159265/180,2)+power(6371393*abs(a.lon-b.lon)*3.14159265/180*cos(a.lat*3.14159265/180),2))
+```
+需要补充其他写法与补充事项
+
 # 练习题 1
 
 ### 11.游戏玩法分析1
@@ -111,8 +2661,9 @@ where
 
 >编写一个 SQL 查询，同时报告每组玩家和日期，以及玩家到目前为止玩了多少游戏。也就是说，在此日期之前玩家所玩的游戏总数。详细情况请查看示例
 
-```
 Activity table:
+
+~~~text
 +-----------+-----------+------------+--------------+
 | player_id | device_id | event_date | games_played |
 +-----------+-----------+------------+--------------+
@@ -122,8 +2673,11 @@ Activity table:
 | 3         | 1         | 2016-03-02 | 0            |
 | 3         | 4         | 2018-07-03 | 5            |
 +-----------+-----------+------------+--------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------+------------+---------------------+
 | player_id | event_date | games_played_so_far |
 +-----------+------------+---------------------+
@@ -133,10 +2687,11 @@ Result table:
 | 3         | 2016-03-02 | 0                   |
 | 3         | 2018-07-03 | 5                   |
 +-----------+------------+---------------------+
+~~~
+
 对于 ID 为 1 的玩家，2016-05-02 共玩了 5+6=11 个游戏，2017-06-25 共玩了 5+6+1=12 个游戏。
 对于 ID 为 3 的玩家，2018-07-03 共玩了 0+5=5 个游戏。
 请注意，对于每个玩家，我们只关心玩家的登录日期
-```
 
 ```sql
 -- 我的窗口写法
@@ -161,7 +2716,7 @@ GROUP BY
 	a.player_id, 
 	a.event_date
 ```
-![image.png](/assets/img/SQL-Practice-1.webp)
+![image.png](/assets/img/SQL-Notes-1.webp)
 
 ### 14.游戏的玩法四
 
@@ -277,7 +2832,6 @@ where (mod(cnt,2) = 1 and asc_rn = desc_rn ) or (mod(cnt,2)=0 and abs(asc_rn-des
 这道题目还未完成还有补充的空间:例如使用自连接怎么优化它
 
 ### 16.至少有5名直接下属的经理
-
 
 ```
 Employee 表包含所有员工和他们的经理。每个员工都有一个 Id，并且还有一列是经理的 Id。
@@ -471,8 +3025,10 @@ where bonus <1000 or bonus is null
 id 表示用户 id；action 有以下几种值："show"，"answer"，"skip"；当 action 值为 "answer" 时 answer_id 非空，而 action 值为 "show" 或者 "skip" 时 answer_id 为空；q_num 表示当前会话中问题的编号。
 请编写 SQL 查询来找到具有最高回答率的问题。
 回答率最高的含义是：同一问题编号中回答数占显示数的比例最高
-```
+
 输入：
+
+~~~text
 +------+-----------+--------------+------------+-----------+------------+
 | id   | action    | question_id  | answer_id  | q_num     | timestamp  |
 +------+-----------+--------------+------------+-----------+------------+
@@ -481,19 +3037,25 @@ id 表示用户 id；action 有以下几种值："show"，"answer"，"skip"；�
 | 5    | show      | 369          | null       | 2         | 125        |
 | 5    | skip      | 369          | null       | 2         | 126        |
 +------+-----------+--------------+------------+-----------+------------+
+~~~
+
 输出：
+
+~~~text
 +-------------+
 | survey_log  |
 +-------------+
 |    285      |
 +-------------+
+~~~
+
 解释：
 问题 285 的回答率为 1/1，而问题 369 回答率为 0/1，因此输出 285 。
 
 来源：力扣（LeetCode）
 链接：https://leetcode-cn.com/problems/get-highest-answer-rate-question
 著作权归领扣网络所有。商业转载请联系官方授权，非商业转载请注明出处。
-```
+
 ```sql
 -- 我的答案
 select question_id as survey_log
@@ -577,7 +3139,6 @@ WHERE `RANK` > 1
 ORDER BY 1, 2 DESC;
 ```
 
-
 ### 22.统计各个专业学生数
 >一所大学有 2 个数据表，分别是 student 和 department ，这两个表保存着每个专业的学生数据和院系数据。
 写一个查询语句，查询 department 表中每个专业的学生人数 （即使没有学生的专业也需列出）。
@@ -621,9 +3182,10 @@ group by dept_name
 order by student_number desc ,dept_name
 ```
 ### 23.推荐人
-```
+
 给定表 customer ，里面保存了所有客户信息和他们的推荐人。
 
+~~~text
 +------+------+-----------+
 | id   | name | referee_id|
 +------+------+-----------+
@@ -634,8 +3196,10 @@ order by student_number desc ,dept_name
 |    5 | Zack |         1 |
 |    6 | Mark |         2 |
 +------+------+-----------+
+~~~
+
 写一个查询语句，返回一个编号列表，列表中编号的推荐人的编号都 不是 2。
-```
+
 简单题,但是是我的知识的盲区了,官方的答案
 
 >MySQL 使用三值逻辑 —— TRUE, FALSE 和 UNKNOWN。任何与 NULL 值进行的比较都会与第三种值 UNKNOWN 做比较。这个“任何值”包括 NULL 本身！这就是为什么 MySQL 提供 IS NULL 和 IS NOT NULL 两种操作来对 NULL 特殊判断。
@@ -654,10 +3218,11 @@ where referee_id < 2 or referee_id > 2 or referee_id is null
 对于一个投保人，他在 2016 年成功投资的条件是：
 他在 2015 年的投保额 (TIV_2015) 至少跟一个其他投保人在 2015 年的投保额相同。
 他所在的城市必须与其他投保人都不同（也就是说维度和经度不能跟其他任何一个投保人完全相同)
-```
+
 输入格式:
 表 insurance 格式如下：
 
+~~~text
 | Column Name | Type          |
 |-------------|---------------|
 | PID         | INTEGER(11)   |
@@ -665,23 +3230,29 @@ where referee_id < 2 or referee_id > 2 or referee_id is null
 | TIV_2016    | NUMERIC(15,2) |
 | LAT         | NUMERIC(5,2)  |
 | LON         | NUMERIC(5,2)  |
+~~~
+
 PID 字段是投保人的投保编号， TIV_2015 是该投保人在2015年的总投保金额， TIV_2016 是该投保人在2016年的投保金额， LAT 是投保人所在城市的维度， LON 是投保人所在城市的经度。
 
 样例输入
 
+~~~text
 | PID | TIV_2015 | TIV_2016 | LAT | LON |
 |-----|----------|----------|-----|-----|
 | 1   | 10       | 5        | 10  | 10  |
 | 2   | 20       | 20       | 20  | 20  |
 | 3   | 10       | 30       | 20  | 20  |
 | 4   | 10       | 40       | 40  | 40  |
+~~~
 
 样例输出
 
+~~~text
 | TIV_2016 |
 |----------|
 | 45.00    |
-```
+~~~
+
 ```sql
 -- 我的写法使用concat函数
 select 
@@ -734,9 +3305,9 @@ limit 1
 
 >为了不影响性能，可以使用union all，然后手动排序去重
 
-```
 这里有张 World 表
 
+~~~text
 +-----------------+------------+------------+--------------+---------------+
 | name            | continent  | area       | population   | gdp           |
 +-----------------+------------+------------+--------------+---------------+
@@ -746,20 +3317,23 @@ limit 1
 | Andorra         | Europe     | 468        | 78115        | 3712000       |
 | Angola          | Africa     | 1246700    | 20609294     | 100990000     |
 +-----------------+------------+------------+--------------+---------------+
+~~~
+
 如果一个国家的面积超过 300 万平方公里，或者人口超过 2500 万，那么这个国家就是大国家。
 
 编写一个 SQL 查询，输出表中所有大国家的名称、人口和面积。
 
 例如，根据上表，我们应该输出:
 
+~~~text
 +--------------+-------------+--------------+
 | name         | population  | area         |
 +--------------+-------------+--------------+
 | Afghanistan  | 25500100    | 652230       |
 | Algeria      | 37100000    | 2381741      |
 +--------------+-------------+--------------+
+~~~
 
-```
 ```sql
 SELECT
     name, population, area
@@ -803,8 +3377,9 @@ ifnull(
 
 >编写一个 SQL 查询以找出每行的人数大于或等于 100 且 id 连续的三行或更多行记录。
 
-```
 表：Stadium
+
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -812,6 +3387,8 @@ ifnull(
 | visit_date    | date    |
 | people        | int     |
 +---------------+---------+
+~~~
+
 visit_date 是表的主键
 每日人流量信息被记录在这三列信息中：序号 (id)、日期 (visit_date)、 人流量 (people)
 每天只有一行记录，日期随着 id 的增加而增加
@@ -821,6 +3398,8 @@ visit_date 是表的主键
 查询结果格式如下所示。
 
 Stadium table:
+
+~~~text
 +------+------------+-----------+
 | id   | visit_date | people    |
 +------+------------+-----------+
@@ -833,8 +3412,11 @@ Stadium table:
 | 7    | 2017-01-07 | 199       |
 | 8    | 2017-01-09 | 188       |
 +------+------------+-----------+
+~~~
 
 Result table:
+
+~~~text
 +------+------------+-----------+
 | id   | visit_date | people    |
 +------+------------+-----------+
@@ -843,10 +3425,12 @@ Result table:
 | 7    | 2017-01-07 | 199       |
 | 8    | 2017-01-09 | 188       |
 +------+------------+-----------+
+~~~
+
 id 为 5、6、7、8 的四行 id 连续，并且每行都有 >= 100 的人数记录。
 请注意，即使第 7 行和第 8 行的 visit_date 不是连续的，输出也应当包含第 8 行，因为我们只需要考虑 id 连续的记录。
 不输出 id 为 2 和 3 的行，因为至少需要三条 id 连续的记录。
-```
+
 ```sql
 -- 以前写过一遍 我在纠结select 和 having的执行顺序问题,怎么和hive的不一样嫩
 //可直接子查询过滤出count(1) >3 的:where rk in (
@@ -891,28 +3475,30 @@ t2.id>=t.id and t2.id-2<=t.id
 ```
 ### 30.好友申请2-谁有最多的好友(注意union all 用法)
 
-```
 表 request_accepted 存储了所有好友申请通过的数据记录，其中， requester_id 和 accepter_id 都是用户的编号。
 
- 
-
+~~~text
 | requester_id | accepter_id | accept_date|
 |--------------|-------------|------------|
 | 1            | 2           | 2016_06-03 |
 | 1            | 3           | 2016-06-08 |
 | 2            | 3           | 2016-06-08 |
 | 3            | 4           | 2016-06-09 |
+~~~
+
 写一个查询语句，求出谁拥有最多的好友和他拥有的好友数目。对于上面的样例数据，结果为：
 
+~~~text
 | id | num |
 |----|-----|
 | 3  | 3   |
+~~~
+
 注意：
 
 保证拥有最多好友数目的只有 1 个人。
 好友申请只会被接受一次，所以不会有 requester_id 和 accepter_id 值都相同的重复记录。
 
-```
 ```sql
 -- 开窗写不知道哪里错了,用spark检验一下,没检查出来重新了一遍,估计是符号错了
 select
@@ -978,8 +3564,10 @@ limit 1;
 
 ### 31.连续空余座位
 >你能利用表 cinema ，帮他们写一个查询语句，获取所有空余座位，并将它们按照 seat_id 排序后返回吗？
-```
+
 几个朋友来到电影院的售票处，准备预约连续空余座位。
+
+~~~text
 | seat_id | free |
 |---------|------|
 | 1       | 1    |
@@ -987,17 +3575,22 @@ limit 1;
 | 3       | 1    |
 | 4       | 1    |
 | 5       | 1    |
+~~~
 
 对于如上样例，你的查询语句应该返回如下结果。
+
+~~~text
 | seat_id |
 |---------|
 | 3       |
 | 4       |
 | 5       |
+~~~
+
 注意：
 seat_id 字段是一个自增的整数，free 字段是布尔类型（'1' 表示空余， '0' 表示已被占据）。
 连续空余座位的定义是大于等于 2 个连续空余的座位。
-```
+
 ```sql
 --我的写法,可以考虑把row_number() 提取出来with 
 select 
@@ -1066,7 +3659,7 @@ order by c1.seat_id
 ```
 ### 32.销售员(left join与子查询) ☆
 >输出所有表 salesperson 中，没有向公司 'RED' 销售任何东西的销售员。
-```
+
 描述
 
 给定 3 个表： salesperson， company， orders。
@@ -1077,6 +3670,7 @@ order by c1.seat_id
 
 表： salesperson
 
+~~~text
 +----------+------+--------+-----------------+-----------+
 | sales_id | name | salary | commission_rate | hire_date |
 +----------+------+--------+-----------------+-----------+
@@ -1086,10 +3680,13 @@ order by c1.seat_id
 |   4      | Pam  | 25000  |     25          | 1/1/2005  |
 |   5      | Alex | 50000  |     10          | 2/3/2007  |
 +----------+------+--------+-----------------+-----------+
+~~~
+
 表 salesperson 存储了所有销售员的信息。每个销售员都有一个销售员编号 sales_id 和他的名字 name 。
 
 表： company
 
+~~~text
 +---------+--------+------------+
 | com_id  |  name  |    city    |
 +---------+--------+------------+
@@ -1098,8 +3695,12 @@ order by c1.seat_id
 |   3     | YELLOW |   Boston   |
 |   4     | GREEN  |   Austin   |
 +---------+--------+------------+
+~~~
+
 表 company 存储了所有公司的信息。每个公司都有一个公司编号 com_id 和它的名字 name 。
 表： orders
+
+~~~text
 +----------+------------+---------+----------+--------+
 | order_id | order_date | com_id  | sales_id | amount |
 +----------+------------+---------+----------+--------+
@@ -1108,8 +3709,12 @@ order by c1.seat_id
 | 3        |   3/1/2014 |    1    |    1     | 50000  |
 | 4        |   4/1/2014 |    1    |    4     | 25000  |
 +----------+----------+---------+----------+--------+
+~~~
+
 表 orders 存储了所有的销售数据，包括销售员编号 sales_id 和公司编号 com_id 。
 输出
+
+~~~text
 +------+
 | name | 
 +------+
@@ -1117,11 +3722,12 @@ order by c1.seat_id
 | Mark | 
 | Alex |
 +------+
+~~~
+
 解释
 根据表 orders 中的订单 '3' 和 '4' ，容易看出只有 'John' 和 'Pam' 两个销售员曾经向公司 'RED' 销售过。
 所以我们需要输出表 salesperson 中所有其他人的名字。
 
-```
 ```sql
 --我的写法,这题有坑不简单
 select 
@@ -1157,9 +3763,10 @@ where company.name = "RED"
 )
 ```
 ### 33.树节点
-```
+
 给定一个表 tree，id 是树节点的编号， p_id 是它父节点的 id 。
 
+~~~text
 +----+------+
 | id | p_id |
 +----+------+
@@ -1169,6 +3776,8 @@ where company.name = "RED"
 | 4  | 2    |
 | 5  | 2    |
 +----+------+
+~~~
+
 树中每个节点属于以下三种类型之一：
 
 叶子：如果这个节点没有任何孩子节点。
@@ -1178,8 +3787,7 @@ where company.name = "RED"
 
 写一个查询语句，输出所有节点的编号和节点的类型，并将结果按照节点编号排序。上面样例的结果为：
 
- 
-
+~~~text
 +----+------+
 | id | Type |
 +----+------+
@@ -1189,8 +3797,7 @@ where company.name = "RED"
 | 4  | Leaf |
 | 5  | Leaf |
 +----+------+
-
-```
+~~~
 
 ```sql
 -- 我的写法case when 注意null是字符串还是null
@@ -1261,13 +3868,14 @@ order by shortest
 limit 1
 ```
 ### 37.二级关注者
-```
+
 在 facebook 中，表 follow 会有 2 个字段： followee, follower ，分别表示被关注者和关注者。
 
 请写一个 sql 查询语句，对每一个关注者，查询关注他的关注者的数目。
 
 比方说：
 
+~~~text
 +-------------+------------+
 | followee    | follower   |
 +-------------+------------+
@@ -1276,15 +3884,19 @@ limit 1
 |     B       |     D      |
 |     D       |     E      |
 +-------------+------------+
+~~~
+
 应该输出：
 
+~~~text
 +-------------+------------+
 | follower    | num        |
 +-------------+------------+
 |     B       |  2         |
 |     D       |  1         |
 +-------------+------------+
-```
+~~~
+
 ```sql
 -- 万万没想到要去重,注意join的条件即可,简单题
 select
@@ -1298,11 +3910,12 @@ group by f1.follower
       
 ```
 ### 38.平均工资(☆)
-```
+
 给如下两个表，写一个查询语句，求出在每一个工资发放日，每个部门的平均工资与公司的平均工资的比较结果 （高 / 低 / 相同）。
 
 表： salary
 
+~~~text
 | id | employee_id | amount | pay_date   |
 |----|-------------|--------|------------|
 | 1  | 1           | 9000   | 2017-03-31 |
@@ -1311,24 +3924,28 @@ group by f1.follower
 | 4  | 1           | 7000   | 2017-02-28 |
 | 5  | 2           | 6000   | 2017-02-28 |
 | 6  | 3           | 8000   | 2017-02-28 |
- 
+~~~
+
 employee_id 字段是表 employee 中 employee_id 字段的外键。
 
+~~~text
 | employee_id | department_id |
 |-------------|---------------|
 | 1           | 1             |
 | 2           | 2             |
 | 3           | 2             |
+~~~
 
 对于如上样例数据，结果为：
+
+~~~text
 | pay_month | department_id | comparison  |
 |-----------|---------------|-------------|
 | 2017-03   | 1             | higher      |
 | 2017-03   | 2             | lower       |
 | 2017-02   | 1             | same        |
 | 2017-02   | 2             | same        |
-
-```
+~~~
 
 ```sql
 --我的写法:窗口写法,读错题意了,读懂题意!!!,题目是求的每个月份的情况
@@ -1397,33 +4014,31 @@ on t1.day_month = t2.day_month
 ### 39.学生地理信息报告(☆)
 
 >写一个查询语句实现对大洲（continent）列的 透视表 操作，使得每个学生按照姓名的字母顺序依次排列在对应的大洲下面。输出的标题应依次为美洲（America）、亚洲（Asia）和欧洲（Europe）。数据保证来自美洲的学生不少于来自亚洲或者欧洲的学生。
-```
+
 一所美国大学有来自亚洲、欧洲和美洲的学生，他们的地理信息存放在如下 student 表中。
 
- 
-
+~~~text
 | name   | continent |
 |--------|-----------|
 | Jack   | America   |
 | Pascal | Europe    |
 | Xi     | Asia      |
 | Jane   | America   |
- 
+~~~
 
 写一个查询语句实现对大洲（continent）列的 透视表 操作，使得每个学生按照姓名的字母顺序依次排列在对应的大洲下面。输出的标题应依次为美洲（America）、亚洲（Asia）和欧洲（Europe）。数据保证来自美洲的学生不少于来自亚洲或者欧洲的学生。
 
 对于样例输入，它的对应输出是：
 
-
+~~~text
 | America | Asia | Europe |
 |---------|------|--------|
 | Jack    | Xi   | Pascal |
 | Jane    |      |        |
- 
+~~~
 
 进阶：如果不能确定哪个大洲的学生数最多，你可以写出一个查询去生成上述学生报告吗？
 
-```
 ```sql
 -- 写过类似的题,一开始忘记使用聚合函数了,为什么要用序列函数,因为group by 在一个组内不会出现相同的大洲
 select
@@ -1477,12 +4092,13 @@ order by num desc limit 1
 ### 41.有趣的电影(位运算)
 
 >作为该电影院的信息部主管，您需要编写一个 SQL查询，找出所有影片描述为非 boring (不无聊) 的并且 id 为奇数 的影片，结果请按等级 rating 排列。
-```
+
 某城市开了一家新的电影院，吸引了很多人过来看电影。该电影院特别注意用户体验，专门有个 LED显示板做电影推荐，上面公布着影评和相关电影描述。
 
 作为该电影院的信息部主管，您需要编写一个 SQL查询，找出所有影片描述为非 boring (不无聊) 的并且 id 为奇数 的影片，结果请按等级 rating 排列
 例如，下表 cinema:
 
+~~~text
 +---------+-----------+--------------+-----------+
 |   id    | movie     |  description |  rating   |
 +---------+-----------+--------------+-----------+
@@ -1492,15 +4108,18 @@ order by num desc limit 1
 |   4     | Ice song  |   Fantacy    |   8.6     |
 |   5     | House card|   Interesting|   9.1     |
 +---------+-----------+--------------+-----------+
+~~~
+
 对于上面的例子，则正确的输出是为：
 
+~~~text
 +---------+-----------+--------------+-----------+
 |   id    | movie     |  description |  rating   |
 +---------+-----------+--------------+-----------+
 |   5     | House card|   Interesting|   9.1     |
 |   1     | War       |   great 3D   |   8.9     |
 +---------+-----------+--------------+-----------+
-```
+~~~
 
 ```sql
 -- 我的写法,简单题
@@ -1521,7 +4140,7 @@ order by rating desc;
 ### 42.换座位
 >小美想改变相邻俩学生的座位。
 你能不能帮她写一个 SQL query 来输出小美想要的结果呢？
-```
+
 小美是一所中学的信息科技老师，她有一张 seat 座位表，平时用来储存学生名字和与他们相对应的座位 id。
 
 其中纵列的 id 是连续递增的
@@ -1532,6 +4151,7 @@ order by rating desc;
 
 示例：
 
+~~~text
 +---------+---------+
 |    id   | student |
 +---------+---------+
@@ -1541,8 +4161,11 @@ order by rating desc;
 |    4    | Green   |
 |    5    | Jeames  |
 +---------+---------+
+~~~
+
 假如数据输入的是上表，则输出结果如下：
 
+~~~text
 +---------+---------+
 |    id   | student |
 +---------+---------+
@@ -1552,10 +4175,12 @@ order by rating desc;
 |    4    | Emerson |
 |    5    | Jeames  |
 +---------+---------+
+~~~
+
 注意：
 
 如果学生人数是奇数，则不需要改变最后一个同学的座位。
-```
+
 ```sql
 --我的写法两个偏移量函数的使用
 select 
@@ -1582,10 +4207,10 @@ SELECT (CASE
 FROM seat
 ORDER BY id;
 ```
-```     
+```sql
 -- 妙,思路是对id-1把偶数转变为奇数,使用位运算,偶数+1 奇数-1
 select rank() over(order by (id-1)^1) as id,student from seat
-```sql
+```
 ### 43.更变性别
 >给定一个 salary 表，如下所示，有 m = 男性 和 f = 女性 的值。交换所有的 f 和 m 值（例如，将所有 f 值更改为 m，反之亦然）。要求只使用一个更新（Update）语句，并且没有中间的临时表。
 注意，您必只能写一个 Update 语句，请不要编写任何 Select 语句。
@@ -1603,7 +4228,7 @@ SET
         ELSE "m" 
     END;
 ```
-```
+```sql
 ALTER TABLE salary 
 ADD COLUMN sexadd TEXT
 UPDATE salary 
@@ -1614,23 +4239,29 @@ SET sex = "m"
 WHERE sexadd = "f";
 ```
 ### 44.买下所有产品的客户
-```
+
 Customer 表：
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | customer_id | int     |
 | product_key | int     |
 +-------------+---------+
+~~~
+
 product_key 是 Customer 表的外键。
 Product 表：
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | product_key | int     |
 +-------------+---------+
+~~~
+
 product_key 是这张表的主键。
  
 
@@ -1639,6 +4270,8 @@ product_key 是这张表的主键。
 示例：
 
 Customer 表：
+
+~~~text
 +-------------+-------------+
 | customer_id | product_key |
 +-------------+-------------+
@@ -1648,25 +4281,33 @@ Customer 表：
 | 3           | 6           |
 | 1           | 6           |
 +-------------+-------------+
+~~~
 
 Product 表：
+
+~~~text
 +-------------+
 | product_key |
 +-------------+
 | 5           |
 | 6           |
 +-------------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+
 | customer_id |
 +-------------+
 | 1           |
 | 3           |
 +-------------+
+~~~
+
 购买了所有产品（5 和 6）的客户的 id 是 1 和 3 
-```
-```
+
+```sql
 -- 我的写法注意去重,可以对去重优化一下
 select
 customer_id
@@ -1680,7 +4321,7 @@ Customer
 group by customer_id
 having count(1) = (select count(1) from Product )
 ```
-```
+```sql
 select
 customer_id
 from
@@ -1690,7 +4331,7 @@ having count(distinct product_key ) = (select count(1) from  Product )
 ```
 ### 45.合作过至少三次的演员和导演
 
-```
+```sql
 -- 简单题,注意如果使用concat两个字段在这一题中要加","
 select 
 actor_id,director_id
@@ -1700,7 +4341,7 @@ group by actor_id , director_id
 having count(1) >=3
 ```
 ### 46.产品销售分析1
-```
+```sql
 -- 简单题
 select 
 product_name,year,price
@@ -1711,7 +4352,7 @@ Sales t2
 on t1. product_id = t2.product_id
 ```
 ### 47.产品销售分析2
-```
+```sql
 --简单题,不用join...
 select 
 t1.product_id,sum(quantity) as  total_quantity 
@@ -1722,7 +4363,7 @@ on t1.product_id = t2.product_id
 group by t1.product_id
 ```
 ### 48.产品销售分析3(where联合字段)
-```
+```sql
 -- 简答题
 select 
 product_id,year as first_year  ,quantity,price 
@@ -1736,7 +4377,7 @@ Sales
 )  t 
 where rn =1
 ```
-```
+```sql
 -- where联合字段与子查询
 SELECT PRODUCT_ID, YEAR AS FIRST_YEAR, QUANTITY, PRICE
 FROM SALES
@@ -1745,19 +4386,23 @@ WHERE (PRODUCT_ID, YEAR) IN (SELECT PRODUCT_ID, MIN(YEAR)
                              GROUP BY 1);
 ```
 ### 49.项目员工1
-```
+
 项目表 Project： 
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | project_id  | int     |
 | employee_id | int     |
 +-------------+---------+
+~~~
+
 主键为 (project_id, employee_id)。
 employee_id 是员工表 Employee 表的外键。
 员工表 Employee：
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -1765,6 +4410,8 @@ employee_id 是员工表 Employee 表的外键。
 | name             | varchar |
 | experience_years | int     |
 +------------------+---------+
+~~~
+
 主键是 employee_id。
  
 
@@ -1773,6 +4420,8 @@ employee_id 是员工表 Employee 表的外键。
 查询结果的格式如下：
 
 Project 表：
+
+~~~text
 +-------------+-------------+
 | project_id  | employee_id |
 +-------------+-------------+
@@ -1782,8 +4431,11 @@ Project 表：
 | 2           | 1           |
 | 2           | 4           |
 +-------------+-------------+
+~~~
 
 Employee 表：
+
+~~~text
 +-------------+--------+------------------+
 | employee_id | name   | experience_years |
 +-------------+--------+------------------+
@@ -1792,18 +4444,22 @@ Employee 表：
 | 3           | John   | 1                |
 | 4           | Doe    | 2                |
 +-------------+--------+------------------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+---------------+
 | project_id  | average_years |
 +-------------+---------------+
 | 1           | 2.00          |
 | 2           | 2.50          |
 +-------------+---------------+
+~~~
+
 第一个项目中，员工的平均工作年限是 (3 + 2 + 1) / 3 = 2.00；第二个项目中，员工的平均工作年限是 (3 + 2) / 2 = 2.50
 
-```
-```
+```sql
 -- 简单题,注意SQL中的格式化问题
 select
 project_id,
@@ -1815,7 +4471,7 @@ on t1.employee_id =t2.employee_id
 group by project_id
 ```
 ### 50.项目员工2
-```
+```sql
 -- 我的写法,简单题,注意可能会有并列第一
 select 
 project_id
@@ -1829,7 +4485,7 @@ group by project_id
 )
 where rn =1
 ```
-```
+```sql
 -- 使用子查询,学习使用all的用法
 SELECT PROJECT_ID
 FROM PROJECT
@@ -1850,25 +4506,28 @@ HAVING COUNT(*) >= ALL (SELECT COUNT(*)
 
 ```
 
-```
 # 练习题 5
 
 ### 51.项目员工3
 
 >写 一个 SQL 查询语句，报告在每一个项目中经验最丰富的雇员是谁。如果出现经验年数相同的情况，请报告所有具有最大经验年数的员工。
-```
+
 项目表 Project：
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | project_id  | int     |
 | employee_id | int     |
 +-------------+---------+
+~~~
+
 (project_id, employee_id) 是这个表的主键
 employee_id 是员工表 Employee 的外键
 员工表 Employee：
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -1876,6 +4535,8 @@ employee_id 是员工表 Employee 的外键
 | name             | varchar |
 | experience_years | int     |
 +------------------+---------+
+~~~
+
 employee_id 是这个表的主键
  
 写 一个 SQL 查询语句，报告在每一个项目中经验最丰富的雇员是谁。如果出现经验年数相同的情况，请报告所有具有最大经验年数的员工。
@@ -1883,6 +4544,8 @@ employee_id 是这个表的主键
 查询结果格式在以下示例中：
 
 Project 表：
+
+~~~text
 +-------------+-------------+
 | project_id  | employee_id |
 +-------------+-------------+
@@ -1892,8 +4555,11 @@ Project 表：
 | 2           | 1           |
 | 2           | 4           |
 +-------------+-------------+
+~~~
 
 Employee 表：
+
+~~~text
 +-------------+--------+------------------+
 | employee_id | name   | experience_years |
 +-------------+--------+------------------+
@@ -1902,8 +4568,11 @@ Employee 表：
 | 3           | John   | 3                |
 | 4           | Doe    | 2                |
 +-------------+--------+------------------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+---------------+
 | project_id  | employee_id   |
 +-------------+---------------+
@@ -1911,9 +4580,10 @@ Result 表：
 | 1           | 3             |
 | 2           | 1             |
 +-------------+---------------+
+~~~
+
 employee_id 为 1 和 3 的员工在 project_id 为 1 的项目中拥有最丰富的经验。在 project_id 为 2 的项目中，employee_id 为 1 的员工拥有最丰富的经验。
 
-```
 ```sql
 --我的窗口写法
 select 
@@ -1933,9 +4603,7 @@ where rn =1
 ```
 ```sql
 -- 使用子查询,先查找出每个项目中最大工龄
-```sql
 //max聚合函数只返回一条记录,用where的联合字段获取分组最大值
-```
 select p.project_id, p.employee_id
 from Project as p inner join Employee as e on p.employee_id = e.employee_id
 where (p.project_id, e.experience_years) in (select p.project_id, max(experience_years)
@@ -1945,9 +4613,10 @@ where (p.project_id, e.experience_years) in (select p.project_id, max(experience
 ```
 ### 52.销售分析1
 >编写一个 SQL 查询，查询总销售额最高的销售者，如果有并列的，就都展示出来
-```
+
 产品表：Product
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -1955,9 +4624,12 @@ where (p.project_id, e.experience_years) in (select p.project_id, max(experience
 | product_name | varchar |
 | unit_price   | int     |
 +--------------+---------+
+~~~
+
 product_id 是这个表的主键.
 销售表：Sales
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -1968,6 +4640,8 @@ product_id 是这个表的主键.
 | quantity    | int     |
 | price       | int     |
 +------ ------+---------+
+~~~
+
 这个表没有主键，它可以有重复的行.
 product_id 是 Product 表的外键.
  
@@ -1977,6 +4651,8 @@ product_id 是 Product 表的外键.
 查询结果格式如下所示：
 
 Product 表：
+
+~~~text
 +------------+--------------+------------+
 | product_id | product_name | unit_price |
 +------------+--------------+------------+
@@ -1984,8 +4660,11 @@ Product 表：
 | 2          | G4           | 800        |
 | 3          | iPhone       | 1400       |
 +------------+--------------+------------+
+~~~
 
 Sales 表：
+
+~~~text
 +-----------+------------+----------+------------+----------+-------+
 | seller_id | product_id | buyer_id | sale_date  | quantity | price |
 +-----------+------------+----------+------------+----------+-------+
@@ -1994,16 +4673,21 @@ Sales 表：
 | 2         | 2          | 3        | 2019-06-02 | 1        | 800   |
 | 3         | 3          | 4        | 2019-05-13 | 2        | 2800  |
 +-----------+------------+----------+------------+----------+-------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+
 | seller_id   |
 +-------------+
 | 1           |
 | 3           |
 +-------------+
+~~~
+
 Id 为 1 和 3 的销售者，销售总金额都为最高的 2800
-```
+
 ```sql
 -- 我的写法窗口写法,简单题
 select 
@@ -2137,9 +4821,10 @@ AND PRODUCT_ID NOT IN (SELECT PRODUCT_ID
 上面的三道题目使用not in 把我绕糊涂了...学习一下在having中使用sum ,if 之类的过滤条件的使用,来替换not in where用法
 ### 55.游戏的玩法5(min的窗口的使用)☆
 >编写一个 SQL 查询，报告每个安装日期、当天安装游戏的玩家数量和第一天的留存时间。
-```
+
 Activity 活动记录表
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -2148,6 +4833,8 @@ Activity 活动记录表
 | event_date   | date    |
 | games_played | int     |
 +--------------+---------+
+~~~
+
 （player_id，event_date）是此表的主键
 这张表显示了某些游戏的玩家的活动情况
 每一行是一个玩家的记录，他在某一天使用某个设备注销之前登录并玩了很多游戏（可能是 0）
@@ -2162,6 +4849,8 @@ Activity 活动记录表
 查询结果格式如下所示：
 
 Activity 表：
+
+~~~text
 +-----------+-----------+------------+--------------+
 | player_id | device_id | event_date | games_played |
 +-----------+-----------+------------+--------------+
@@ -2171,17 +4860,22 @@ Activity 表：
 | 3         | 1         | 2016-03-01 | 0            |
 | 3         | 4         | 2016-07-03 | 5            |
 +-----------+-----------+------------+--------------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+----------+----------------+
 | install_dt | installs | Day1_retention |
 +------------+----------+----------------+
 | 2016-03-01 | 2        | 0.50           |
 | 2017-06-25 | 1        | 0.00           |
 +------------+----------+----------------+
+~~~
+
 玩家 1 和 3 在 2016-03-01 安装了游戏，但只有玩家 1 在 2016-03-02 重新登录，所以 2016-03-01 的第一天留存时间是 1/2=0.50
 玩家 2 在 2017-06-25 安装了游戏，但在 2017-06-26 没有重新登录，因此 2017-06-25 的第一天留存时间为 0/1=0.00
-```
+
 ```sql
 -- 我的写法超时了...优化一下
 --我的思路先获取每个用户首次登录的日期作为A
@@ -2264,7 +4958,7 @@ order by 1
 >你需要写一段 SQL 命令，筛选出过去一年中订单总量 少于10本 的 书籍 。
 注意：不考虑 上架（available from）距今 不满一个月 的书籍。并且 假设今天是 2019-06-23 。
 
-```
+```sql
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -2356,9 +5050,10 @@ having ifnull(sum(o.quantity),0) < 10
 ```
 ### 57.每日新用户统计
 >编写一个 SQL 查询，以查询从今天起最多 90 天内，每个日期该日期首次登录的用户数。假设今天是 2019-06-30
-```
+
 Traffic 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2366,6 +5061,8 @@ Traffic 表：
 | activity      | enum    |
 | activity_date | date    |
 +---------------+---------+
+~~~
+
 该表没有主键，它可能有重复的行。
 activity 列是 ENUM 类型，可能取 ('login', 'logout', 'jobs', 'groups', 'homepage') 几个值之一。
 
@@ -2374,6 +5071,8 @@ activity 列是 ENUM 类型，可能取 ('login', 'logout', 'jobs', 'groups', 'h
 查询结果格式如下例所示：
 
 Traffic 表：
+
+~~~text
 +---------+----------+---------------+
 | user_id | activity | activity_date |
 +---------+----------+---------------+
@@ -2393,17 +5092,22 @@ Traffic 表：
 | 5       | login    | 2019-06-21    |
 | 5       | logout   | 2019-06-21    |
 +---------+----------+---------------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+-------------+
 | login_date | user_count  |
 +------------+-------------+
 | 2019-05-01 | 1           |
 | 2019-06-21 | 2           |
 +------------+-------------+
+~~~
+
 请注意，我们只关心用户数非零的日期.
 ID 为 5 的用户第一次登陆于 2019-03-01，因此他不算在 2019-06-21 的的统计内。
-```
+
 ```sql
 --我的写法为什么不能直接-90天,?简单题
 select 
@@ -2426,9 +5130,10 @@ mysql中的date_sub('2019-06-30', interval 90 day)用法
 ### 58.每位学生的最高成绩
 
 >编写一个 SQL 查询，查询每位学生获得的最高成绩和它所对应的科目，若科目成绩并列，取 course_id 最小的一门。查询结果需按 student_id 增序进行排序。
-```
+
 表：Enrollments
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2436,14 +5141,17 @@ mysql中的date_sub('2019-06-30', interval 90 day)用法
 | course_id     | int     |
 | grade         | int     |
 +---------------+---------+
-(student_id, course_id) 是该表的主键。
+~~~
 
+(student_id, course_id) 是该表的主键。
 
 编写一个 SQL 查询，查询每位学生获得的最高成绩和它所对应的科目，若科目成绩并列，取 course_id 最小的一门。查询结果需按 student_id 增序进行排序。
 
 查询结果格式如下所示：
 
 Enrollments 表：
+
+~~~text
 +------------+-------------------+
 | student_id | course_id | grade |
 +------------+-----------+-------+
@@ -2455,8 +5163,11 @@ Enrollments 表：
 | 3          | 2         | 75    |
 | 3          | 3         | 82    |
 +------------+-----------+-------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+-------------------+
 | student_id | course_id | grade |
 +------------+-----------+-------+
@@ -2464,8 +5175,8 @@ Result 表：
 | 2          | 2         | 95    |
 | 3          | 3         | 82    |
 +------------+-----------+-------+
+~~~
 
-```
 ```sql
 --我的写法,窗口简单题
 select 
@@ -2491,9 +5202,10 @@ group by student_id, grade
 ```
 ### 59.报告的记录
 >编写一条SQL，查询每种 报告理由（report reason）在昨天的不同报告数量（post_id）。假设今天是 2019-07-05。
-```
+
 动作表：Actions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2503,6 +5215,8 @@ group by student_id, grade
 | action        | enum    |
 | extra         | varchar |
 +---------------+---------+
+~~~
+
 此表没有主键，所以可能会有重复的行。
 action 字段是 ENUM 类型的，包含:('view', 'like', 'reaction', 'comment', 'report', 'share')
 extra 字段是可选的信息（可能为 null），其中的信息例如有：1.报告理由(a reason for report) 2.反应类型(a type of reaction)
@@ -2513,6 +5227,8 @@ extra 字段是可选的信息（可能为 null），其中的信息例如有：
 查询及结果的格式示例：
 
 Actions table:
+
+~~~text
 +---------+---------+-------------+--------+--------+
 | user_id | post_id | action_date | action | extra  |
 +---------+---------+-------------+--------+--------+
@@ -2530,17 +5246,21 @@ Actions table:
 | 5       | 5       | 2019-07-04  | view   | null   |
 | 5       | 5       | 2019-07-04  | report | racism |
 +---------+---------+-------------+--------+--------+
+~~~
 
 Result table:
+
+~~~text
 +---------------+--------------+
 | report_reason | report_count |
 +---------------+--------------+
 | spam          | 1            |
 | racism        | 2            |
 +---------------+--------------+ 
+~~~
+
 注意，我们只关心报告数量非零的结果
 
-```
 ```sql
 --我的答案
 select 
@@ -2574,9 +5294,10 @@ group by id;
 ### 60.查询活跃业务
 >写一段 SQL 来查询所有活跃的业务
 如果一个业务的某个事件类型的发生次数大于此事件类型在所有业务中的平均发生次数，并且该业务至少有两个这样的事件类型，那么该业务就可被看做是活跃业务
-```
+
 事件表：Events
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2584,6 +5305,8 @@ group by id;
 | event_type    | varchar |
 | occurences    | int     | 
 +---------------+---------+
+~~~
+
 此表的主键是 (business_id, event_type)。
 表中的每一行记录了某种类型的事件在某些业务中多次发生的信息。
  
@@ -2595,6 +5318,8 @@ group by id;
 查询结果格式如下所示：
 
 Events table:
+
+~~~text
 +-------------+------------+------------+
 | business_id | event_type | occurences |
 +-------------+------------+------------+
@@ -2606,16 +5331,21 @@ Events table:
 | 1           | page views | 3          |
 | 2           | page views | 12         |
 +-------------+------------+------------+
+~~~
 
 结果表
+
+~~~text
 +-------------+
 | business_id |
 +-------------+
 | 1           |
 +-------------+ 
+~~~
+
 'reviews'、 'ads' 和 'page views' 的总平均发生次数分别是 (7+3)/2=5, (11+7+6)/3=8, (3+12)/2=7.5。
 id 为 1 的业务有 7 个 'reviews' 事件（大于 5）和 11 个 'ads' 事件（大于 8），所以它是活跃业务。
-```
+
 ```sql
 --终于执行对了,简单题,leedcode的Oracle有毒,好像不支持if...?
 select 
@@ -2639,9 +5369,9 @@ having count(distinct event_type) >=2
 
 >写一段 SQL 来查找每天 仅 使用手机端用户、仅 使用桌面端用户和 同时 使用桌面端和手机端的用户人数和总支出金额。
 
-```
 支出表: Spending
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -2650,6 +5380,8 @@ having count(distinct event_type) >=2
 | platform    | enum    | 
 | amount      | int     |
 +-------------+---------+
+~~~
+
 这张表记录了用户在一个在线购物网站的支出历史，该在线购物平台同时拥有桌面端（'desktop'）和手机端（'mobile'）的应用程序。
 这张表的主键是 (user_id, spend_date, platform)。
 平台列 platform 是一种 ENUM ，类型为（'desktop', 'mobile'）。
@@ -2659,6 +5391,8 @@ having count(distinct event_type) >=2
 查询结果格式如下例所示：
 
 Spending table:
+
+~~~text
 +---------+------------+----------+--------+
 | user_id | spend_date | platform | amount |
 +---------+------------+----------+--------+
@@ -2669,8 +5403,11 @@ Spending table:
 | 3       | 2019-07-01 | desktop  | 100    |
 | 3       | 2019-07-02 | desktop  | 100    |
 +---------+------------+----------+--------+
+~~~
 
 Result table:
+
+~~~text
 +------------+----------+--------------+-------------+
 | spend_date | platform | total_amount | total_users |
 +------------+----------+--------------+-------------+
@@ -2681,9 +5418,11 @@ Result table:
 | 2019-07-02 | mobile   | 100          | 1           |
 | 2019-07-02 | both     | 0            | 0           |
 +------------+----------+--------------+-------------+ 
+~~~
+
 在 2019-07-01, 用户1 同时 使用桌面端和手机端购买, 用户2 仅 使用了手机端购买，而用户3 仅 使用了桌面端购买。
 在 2019-07-02, 用户2 仅 使用了手机端购买, 用户3 仅 使用了桌面端购买，且没有用户 同时 使用桌面端和手机端购买。
-```
+
 ```sql
 -- 有点难度,难点一:按时间和id分组以及打标签,难点二:构建一张表来left join
 思路分析
@@ -2763,9 +5502,10 @@ group by spend_date, platform
 是否要对最外面的select 中的统计人数去重,不需要但是怎么和leedcode的执行答案有出入
 ### 62.报告的记录2(avg的应用)
 >编写一段 SQL 来查找：在被报告为垃圾广告的帖子中，被移除的帖子的每日平均占比，四舍五入到小数点后 2 位
-```
+
 动作表： Actions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2775,17 +5515,22 @@ group by spend_date, platform
 | action        | enum    |
 | extra         | varchar |
 +---------------+---------+
+~~~
+
 这张表没有主键，并有可能存在重复的行。
 action 列的类型是 ENUM，可能的值为 ('view', 'like', 'reaction', 'comment', 'report', 'share')。
 extra 列拥有一些可选信息，例如：报告理由（a reason for report）或反应类型（a type of reaction）等。
 移除表： Removals
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | post_id       | int     |
 | remove_date   | date    | 
 +---------------+---------+
+~~~
+
 这张表的主键是 post_id。
 这张表的每一行表示一个被移除的帖子，原因可能是由于被举报或被管理员审查。
  
@@ -2795,6 +5540,8 @@ extra 列拥有一些可选信息，例如：报告理由（a reason for report�
 查询结果的格式如下：
 
 Actions table:
+
+~~~text
 +---------+---------+-------------+--------+--------+
 | user_id | post_id | action_date | action | extra  |
 +---------+---------+-------------+--------+--------+
@@ -2812,27 +5559,34 @@ Actions table:
 | 5       | 5       | 2019-07-03  | view   | null   |
 | 5       | 5       | 2019-07-03  | report | racism |
 +---------+---------+-------------+--------+--------+
+~~~
 
 Removals table:
+
+~~~text
 +---------+-------------+
 | post_id | remove_date |
 +---------+-------------+
 | 2       | 2019-07-20  |
 | 3       | 2019-07-18  |
 +---------+-------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------------------+
 | average_daily_percent |
 +-----------------------+
 | 75.00                 |
 +-----------------------+
+~~~
+
 2019-07-04 的垃圾广告移除率是 50%，因为有两张帖子被报告为垃圾广告，但只有一个得到移除。
 2019-07-02 的垃圾广告移除率是 100%，因为有一张帖子被举报为垃圾广告并得到移除。
 其余几天没有收到垃圾广告的举报，因此平均值为：(50 + 100) / 2 = 75%
 注意，输出仅需要一个平均值即可，我们并不关注移除操作的日期。
 
-```
 ```sql
 -- *100 位置不同影响结果....评论区提供了求平均值的方法比较好
 select 
@@ -2874,9 +5628,10 @@ group by activity_date
 ### 64.过去三十天的用户活动2
 
 >编写SQL查询以查找截至2019年7月27日（含）的30天内每个用户的平均会话数，四舍五入到小数点后两位。我们只统计那些会话期间用户至少进行一项活动的有效会话。
-```
+
 Table: Activity
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2885,6 +5640,8 @@ Table: Activity
 | activity_date | date    |
 | activity_type | enum    |
 +---------------+---------+
+~~~
+
 该表没有主键，它可能有重复的行。
 activity_type 列是 ENUM（“ open_session”，“ end_session”，“ scroll_down”，“ send_message”）中的某一类型。
 该表显示了社交媒体网站的用户活动。
@@ -2898,6 +5655,8 @@ activity_type 列是 ENUM（“ open_session”，“ end_session”，“ scrol
 查询结果格式如下例所示：
 
 Activity table:
+
+~~~text
 +---------+------------+---------------+---------------+
 | user_id | session_id | activity_date | activity_type |
 +---------+------------+---------------+---------------+
@@ -2916,15 +5675,20 @@ Activity table:
 | 4       | 3          | 2019-06-25    | open_session  |
 | 4       | 3          | 2019-06-25    | end_session   |
 +---------+------------+---------------+---------------+
+~~~
 
 Result table:
+
+~~~text
 +---------------------------+ 
 | average_sessions_per_user |
 +---------------------------+ 
 | 1.33                      |
 +---------------------------+ 
+~~~
+
 User 1 和 2 在过去30天内各自进行了1次会话，而用户3进行了2次会话，因此平均值为（1 +1 + 2）/ 3 = 1.33。
-```
+
 ```sql
 --我的写法,麻烦了,看了评论区事实上直接求即可,就是上一题对avg的正确描述
 select 
@@ -2968,9 +5732,10 @@ order by id
 ### 66.文章浏览2
 
 >编写一条 SQL 查询来找出在同一天阅读至少两篇文章的人，结果按照 id 升序排序。
-```
+
 Table: Views
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -2979,6 +5744,8 @@ Table: Views
 | viewer_id     | int     |
 | view_date     | date    |
 +---------------+---------+
+~~~
+
 此表无主键，因此可能会存在重复行。此表的每一行都表示某人在某天浏览了某位作者的某篇文章。 请注意，同一人的 author_id 和 viewer_id 是相同的。
  
 
@@ -2987,6 +5754,8 @@ Table: Views
 查询结果的格式如下：
 
 Views table:
+
+~~~text
 +------------+-----------+-----------+------------+
 | article_id | author_id | viewer_id | view_date  |
 +------------+-----------+-----------+------------+
@@ -2999,15 +5768,19 @@ Views table:
 | 3          | 4         | 4         | 2019-07-21 |
 | 3          | 4         | 4         | 2019-07-21 |
 +------------+-----------+-----------+------------+
+~~~
 
 Result table:
+
+~~~text
 +------+
 | id   |
 +------+
 | 5    |
 | 6    |
 +------+
-```
+~~~
+
 ```sql
 -- 读题,跑了好几次,发现问题题目要求是读的文章,所以去重的字段应该是文章而不是读者
 select  distinct viewer_id id
@@ -3019,9 +5792,10 @@ order by id
 ### 67.市场分析1
 
 >请写出一条SQL语句以查询每个用户的注册日期和在 2019 年作为买家的订单总数。
-```
+
 Table: Users
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -3029,9 +5803,12 @@ Table: Users
 | join_date      | date    |
 | favorite_brand | varchar |
 +----------------+---------+
+~~~
+
 此表主键是 user_id，表中描述了购物网站的用户信息，用户可以在此网站上进行商品买卖。
 Table: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3041,15 +5818,20 @@ Table: Orders
 | buyer_id      | int     |
 | seller_id     | int     |
 +---------------+---------+
+~~~
+
 此表主键是 order_id，外键是 item_id 和（buyer_id，seller_id）。
 Table: Item
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | item_id       | int     |
 | item_brand    | varchar |
 +---------------+---------+
+~~~
+
 此表主键是 item_id。
  
 请写出一条SQL语句以查询每个用户的注册日期和在 2019 年作为买家的订单总数。
@@ -3057,6 +5839,8 @@ Table: Item
 查询结果格式如下：
 
 Users table:
+
+~~~text
 +---------+------------+----------------+
 | user_id | join_date  | favorite_brand |
 +---------+------------+----------------+
@@ -3065,8 +5849,11 @@ Users table:
 | 3       | 2018-01-19 | LG             |
 | 4       | 2018-05-21 | HP             |
 +---------+------------+----------------+
+~~~
 
 Orders table:
+
+~~~text
 +----------+------------+---------+----------+-----------+
 | order_id | order_date | item_id | buyer_id | seller_id |
 +----------+------------+---------+----------+-----------+
@@ -3077,8 +5864,11 @@ Orders table:
 | 5        | 2018-08-04 | 1       | 3        | 4         |
 | 6        | 2019-08-05 | 2       | 2        | 4         |
 +----------+------------+---------+----------+-----------+
+~~~
 
 Items table:
+
+~~~text
 +---------+------------+
 | item_id | item_brand |
 +---------+------------+
@@ -3087,8 +5877,11 @@ Items table:
 | 3       | LG         |
 | 4       | HP         |
 +---------+------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------+------------+----------------+
 | buyer_id  | join_date  | orders_in_2019 |
 +-----------+------------+----------------+
@@ -3097,7 +5890,8 @@ Result table:
 | 3         | 2018-01-19 | 0              |
 | 4         | 2018-05-21 | 0              |
 +-----------+------------+----------------+
-```
+~~~
+
 ```sql
 --我的写法,简单题
 select 
@@ -3127,9 +5921,10 @@ group by u.user_id
 ### 68.市场分析2
 
 >写一个 SQL 查询确定每一个用户按日期顺序卖出的第二件商品的品牌是否是他们最喜爱的品牌。如果一个用户卖出少于两件商品，查询的结果是 no 。
-```
+
 表: Users
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -3137,10 +5932,13 @@ group by u.user_id
 | join_date      | date    |
 | favorite_brand | varchar |
 +----------------+---------+
+~~~
+
 user_id 是该表的主键
 表中包含一位在线购物网站用户的个人信息，用户可以在该网站出售和购买商品。
 表: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3150,17 +5948,22 @@ user_id 是该表的主键
 | buyer_id      | int     |
 | seller_id     | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表的主键
 item_id 是 Items 表的外键
 buyer_id 和 seller_id 是 Users 表的外键
 表: Items
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | item_id       | int     |
 | item_brand    | varchar |
 +---------------+---------+
+~~~
+
 item_id 是该表的主键
  
 
@@ -3171,6 +5974,8 @@ item_id 是该表的主键
 下面是查询结果格式的例子：
 
 Users table:
+
+~~~text
 +---------+------------+----------------+
 | user_id | join_date  | favorite_brand |
 +---------+------------+----------------+
@@ -3179,8 +5984,11 @@ Users table:
 | 3       | 2019-01-19 | LG             |
 | 4       | 2019-05-21 | HP             |
 +---------+------------+----------------+
+~~~
 
 Orders table:
+
+~~~text
 +----------+------------+---------+----------+-----------+
 | order_id | order_date | item_id | buyer_id | seller_id |
 +----------+------------+---------+----------+-----------+
@@ -3191,8 +5999,11 @@ Orders table:
 | 5        | 2019-08-04 | 1       | 3        | 4         |
 | 6        | 2019-08-05 | 2       | 2        | 4         |
 +----------+------------+---------+----------+-----------+
+~~~
 
 Items table:
+
+~~~text
 +---------+------------+
 | item_id | item_brand |
 +---------+------------+
@@ -3201,8 +6012,11 @@ Items table:
 | 3       | LG         |
 | 4       | HP         |
 +---------+------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------+--------------------+
 | seller_id | 2nd_item_fav_brand |
 +-----------+--------------------+
@@ -3211,11 +6025,12 @@ Result table:
 | 3         | yes                |
 | 4         | no                 |
 +-----------+--------------------+
+~~~
 
 id 为 1 的用户的查询结果是 no，因为他什么也没有卖出
 id为 2 和 3 的用户的查询结果是 yes，因为他们卖出的第二件商品的品牌是他们自己最喜爱的品牌
 id为 4 的用户的查询结果是 no，因为他卖出的第二件商品的品牌不是他最喜爱的品牌
-```
+
 ```sql
 --我的写法,简单题注意'' 和"" 是使用
 select 
@@ -3243,10 +6058,8 @@ order by seller_id
 ```
 ```sql
 -- 自连接获取第二个 having sum(o1.order_date > o2.order_date) = 1 学习一下
-```sql
 //使用sum()统计比当前订单日期更早的订单数，若为1，说明当前订单是对应用户卖
 //出的第二单
-```
 select user_id seller_id, if(favorite_brand = item_brand, 'yes', 'no') 2nd_item_fav_brand
 from users left join (
     select seller_id, item_brand
@@ -3263,9 +6076,10 @@ on user_id = seller_id
 ```
 ### 69.指定日期的产品价格
 >写一段 SQL来查找在 2019-08-16 时全部产品的价格，假设所有产品在修改前的价格都是 10。
-```
+
 产品数据表: Products
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3273,6 +6087,8 @@ on user_id = seller_id
 | new_price     | int     |
 | change_date   | date    |
 +---------------+---------+
+~~~
+
 这张表的主键是 (product_id, change_date)。
 这张表的每一行分别记录了 某产品 在某个日期 更改后 的新价格。
  
@@ -3282,6 +6098,8 @@ on user_id = seller_id
 查询结果格式如下例所示：
 
 Products table:
+
+~~~text
 +------------+-----------+-------------+
 | product_id | new_price | change_date |
 +------------+-----------+-------------+
@@ -3292,8 +6110,11 @@ Products table:
 | 2          | 65        | 2019-08-17  |
 | 3          | 20        | 2019-08-18  |
 +------------+-----------+-------------+
+~~~
 
 Result table:
+
+~~~text
 +------------+-------+
 | product_id | price |
 +------------+-------+
@@ -3301,7 +6122,8 @@ Result table:
 | 1          | 35    |
 | 3          | 10    |
 +------------+-------+
-```
+~~~
+
 ```sql
 -- 我的答案
 select
@@ -3358,9 +6180,10 @@ group by product_id))
 ```
 ### 70.即时食物配送1
 >写一条 SQL 查询语句获取即时订单所占的百分比， 保留两位小数
-```
+
 配送表: Delivery
 
+~~~text
 +-----------------------------+---------+
 | Column Name                 | Type    |
 +-----------------------------+---------+
@@ -3369,6 +6192,8 @@ group by product_id))
 | order_date                  | date    |
 | customer_pref_delivery_date | date    |
 +-----------------------------+---------+
+~~~
+
 delivery_id 是表的主键。
 该表保存着顾客的食物配送信息，顾客在某个日期下了订单，并指定了一个期望的配送日期（和下单日期相同或者在那之后）。
  
@@ -3380,6 +6205,8 @@ delivery_id 是表的主键。
 查询结果如下所示：
 
 Delivery 表:
+
+~~~text
 +-------------+-------------+------------+-----------------------------+
 | delivery_id | customer_id | order_date | customer_pref_delivery_date |
 +-------------+-------------+------------+-----------------------------+
@@ -3390,15 +6217,20 @@ Delivery 表:
 | 5           | 4           | 2019-08-21 | 2019-08-22                  |
 | 6           | 2           | 2019-08-11 | 2019-08-13                  |
 +-------------+-------------+------------+-----------------------------+
+~~~
 
 Result 表:
+
+~~~text
 +----------------------+
 | immediate_percentage |
 +----------------------+
 | 33.33                |
 +----------------------+
+~~~
+
 2 和 3 号订单为即时订单，其他的为计划订单
-```
+
 ```sql
 select
 round( count(if(order_date=customer_pref_delivery_date,1,null)) / count(1) *100,2) as immediate_percentage
@@ -3432,9 +6264,10 @@ AND d1.order_date= d2.customer_pref_delivery_date;
 
 ### 71.即时事物配送2
 >写一条 SQL 查询语句获取即时订单在所有用户的首次订单中的比例。保留两位小数。
-```
+
 配送表: Delivery
 
+~~~text
 +-----------------------------+---------+
 | Column Name                 | Type    |
 +-----------------------------+---------+
@@ -3443,6 +6276,8 @@ AND d1.order_date= d2.customer_pref_delivery_date;
 | order_date                  | date    |
 | customer_pref_delivery_date | date    |
 +-----------------------------+---------+
+~~~
+
 delivery_id 是表的主键。
 该表保存着顾客的食物配送信息，顾客在某个日期下了订单，并指定了一个期望的配送日期（和下单日期相同或者在那之后）。
  
@@ -3458,6 +6293,8 @@ delivery_id 是表的主键。
 查询结果如下所示：
 
 Delivery 表：
+
+~~~text
 +-------------+-------------+------------+-----------------------------+
 | delivery_id | customer_id | order_date | customer_pref_delivery_date |
 +-------------+-------------+------------+-----------------------------+
@@ -3469,19 +6306,24 @@ Delivery 表：
 | 6           | 2           | 2019-08-11 | 2019-08-13                  |
 | 7           | 4           | 2019-08-09 | 2019-08-09                  |
 +-------------+-------------+------------+-----------------------------+
+~~~
 
 Result 表：
+
+~~~text
 +----------------------+
 | immediate_percentage |
 +----------------------+
 | 50.00                |
 +----------------------+
+~~~
+
 1 号顾客的 1 号订单是首次订单，并且是计划订单。
 2 号顾客的 2 号订单是首次订单，并且是即时订单。
 3 号顾客的 5 号订单是首次订单，并且是计划订单。
 4 号顾客的 7 号订单是首次订单，并且是即时订单。
 因此，一半顾客的首次订单是即时的
-```
+
 ```sql
 --我的写法,考虑可能有的用户没有首次购买时间?,可以优化一下,把获取总的首次购买的总数直接count(1) 而不是用子查询获取
 
@@ -3510,9 +6352,10 @@ where r=1
 ```
 ### 72.重新格式化部门表
 >编写一个 SQL 查询来重新格式化表，使得新的表中有一个部门 id 列和一些对应 每个月 的收入（revenue）列。
-```
+
 部门表 Department：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3520,6 +6363,8 @@ where r=1
 | revenue       | int     |
 | month         | varchar |
 +---------------+---------+
+~~~
+
 (id, month) 是表的联合主键。
 这个表格有关于每个部门每月收入的信息。
 月份（month）可以取下列值 ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]。
@@ -3530,6 +6375,8 @@ where r=1
 查询结果格式如下面的示例所示：
 
 Department 表：
+
+~~~text
 +------+---------+-------+
 | id   | revenue | month |
 +------+---------+-------+
@@ -3539,8 +6386,11 @@ Department 表：
 | 1    | 7000    | Feb   |
 | 1    | 6000    | Mar   |
 +------+---------+-------+
+~~~
 
 查询得到的结果表：
+
+~~~text
 +------+-------------+-------------+-------------+-----+-------------+
 | id   | Jan_Revenue | Feb_Revenue | Mar_Revenue | ... | Dec_Revenue |
 +------+-------------+-------------+-------------+-----+-------------+
@@ -3548,9 +6398,10 @@ Department 表：
 | 2    | 9000        | null        | null        | ... | null        |
 | 3    | null        | 10000       | null        | ... | null        |
 +------+-------------+-------------+-------------+-----+-------------+
+~~~
 
 注意，结果表有 13 列 (1个部门 id 列 + 12个月份的收入列)。
-```
+
 ```sql
 -- 简单题,考察group by 和聚合函数
 select
@@ -3590,9 +6441,10 @@ from Department group by id
 ```
 ### 73.每月交易1
 >编写一个 sql 查询来查找每个月和每个国家/地区的事务数及其总金额、已批准的事务数及其总金额。
-```
+
 Table: Transactions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3602,6 +6454,8 @@ Table: Transactions
 | amount        | int     |
 | trans_date    | date    |
 +---------------+---------+
+~~~
+
 id 是这个表的主键。
 该表包含有关传入事务的信息。
 state 列类型为 “[”批准“，”拒绝“] 之一。
@@ -3612,6 +6466,8 @@ state 列类型为 “[”批准“，”拒绝“] 之一。
 查询结果格式如下所示：
 
 Transactions table:
+
+~~~text
 +------+---------+----------+--------+------------+
 | id   | country | state    | amount | trans_date |
 +------+---------+----------+--------+------------+
@@ -3620,8 +6476,11 @@ Transactions table:
 | 123  | US      | approved | 2000   | 2019-01-01 |
 | 124  | DE      | approved | 2000   | 2019-01-07 |
 +------+---------+----------+--------+------------+
+~~~
 
 Result table:
+
+~~~text
 +----------+---------+-------------+----------------+--------------------+-----------------------+
 | month    | country | trans_count | approved_count | trans_total_amount | approved_total_amount |
 +----------+---------+-------------+----------------+--------------------+-----------------------+
@@ -3629,7 +6488,8 @@ Result table:
 | 2019-01  | US      | 1           | 1              | 2000               | 2000                  |
 | 2019-01  | DE      | 1           | 1              | 2000               | 2000                  |
 +----------+---------+-------------+----------------+--------------------+-----------------------+
-```
+~~~
+
 ```sql
 -- 简单题,可以使用date_format或者left函数
 select
@@ -3655,19 +6515,23 @@ count(if(state<>"approved",null,state)) approved_count
 ```
 ### 74.锦标赛优胜者
 >编写一个 SQL 查询来查找每组中的获胜者。
-```
+
 Players 玩家表
 
+~~~text
 +-------------+-------+
 | Column Name | Type  |
 +-------------+-------+
 | player_id   | int   |
 | group_id    | int   |
 +-------------+-------+
+~~~
+
 player_id 是此表的主键。
 此表的每一行表示每个玩家的组。
 Matches 赛事表
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -3677,6 +6541,8 @@ Matches 赛事表
 | first_score   | int     |
 | second_score  | int     |
 +---------------+---------+
+~~~
+
 match_id 是此表的主键。
 每一行是一场比赛的记录，first_player 和 second_player 表示该场比赛的球员 ID。
 first_score 和 second_score 分别表示 first_player 和 second_player 的得分。
@@ -3690,6 +6556,8 @@ first_score 和 second_score 分别表示 first_player 和 second_player 的得�
 查询结果格式如下所示
 
 Players 表:
+
+~~~text
 +-----------+------------+
 | player_id | group_id   |
 +-----------+------------+
@@ -3703,8 +6571,11 @@ Players 表:
 | 20        | 3          |
 | 40        | 3          |
 +-----------+------------+
+~~~
 
 Matches 表:
+
+~~~text
 +------------+--------------+---------------+-------------+--------------+
 | match_id   | first_player | second_player | first_score | second_score |
 +------------+--------------+---------------+-------------+--------------+
@@ -3714,8 +6585,11 @@ Matches 表:
 | 4          | 40           | 20            | 5           | 2            |
 | 5          | 35           | 50            | 1           | 1            |
 +------------+--------------+---------------+-------------+--------------+
+~~~
 
 Result 表:
+
+~~~text
 +-----------+------------+
 | group_id  | player_id  |
 +-----------+------------+ 
@@ -3723,7 +6597,8 @@ Result 表:
 | 2         | 35         |
 | 3         | 40         |
 +-----------+------------+
-```
+~~~
+
 ```sql
 --我的写法先获取每个人的分数,然后在组内比较获取最大值
 select
@@ -3791,9 +6666,10 @@ group by group_id
 ```
 ### 75.最后一个能进入电梯的人(自连接)
 >写一条 SQL 查询语句查找最后一个能进入电梯且不超过重量限制的 person_name 。题目确保队列中第一位的人可以进入电梯 。
-```
+
 表: Queue
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -3802,6 +6678,8 @@ group by group_id
 | weight      | int     |
 | turn        | int     |
 +-------------+---------+
+~~~
+
 person_id 是这个表的主键。
 该表展示了所有等待电梯的人的信息。
 表中 person_id 和 turn 列将包含从 1 到 n 的所有数字，其中 n 是表中的行数。
@@ -3814,6 +6692,8 @@ person_id 是这个表的主键。
 查询结果如下所示 :
 
 Queue 表
+
+~~~text
 +-----------+-------------------+--------+------+
 | person_id | person_name       | weight | turn |
 +-----------+-------------------+--------+------+
@@ -3824,18 +6704,22 @@ Queue 表
 | 4         | Thomas Jefferson  | 175    | 5    |
 | 1         | James Elephant    | 500    | 6    |
 +-----------+-------------------+--------+------+
+~~~
 
 Result 表
+
+~~~text
 +-------------------+
 | person_name       |
 +-------------------+
 | Thomas Jefferson  |
 +-------------------+
+~~~
 
 为了简化，Queue 表按 turn 列由小到大排序。
 上例中 George Washington(id 5), John Adams(id 3) 和 Thomas Jefferson(id 6) 将可以进入电梯,因为他们的体重和为 250 + 350 + 400 = 1000。
 Thomas Jefferson(id 6) 是最后一个体重合适并进入电梯的人。
-```
+
 ```sql
 --我的写法,窗口写法
 select 
@@ -3869,9 +6753,10 @@ limit 1
 ### 76.每月交易2(tag)☆
 >编写一个 SQL 查询，以查找每个月和每个国家/地区的已批准交易的数量及其总金额、退单的数量及其总金额。
 注意：在您的查询中，给定月份和国家，忽略所有为零的行。
-```
+
 Transactions 记录表
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -3881,6 +6766,8 @@ Transactions 记录表
 | amount         | int     |
 | trans_date     | date    |
 +----------------+---------+
+~~~
+
 id 是这个表的主键。
 该表包含有关传入事务的信息。
 状态列是类型为 [approved（已批准）、declined（已拒绝）] 的枚举。
@@ -3888,12 +6775,15 @@ id 是这个表的主键。
 
 Chargebacks 表
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
 | trans_id       | int     |
 | charge_date    | date    |
 +----------------+---------+
+~~~
+
 退单包含有关放置在事务表中的某些事务的传入退单的基本信息。
 trans_id 是 transactions 表的 id 列的外键。
 每项退单都对应于之前进行的交易，即使未经批准。
@@ -3906,6 +6796,8 @@ trans_id 是 transactions 表的 id 列的外键。
 查询结果格式如下所示：
 
 Transactions 表：
+
+~~~text
 +------+---------+----------+--------+------------+
 | id   | country | state    | amount | trans_date |
 +------+---------+----------+--------+------------+
@@ -3915,8 +6807,11 @@ Transactions 表：
 | 104  | US      | declined | 4000   | 2019-06-13 |
 | 105  | US      | approved | 5000   | 2019-06-15 |
 +------+---------+----------+--------+------------+
+~~~
 
 Chargebacks 表：
+
+~~~text
 +------------+------------+
 | trans_id   | trans_date |
 +------------+------------+
@@ -3924,8 +6819,11 @@ Chargebacks 表：
 | 101        | 2019-06-30 |
 | 105        | 2019-09-18 |
 +------------+------------+
+~~~
 
 Result 表：
+
+~~~text
 +----------+---------+----------------+-----------------+-------------------+--------------------+
 | month    | country | approved_count | approved_amount | chargeback_count  | chargeback_amount  |
 +----------+---------+----------------+-----------------+-------------------+--------------------+
@@ -3933,7 +6831,8 @@ Result 表：
 | 2019-06  | US      | 2              | 8000            | 1                 | 1000               |
 | 2019-09  | US      | 0              | 0               | 1                 | 5000               |
 +----------+---------+----------------+-----------------+-------------------+------------------
-```
+~~~
+
 ```sql
 -- 总少了一个国家,我裂开了.....没有full join难受
 select 
@@ -3993,9 +6892,9 @@ having approved_count <> 0 or chargeback_count <> 0
 >编写一组 SQL 来查找每次查询的名称(query_name)、质量(quality) 和 劣质查询百分比(poor_query_percentage)。
 质量(quality) 和劣质查询百分比(poor_query_percentage) 都应四舍五入到小数点后两位。
 
-```
 查询表 Queries： 
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -4004,6 +6903,8 @@ having approved_count <> 0 or chargeback_count <> 0
 | position    | int     |
 | rating      | int     |
 +-------------+---------+
+~~~
+
 此表没有主键，并可能有重复的行。
 此表包含了一些从数据库中收集的查询信息。
 “位置”（position）列的值为 1 到 500 。
@@ -4025,6 +6926,8 @@ having approved_count <> 0 or chargeback_count <> 0
 查询结果格式如下所示：
 
 Queries table:
+
+~~~text
 +------------+-------------------+----------+--------+
 | query_name | result            | position | rating |
 +------------+-------------------+----------+--------+
@@ -4035,21 +6938,25 @@ Queries table:
 | Cat        | Siamese           | 3        | 3      |
 | Cat        | Sphynx            | 7        | 4      |
 +------------+-------------------+----------+--------+
+~~~
 
 Result table:
+
+~~~text
 +------------+---------+-----------------------+
 | query_name | quality | poor_query_percentage |
 +------------+---------+-----------------------+
 | Dog        | 2.50    | 33.33                 |
 | Cat        | 0.66    | 33.33                 |
 +------------+---------+-----------------------+
+~~~
 
 Dog 查询结果的质量为 ((5 / 1) + (5 / 2) + (1 / 200)) / 3 = 2.50
 Dog 查询结果的劣质查询百分比为 (1 / 3) * 100 = 33.33
 
 Cat 查询结果的质量为 ((2 / 5) + (3 / 3) + (4 / 7)) / 3 = 0.66
 Cat 查询结果的劣质查询百分比为 (1 / 3) * 100 = 33.33
-```
+
 ```sql
 --读懂题意,简单题
 select 
@@ -4070,18 +6977,21 @@ GROUP BY query_name
 ### 78.查询球队积分
 >写出一条SQL语句以查询每个队的 team_id，team_name 和 num_points。结果根据 num_points 降序排序，如果有两队积分相同，那么这两队按 team_id  升序排序
 
-```
 Table: Teams
 
+~~~text
 +---------------+----------+
 | Column Name   | Type     |
 +---------------+----------+
 | team_id       | int      |
 | team_name     | varchar  |
 +---------------+----------+
+~~~
+
 此表的主键是 team_id，表中的每一行都代表一支独立足球队。
 Table: Matches
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -4091,6 +7001,8 @@ Table: Matches
 | host_goals    | int     |
 | guest_goals   | int     |
 +---------------+---------+
+~~~
+
 此表的主键是 match_id，表中的每一行都代表一场已结束的比赛，比赛的主客队分别由它们自己的 id 表示，他们的进球由 host_goals 和 guest_goals 分别表示。
  
 
@@ -4104,6 +7016,8 @@ Table: Matches
 查询结果格式如下：
 
 Teams table:
+
+~~~text
 +-----------+--------------+
 | team_id   | team_name    |
 +-----------+--------------+
@@ -4113,8 +7027,11 @@ Teams table:
 | 40        | Chicago FC   |
 | 50        | Toronto FC   |
 +-----------+--------------+
+~~~
 
 Matches table:
+
+~~~text
 +------------+--------------+---------------+-------------+--------------+
 | match_id   | host_team    | guest_team    | host_goals  | guest_goals  |
 +------------+--------------+---------------+-------------+--------------+
@@ -4124,8 +7041,11 @@ Matches table:
 | 4          | 20           | 30            | 1           | 0            |
 | 5          | 50           | 30            | 1           | 0            |
 +------------+--------------+---------------+-------------+--------------+
+~~~
 
 Result table:
+
+~~~text
 +------------+--------------+---------------+
 | team_id    | team_name    | num_points    |
 +------------+--------------+---------------+
@@ -4135,7 +7055,8 @@ Result table:
 | 30         | Atlanta FC   | 1             |
 | 40         | Chicago FC   | 0             |
 +------------+--------------+---------------+
-```
+~~~
+
 ```sql
 --我的写法,读懂题意
 select
@@ -4180,23 +7101,29 @@ order by num_points desc,t.team_id asc
 ```
 ### 79.报告系统状态的连续日期
 >编写一个 SQL 查询 2019-01-01 到 2019-12-31 期间任务连续同状态 period_state 的起止日期（start_date 和 end_date）。即如果任务失败了，就是失败状态的起止日期，如果任务成功了，就是成功状态的起止日期。
-```
+
 Table: Failed
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
 | fail_date    | date    |
 +--------------+---------+
+~~~
+
 该表主键为 fail_date。
 该表包含失败任务的天数.
 Table: Succeeded
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
 | success_date | date    |
 +--------------+---------+
+~~~
+
 该表主键为 success_date。
 该表包含成功任务的天数.
  
@@ -4210,6 +7137,8 @@ Table: Succeeded
 查询结果样例如下所示:
 
 Failed table:
+
+~~~text
 +-------------------+
 | fail_date         |
 +-------------------+
@@ -4218,8 +7147,11 @@ Failed table:
 | 2019-01-04        |
 | 2019-01-05        |
 +-------------------+
+~~~
 
 Succeeded table:
+
+~~~text
 +-------------------+
 | success_date      |
 +-------------------+
@@ -4230,9 +7162,11 @@ Succeeded table:
 | 2019-01-03        |
 | 2019-01-06        |
 +-------------------+
-
+~~~
 
 Result table:
+
+~~~text
 +--------------+--------------+--------------+
 | period_state | start_date   | end_date     |
 +--------------+--------------+--------------+
@@ -4240,12 +7174,12 @@ Result table:
 | failed       | 2019-01-04   | 2019-01-05   |
 | succeeded    | 2019-01-06   | 2019-01-06   |
 +--------------+--------------+--------------+
+~~~
 
 结果忽略了 2018 年的记录，因为我们只关心从 2019-01-01 到 2019-12-31 的记录
 从 2019-01-01 到 2019-01-03 所有任务成功，系统状态为 "succeeded"。
 从 2019-01-04 到 2019-01-05 所有任务失败，系统状态为 "failed"。
 从 2019-01-06 到 2019-01-06 所有任务成功，系统状态为 "succeeded"。
-```
 
 ```sql
 --终于跑对了,Oracle真麻烦
@@ -4299,15 +7233,17 @@ order by dt
 Submissions 可能包含重复的评论。您应该计算每个帖子的唯一评论数。
 Submissions 可能包含重复的帖子。您应该将它们视为一个帖子。
 
-```
 表 Submissions 结构如下：
 
+~~~text
 +---------------+----------+
 | 列名           | 类型     |
 +---------------+----------+
 | sub_id        | int      |
 | parent_id     | int      |
 +---------------+----------+
+~~~
+
 上表没有主键, 所以可能会出现重复的行。
 每行可以是一个帖子或对该帖子的评论。
 如果是帖子的话，parent_id 就是 null。
@@ -4325,6 +7261,8 @@ Submissions 可能包含重复的帖子。您应该将它们视为一个帖子�
 查询结果格式如下例所示：
 
 Submissions table:
+
+~~~text
 +---------+------------+
 | sub_id  | parent_id  |
 +---------+------------+
@@ -4340,8 +7278,11 @@ Submissions table:
 | 10      | 2          |
 | 6       | 7          |
 +---------+------------+
+~~~
 
 结果表：
+
+~~~text
 +---------+--------------------+
 | post_id | number_of_comments |
 +---------+--------------------+
@@ -4349,12 +7290,13 @@ Submissions table:
 | 2       | 2                  |
 | 12      | 0                  |
 +---------+--------------------+
+~~~
 
 表中 ID 为 1 的帖子有 ID 为 3、4 和 9 的三个评论。表中 ID 为 3 的评论重复出现了，所以我们只对它进行了一次计数。
 表中 ID 为 2 的帖子有 ID 为 5 和 10 的两个评论。
 ID 为 12 的帖子在表中没有评论。
 表中 ID 为 6 的评论是对 ID 为 7 的已删除帖子的评论，因此我们将其忽略。
-```
+
 ```sql
 -- 简单题
 select
@@ -4388,9 +7330,10 @@ order by 1
 ### 81.平均售价
 >编写SQL查询以查找每种产品的平均售价。
 average_price 应该四舍五入到小数点后两位。
-```
+
 Table: Prices
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -4399,6 +7342,8 @@ Table: Prices
 | end_date      | date    |
 | price         | int     |
 +---------------+---------+
+~~~
+
 (product_id，start_date，end_date) 是 Prices 表的主键。
 Prices 表的每一行表示的是某个产品在一段时期内的价格。
 每个产品的对应时间段是不会重叠的，这也意味着同一个产品的价格时段不会出现交叉。
@@ -4406,6 +7351,7 @@ Prices 表的每一行表示的是某个产品在一段时期内的价格。
 
 Table: UnitsSold
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -4413,6 +7359,8 @@ Table: UnitsSold
 | purchase_date | date    |
 | units         | int     |
 +---------------+---------+
+~~~
+
 UnitsSold 表没有主键，它可能包含重复项。
 UnitsSold 表的每一行表示的是每种产品的出售日期，单位和产品 id。
  
@@ -4422,6 +7370,8 @@ average_price 应该四舍五入到小数点后两位。
 查询结果格式如下例所示：
 
 Prices table:
+
+~~~text
 +------------+------------+------------+--------+
 | product_id | start_date | end_date   | price  |
 +------------+------------+------------+--------+
@@ -4430,8 +7380,11 @@ Prices table:
 | 2          | 2019-02-01 | 2019-02-20 | 15     |
 | 2          | 2019-02-21 | 2019-03-31 | 30     |
 +------------+------------+------------+--------+
- 
+~~~
+
 UnitsSold table:
+
+~~~text
 +------------+---------------+-------+
 | product_id | purchase_date | units |
 +------------+---------------+-------+
@@ -4440,18 +7393,23 @@ UnitsSold table:
 | 2          | 2019-02-10    | 200   |
 | 2          | 2019-03-22    | 30    |
 +------------+---------------+-------+
+~~~
 
 Result table:
+
+~~~text
 +------------+---------------+
 | product_id | average_price |
 +------------+---------------+
 | 1          | 6.96          |
 | 2          | 16.96         |
 +------------+---------------+
+~~~
+
 平均售价 = 产品总价 / 销售的产品数量。
 产品 1 的平均售价 = ((100 * 5)+(15 * 20) )/ 115 = 6.96
 产品 2 的平均售价 = ((200 * 15)+(30 * 30) )/ 230 = 16.96
-```
+
 ```sql
 --简单题,我的写法
 select
@@ -4465,27 +7423,33 @@ group by t1.product_id
 ```
 ### 82.页面推荐
 >写一段 SQL  向user_id = 1 的用户，推荐其朋友们喜欢的页面。不要推荐该用户已经喜欢的页面。
-```
+
 朋友关系列表： Friendship
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | user1_id      | int     |
 | user2_id      | int     |
 +---------------+---------+
+~~~
+
 这张表的主键是 (user1_id, user2_id)。
 这张表的每一行代表着 user1_id 和 user2_id 之间存在着朋友关系。
  
 
 喜欢列表： Likes
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | user_id     | int     |
 | page_id     | int     |
 +-------------+---------+
+~~~
+
 这张表的主键是 (user_id, page_id)。
 这张表的每一行代表着 user_id 喜欢 page_id。
  
@@ -4497,6 +7461,8 @@ group by t1.product_id
 返回结果的格式如下例所示：
 
 Friendship table:
+
+~~~text
 +----------+----------+
 | user1_id | user2_id |
 +----------+----------+
@@ -4508,8 +7474,11 @@ Friendship table:
 | 2        | 5        |
 | 6        | 1        |
 +----------+----------+
- 
+~~~
+
 Likes table:
+
+~~~text
 +---------+---------+
 | user_id | page_id |
 +---------+---------+
@@ -4523,8 +7492,11 @@ Likes table:
 | 3       | 77      |
 | 6       | 88      |
 +---------+---------+
+~~~
 
 Result table:
+
+~~~text
 +------------------+
 | recommended_page |
 +------------------+
@@ -4534,12 +7506,13 @@ Result table:
 | 33               |
 | 77               |
 +------------------+
+~~~
+
 用户1 同 用户2, 3, 4, 6 是朋友关系。
 推荐页面为： 页面23 来自于 用户2, 页面24 来自于 用户3, 页面56 来自于 用户3 以及 页面33 来自于 用户6。
 页面77 同时被 用户2 和 用户3 推荐。
 页面88 没有被推荐，因为 用户1 已经喜欢了它。
 
-```
 ```sql
 --简单题我的写法,使用union all  代替 union 提高速度,在外层来去重
 select
@@ -4565,9 +7538,10 @@ where page_id not in (select page_id from Likes where user_id =1 )
 ```
 ### 83.向公司CEO汇报的所有人
 >用 SQL 查询出所有直接或间接向公司 CEO 汇报工作的职工的 employee_id 。
-```
+
 员工表：Employees
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -4575,6 +7549,8 @@ where page_id not in (select page_id from Likes where user_id =1 )
 | employee_name | varchar |
 | manager_id    | int     |
 +---------------+---------+
+~~~
+
 employee_id 是这个表的主键。
 这个表中每一行中，employee_id 表示职工的 ID，employee_name 表示职工的名字，manager_id 表示该职工汇报工作的直线经理。
 这个公司 CEO 是 employee_id = 1 的人。
@@ -4589,6 +7565,8 @@ employee_id 是这个表的主键。
 查询结果示例如下：
 
 Employees table:
+
+~~~text
 +-------------+---------------+------------+
 | employee_id | employee_name | manager_id |
 +-------------+---------------+------------+
@@ -4601,8 +7579,11 @@ Employees table:
 | 9           | Angela        | 8          |
 | 77          | Robert        | 1          |
 +-------------+---------------+------------+
+~~~
 
 Result table:
+
+~~~text
 +-------------+
 | employee_id |
 +-------------+
@@ -4611,13 +7592,14 @@ Result table:
 | 4           |
 | 7           |
 +-------------+
+~~~
 
 公司 CEO 的 employee_id 是 1.
 employee_id 是 2 和 77 的职员直接汇报给公司 CEO。
 employee_id 是 4 的职员间接汇报给公司 CEO 4 --> 2 --> 1 。
 employee_id 是 7 的职员间接汇报给公司 CEO 7 --> 4 --> 2 --> 1 。
 employee_id 是 3, 8 ，9 的职员不会直接或间接的汇报给公司 CEO。
-```
+
 ```sql
 --简单题,我的写法读懂题意,注意or要打括号
 select
@@ -4641,36 +7623,45 @@ and E3.manager_id = 1;
 ```
 ### 84.学生参加各科的测试次数
 >要求写一段 SQL 语句，查询出每个学生参加每一门科目测试的次数，结果按 student_id 和 subject_name 排序。
-```
+
 学生表: Students
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | student_id    | int     |
 | student_name  | varchar |
 +---------------+---------+
+~~~
+
 主键为 student_id（学生ID），该表内的每一行都记录有学校一名学生的信息。
  
 
 科目表: Subjects
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
 | subject_name | varchar |
 +--------------+---------+
+~~~
+
 主键为 subject_name（科目名称），每一行记录学校的一门科目名称。
  
 
 考试表: Examinations
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
 | student_id   | int     |
 | subject_name | varchar |
 +--------------+---------+
+~~~
+
 这张表压根没有主键，可能会有重复行。
 学生表里的一个学生修读科目表里的每一门科目，而这张考试表的每一行记录就表示学生表里的某个学生参加了一次科目表里某门科目的测试。
  
@@ -4680,6 +7671,8 @@ and E3.manager_id = 1;
 查询结构格式如下所示：
 
 Students table:
+
+~~~text
 +------------+--------------+
 | student_id | student_name |
 +------------+--------------+
@@ -4688,7 +7681,11 @@ Students table:
 | 13         | John         |
 | 6          | Alex         |
 +------------+--------------+
+~~~
+
 Subjects table:
+
+~~~text
 +--------------+
 | subject_name |
 +--------------+
@@ -4696,7 +7693,11 @@ Subjects table:
 | Physics      |
 | Programming  |
 +--------------+
+~~~
+
 Examinations table:
+
+~~~text
 +------------+--------------+
 | student_id | subject_name |
 +------------+--------------+
@@ -4712,7 +7713,11 @@ Examinations table:
 | 2          | Math         |
 | 1          | Math         |
 +------------+--------------+
+~~~
+
 Result table:
+
+~~~text
 +------------+--------------+--------------+----------------+
 | student_id | student_name | subject_name | attended_exams |
 +------------+--------------+--------------+----------------+
@@ -4729,12 +7734,14 @@ Result table:
 | 13         | John         | Physics      | 1              |
 | 13         | John         | Programming  | 1              |
 +------------+--------------+--------------+----------------+
+~~~
+
 结果表需包含所有学生和所有科目（即便测试次数为0）：
 Alice 参加了 3 次数学测试, 2 次物理测试，以及 1 次编程测试；
 Bob 参加了 1 次数学测试, 1 次编程测试，没有参加物理测试；
 Alex 啥测试都没参加；
 John  参加了数学、物理、编程测试各 1 次
-```
+
 ```sql
 --有点坑,简单题要借助第三张表来实现
 -- 直接count(t2.subject_name)  attended_exams 不用ifnull
@@ -4756,14 +7763,17 @@ order by t1.student_id,subject_name
 ```
 ### 85.找到连续区间的开始和结束数字
 >后来一些 ID 从 Logs 表中删除。编写一个 SQL 查询得到 Logs 表中的连续区间的开始数字和结束数字。
-```
+
 表：Logs
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | log_id        | int     |
 +---------------+---------+
+~~~
+
 id 是上表的主键。
 上表的每一行包含日志表中的一个 ID。
  
@@ -4775,6 +7785,8 @@ id 是上表的主键。
 查询结果格式如下面的例子：
 
 Logs 表：
+
+~~~text
 +------------+
 | log_id     |
 +------------+
@@ -4785,8 +7797,11 @@ Logs 表：
 | 8          |
 | 10         |
 +------------+
+~~~
 
 结果表：
+
+~~~text
 +------------+--------------+
 | start_id   | end_id       |
 +------------+--------------+
@@ -4794,6 +7809,8 @@ Logs 表：
 | 7          | 8            |
 | 10         | 10           |
 +------------+--------------+
+~~~
+
 结果表应包含 Logs 表中的所有区间。
 从 1 到 3 在表中。
 从 4 到 6 不在表中。
@@ -4801,7 +7818,6 @@ Logs 表：
 9 不在表中。
 10 在表中。
 
-```
 ```sql
 --简单题,窗口写法
 select
@@ -4827,21 +7843,25 @@ group by a.log_id
 ### 86.不同国家的天气类型
 >写一段 SQL 来找到表中每个国家在 2019 年 11 月的天气类型
 天气类型的定义如下：当 weather_state 的平均值小于或等于15返回 Cold，当 weather_state 的平均值大于或等于 25 返回 Hot，否则返回 Warm。
-```
+
 国家表：Countries
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | country_id    | int     |
 | country_name  | varchar |
 +---------------+---------+
+~~~
+
 country_id 是这张表的主键。
 该表的每行有 country_id 和 country_name 两列。
  
 
 天气表：Weather
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -4849,6 +7869,8 @@ country_id 是这张表的主键。
 | weather_state | varchar |
 | day           | date    |
 +---------------+---------+
+~~~
+
 (country_id, day) 是该表的复合主键。
 该表的每一行记录了某个国家某一天的天气情况。
  
@@ -4862,6 +7884,8 @@ country_id 是这张表的主键。
 查询结果格式如下所示：
 
 Countries table:
+
+~~~text
 +------------+--------------+
 | country_id | country_name |
 +------------+--------------+
@@ -4872,7 +7896,11 @@ Countries table:
 | 8          | Morocco      |
 | 9          | Spain        |
 +------------+--------------+
+~~~
+
 Weather table:
+
+~~~text
 +------------+---------------+------------+
 | country_id | weather_state | day        |
 +------------+---------------+------------+
@@ -4894,7 +7922,11 @@ Weather table:
 | 9          | 7             | 2019-10-23 |
 | 9          | 3             | 2019-12-23 |
 +------------+---------------+------------+
+~~~
+
 Result table:
+
+~~~text
 +--------------+--------------+
 | country_name | weather_type |
 +--------------+--------------+
@@ -4904,13 +7936,15 @@ Result table:
 | China        | Warm         |
 | Morocco      | Hot          |
 +--------------+--------------+
+~~~
+
 USA 11 月的平均 weather_state 为 (15) / 1 = 15 所以天气类型为 Cold。
 Australia 11 月的平均 weather_state 为 (-2 + 0 + 3) / 3 = 0.333 所以天气类型为 Cold。
 Peru 11 月的平均 weather_state 为 (25) / 1 = 25 所以天气类型为 Hot。
 China 11 月的平均 weather_state 为 (16 + 18 + 21) / 3 = 18.333 所以天气类型为 Warm。
 Morocco 11 月的平均 weather_state 为 (25 + 27 + 31) / 3 = 27.667 所以天气类型为 Hot。
 我们并不知道 Spain 在 11 月的 weather_state 情况所以无需将他包含在结果中。
-```
+
 ```sql
 --简单题,mysql使用left老忘记,date_format(w.day,'%Y-%m')='2019-11'也行
 select 
@@ -4929,15 +7963,18 @@ on Countries.country_id = t1.country_id
 ```
 ### 87.团队人数
 >编写一个 SQL 查询，以求得每个员工所在团队的总人数
-```
+
 员工表：Employee
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | employee_id   | int     |
 | team_id       | int     |
 +---------------+---------+
+~~~
+
 employee_id 字段是这张表的主键，表中的每一行都包含每个员工的 ID 和他们所属的团队。
 编写一个 SQL 查询，以求得每个员工所在团队的总人数。
 
@@ -4946,6 +7983,8 @@ employee_id 字段是这张表的主键，表中的每一行都包含每个员�
 查询结果格式示例如下：
 
 Employee Table:
+
+~~~text
 +-------------+------------+
 | employee_id | team_id    |
 +-------------+------------+
@@ -4956,7 +7995,11 @@ Employee Table:
 |     5       |     9      |
 |     6       |     9      |
 +-------------+------------+
+~~~
+
 Result table:
+
+~~~text
 +-------------+------------+
 | employee_id | team_size  |
 +-------------+------------+
@@ -4967,10 +8010,12 @@ Result table:
 |     5       |     2      |
 |     6       |     2      |
 +-------------+------------+
+~~~
+
 ID 为 1、2、3 的员工是 team_id 为 8 的团队的成员，
 ID 为 4 的员工是 team_id 为 7 的团队的成员，
 ID 为 5、6 的员工是 team_id 为 9 的团队的成员。
-```
+
 ```sql
 -- 简单题,我的写法
 select
@@ -4993,9 +8038,10 @@ from employee
 ```
 ### 88.不同性别每日分数统计
 >写一条SQL语句查询每种性别在每一天的总分，并按性别和日期对查询结果排序
-```
+
 表: Scores
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5004,6 +8050,8 @@ from employee
 | day           | date    |
 | score_points  | int     |
 +---------------+---------+
+~~~
+
 (gender, day)是该表的主键
 一场比赛是在女队和男队之间举行的
 该表的每一行表示一个名叫 (player_name) 性别为 (gender) 的参赛者在某一天获得了 (score_points) 的分数
@@ -5015,6 +8063,8 @@ from employee
 下面是查询结果格式的例子：
 
 Scores表:
+
+~~~text
 +-------------+--------+------------+--------------+
 | player_name | gender | day        | score_points |
 +-------------+--------+------------+--------------+
@@ -5028,7 +8078,11 @@ Scores表:
 | Priya       | F      | 2019-12-31 | 23           |
 | Priyanka    | F      | 2019-12-30 | 17           |
 +-------------+--------+------------+--------------+
+~~~
+
 结果表:
+
+~~~text
 +--------+------------+-------+
 | gender | day        | total |
 +--------+------------+-------+
@@ -5042,6 +8096,8 @@ Scores表:
 | M      | 2019-12-31 | 29    |
 | M      | 2020-01-07 | 36    |
 +--------+------------+-------+
+~~~
+
 女性队伍:
 第一天是 2019-12-30，Priyanka 获得 17 分，队伍的总分是 17 分
 第二天是 2019-12-31, Priya 获得 23 分，队伍的总分是 40 分
@@ -5053,7 +8109,7 @@ Scores表:
 第三天是 2019-12-30, Slaman 获得 13 分，队伍的总分是 26 分
 第四天是 2019-12-31, Joe 获得 3 分，队伍的总分是 29 分
 第五天是 2020-01-07, Bajrang 获得 7 分，队伍的总分是 36 分
-```
+
 ```sql
 --简单题窗口写法
 select 
@@ -5086,9 +8142,10 @@ ORDER BY
 ```
 ### 89.餐厅营业额变化增长(窗口函数)
 >写一条 SQL 查询计算以 7 天（某日期 + 该日期前的 6 天）为一个时间段的顾客消费平均值
-```
+
 表: Customer
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5097,6 +8154,8 @@ ORDER BY
 | visited_on    | date    |
 | amount        | int     |
 +---------------+---------+
+~~~
+
 (customer_id, visited_on) 是该表的主键
 该表包含一家餐馆的顾客交易数据
 visited_on 表示 (customer_id) 的顾客在 visited_on 那天访问了餐馆
@@ -5114,6 +8173,8 @@ average_amount 要 保留两位小数，日期数据的格式为 ('YYYY-MM-DD'
  
 
 Customer 表:
+
+~~~text
 +-------------+--------------+--------------+-------------+
 | customer_id | name         | visited_on   | amount      |
 +-------------+--------------+--------------+-------------+
@@ -5129,8 +8190,11 @@ Customer 表:
 | 1           | Jhon         | 2019-01-10   | 130         | 
 | 3           | Jade         | 2019-01-10   | 150         | 
 +-------------+--------------+--------------+-------------+
+~~~
 
 结果表:
+
+~~~text
 +--------------+--------------+----------------+
 | visited_on   | amount       | average_amount |
 +--------------+--------------+----------------+
@@ -5139,12 +8203,13 @@ Customer 表:
 | 2019-01-09   | 840          | 120            |
 | 2019-01-10   | 1000         | 142.86         |
 +--------------+--------------+----------------+
+~~~
 
 第一个七天消费平均值从 2019-01-01 到 2019-01-07 是 (100 + 110 + 120 + 130 + 110 + 140 + 150)/7 = 122.86
 第二个七天消费平均值从 2019-01-02 到 2019-01-08 是 (110 + 120 + 130 + 110 + 140 + 150 + 80)/7 = 120
 第三个七天消费平均值从 2019-01-03 到 2019-01-09 是 (120 + 130 + 110 + 140 + 150 + 80 + 110)/7 = 120
 第四个七天消费平均值从 2019-01-04 到 2019-01-10 是 (130 + 110 + 140 + 150 + 80 + 110 + 130 + 150)/7 = 142.8
-```
+
 ```sql
 --简单题,窗口写法我写的比较麻烦,直接过滤就行了
 --例如 having datediff(max(b.visited_on),min(b.visited_on)) = 6
@@ -5206,9 +8271,10 @@ GROUP BY
 学习一下窗口大小 还有datediff()与between and 的连用
 ### 90.广告效果
 >写一条SQL语句来查询每一条广告的 ctr
-```
+
 表: Ads
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5216,6 +8282,8 @@ GROUP BY
 | user_id       | int     |
 | action        | enum    |
 +---------------+---------+
+~~~
+
 (ad_id, user_id) 是该表的主键
 该表的每一行包含一条广告的 ID(ad_id)，用户的 ID(user_id) 和用户对广告采取的行为 (action)
 action 列是一个枚举类型 ('Clicked', 'Viewed', 'Ignored') 。
@@ -5224,8 +8292,6 @@ action 列是一个枚举类型 ('Clicked', 'Viewed', 'Ignored') 。
 一家公司正在运营这些广告并想计算每条广告的效果。
 
 广告效果用点击通过率（Click-Through Rate：CTR）来衡量，公式如下:
-
-
 
 写一条SQL语句来查询每一条广告的 ctr ，
 
@@ -5236,6 +8302,8 @@ action 列是一个枚举类型 ('Clicked', 'Viewed', 'Ignored') 。
 查询结果示例如下：
 
 Ads 表:
+
+~~~text
 +-------+---------+---------+
 | ad_id | user_id | action  |
 +-------+---------+---------+
@@ -5250,7 +8318,11 @@ Ads 表:
 | 2     | 11      | Viewed  |
 | 1     | 2       | Clicked |
 +-------+---------+---------+
+~~~
+
 结果表:
+
+~~~text
 +-------+-------+
 | ad_id | ctr   |
 +-------+-------+
@@ -5259,13 +8331,15 @@ Ads 表:
 | 2     | 33.33 |
 | 5     | 0.00  |
 +-------+-------+
+~~~
+
 对于 ad_id = 1, ctr = (2/(2+1)) * 100 = 66.67
 对于 ad_id = 2, ctr = (1/(1+2)) * 100 = 33.33
 对于 ad_id = 3, ctr = (1/(1+1)) * 100 = 50.00
 对于 ad_id = 5, ctr = 0.00, 注意 ad_id = 5 没有被点击 (Clicked) 或查看 (Viewed) 过
 注意我们不关心 action 为 Ingnored 的广告
 结果按 ctr（降序），ad_id（升序）排序
-```
+
 ```sql
 --简单题注意考察对null的处理
 select
@@ -5280,9 +8354,10 @@ order by ctr desc ,ad_id
 
 ### 91.列出指定时间段所有下单的产品
 >写一个 SQL 语句，要求获取在 2020 年 2 月份下单的数量不少于 100 的产品的名字和数目
-```
+
 表: Products
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -5290,10 +8365,13 @@ order by ctr desc ,ad_id
 | product_name     | varchar |
 | product_category | varchar |
 +------------------+---------+
+~~~
+
 product_id 是该表主键。
 该表包含该公司产品的数据。
 表: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5301,6 +8379,8 @@ product_id 是该表主键。
 | order_date    | date    |
 | unit          | int     |
 +---------------+---------+
+~~~
+
 该表无主键，可能包含重复行。
 product_id 是表单 Products 的外键。
 unit 是在日期 order_date 内下单产品的数目。
@@ -5315,6 +8395,8 @@ unit 是在日期 order_date 内下单产品的数目。
 查询结果的格式如下：
 
 Products 表:
+
+~~~text
 +-------------+-----------------------+------------------+
 | product_id  | product_name          | product_category |
 +-------------+-----------------------+------------------+
@@ -5324,8 +8406,11 @@ Products 表:
 | 4           | Lenovo                | Laptop           |
 | 5           | Leetcode Kit          | T-shirt          |
 +-------------+-----------------------+------------------+
+~~~
 
 Orders 表:
+
+~~~text
 +--------------+--------------+----------+
 | product_id   | order_date   | unit     |
 +--------------+--------------+----------+
@@ -5342,21 +8427,25 @@ Orders 表:
 | 5            | 2020-02-27   | 50       |
 | 5            | 2020-03-01   | 50       |
 +--------------+--------------+----------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------------+---------+
 | product_name       | unit    |
 +--------------------+---------+
 | Leetcode Solutions | 130     |
 | Leetcode Kit       | 100     |
 +--------------------+---------+
+~~~
 
 2020 年 2 月份下单 product_id = 1 的产品的数目总和为 (60 + 70) = 130 
 2020 年 2 月份下单 product_id = 2 的产品的数目总和为 80 
 2020 年 2 月份下单 product_id = 3 的产品的数目总和为 (2 + 3) = 5 
 2020 年 2 月份 product_id = 4 的产品并没有下单
 2020 年 2 月份下单 product_id = 5 的产品的数目总和为 (50 + 50) = 100 
-```
+
 ```sql
 -- 简单题,使用like来获取年份效率高
 select
@@ -5368,31 +8457,38 @@ on t1.product_id = t2.product_id and left(order_date,7) = "2020-02"
 group by product_name
 having sum(unit) >= 100
 ```
-```
+
 ## 总结一下获取年份的方法
+
+```text
 (1) order_date between '2020-02-01' and '2020-02-29'  
 (2) order_date like '2020-02%'  
 (3) DATE_FORMAT(order_date, "%Y-%m") = "2020-02"   
 (4) LEFT(order_date, 7) 或 substr(1, 7)
 ```
+
 ### 92.每次访问的交易次数(构造0-max)☆
 >银行想要得到银行客户在一次访问时的交易次数和相应的在一次访问时该交易次数的客户数量的图表
 写一条 SQL 查询多少客户访问了银行但没有进行任何交易，多少客户访问了银行进行了一次交易等等
-```
+
 表: Visits
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | user_id       | int     |
 | visit_date    | date    |
 +---------------+---------+
+~~~
+
 (user_id, visit_date) 是该表的主键
 该表的每行表示 user_id 在 visit_date 访问了银行
  
 
 表: Transactions
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -5400,6 +8496,8 @@ having sum(unit) >= 100
 | transaction_date | date    |
 | amount           | int     |
 +------------------+---------+
+~~~
+
 该表没有主键，所以可能有重复行
 该表的每一行表示 user_id 在 transaction_date 完成了一笔 amount 数额的交易
 可以保证用户 (user) 在 transaction_date 访问了银行 (也就是说 Visits 表包含 (user_id, transaction_date) 行)
@@ -5420,6 +8518,8 @@ transactions_count 的值从 0 到所有用户一次访问中的 max(transact
 下面是查询结果格式的例子：
 
 Visits 表:
+
+~~~text
 +---------+------------+
 | user_id | visit_date |
 +---------+------------+
@@ -5434,7 +8534,11 @@ Visits 表:
 | 9       | 2020-01-25 |
 | 8       | 2020-01-28 |
 +---------+------------+
+~~~
+
 Transactions 表:
+
+~~~text
 +---------+------------------+--------+
 | user_id | transaction_date | amount |
 +---------+------------------+--------+
@@ -5447,7 +8551,11 @@ Transactions 表:
 | 8       | 2020-01-28       | 1      |
 | 9       | 2020-01-25       | 99     |
 +---------+------------------+--------+
+~~~
+
 结果表:
+
+~~~text
 +--------------------+--------------+
 | transactions_count | visits_count |
 +--------------------+--------------+
@@ -5456,13 +8564,15 @@ Transactions 表:
 | 2                  | 0            |
 | 3                  | 1            |
 +--------------------+--------------+
+~~~
+
 * 对于 transactions_count = 0, visits 中 (1, "2020-01-01"), (2, "2020-01-02"), (12, "2020-01-01") 和 (19, "2020-01-03") 没有进行交易，所以 visits_count = 4 。
 * 对于 transactions_count = 1, visits 中 (2, "2020-01-03"), (7, "2020-01-11"), (8, "2020-01-28"), (1, "2020-01-02") 和 (1, "2020-01-04") 进行了一次交易，所以 visits_count = 5 。
 * 对于 transactions_count = 2, 没有客户访问银行进行了两次交易，所以 visits_count = 0 。
 * 对于 transactions_count = 3, visits 中 (9, "2020-01-25") 进行了三次交易，所以 visits_count = 1 。
 * 对于 transactions_count >= 4, 没有客户访问银行进行了超过3次交易，所以我们停止在 transactions_count = 3 。
-```
-![这个例子的图表](/assets/img/SQL-Practice-2.webp)
+
+![这个例子的图表](/assets/img/SQL-Notes-2.webp)
 
 ```sql
 -- 难题没想到使用序列函数和0 union all 构造0-max
@@ -5500,29 +8610,34 @@ where temp2.transactions_count <= (
 查找在 2020 年 2 月 平均评分最高 的电影名称。
 如果出现平局，返回字典序较小的电影名称。
 
-
-```
 表：Movies
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | movie_id      | int     |
 | title         | varchar |
 +---------------+---------+
+~~~
+
 movie_id 是这个表的主键。
 title 是电影的名字。
 表：Users
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | user_id       | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 user_id 是表的主键。
 表：Movie_Rating
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5531,6 +8646,8 @@ user_id 是表的主键。
 | rating        | int     |
 | created_at    | date    |
 +---------------+---------+
+~~~
+
 (movie_id, user_id) 是这个表的主键。
 这个表包含用户在其评论中对电影的评分 rating 。
 created_at 是用户的点评日期。 
@@ -5547,6 +8664,8 @@ created_at 是用户的点评日期。
 查询分两行返回，查询结果格式如下例所示：
 
 Movies 表：
+
+~~~text
 +-------------+--------------+
 | movie_id    |  title       |
 +-------------+--------------+
@@ -5554,8 +8673,11 @@ Movies 表：
 | 2           | Frozen 2     |
 | 3           | Joker        |
 +-------------+--------------+
+~~~
 
 Users 表：
+
+~~~text
 +-------------+--------------+
 | user_id     |  name        |
 +-------------+--------------+
@@ -5564,8 +8686,11 @@ Users 表：
 | 3           | Maria        |
 | 4           | James        |
 +-------------+--------------+
+~~~
 
 Movie_Rating 表：
+
+~~~text
 +-------------+--------------+--------------+-------------+
 | movie_id    | user_id      | rating       | created_at  |
 +-------------+--------------+--------------+-------------+
@@ -5579,18 +8704,22 @@ Movie_Rating 表：
 | 3           | 1            | 3            | 2020-02-22  | 
 | 3           | 2            | 4            | 2020-02-25  | 
 +-------------+--------------+--------------+-------------+
+~~~
 
 Result 表：
+
+~~~text
 +--------------+
 | results      |
 +--------------+
 | Daniel       |
 | Frozen 2     |
 +--------------+
+~~~
 
 Daniel 和 Monica 都点评了 3 部电影（"Avengers", "Frozen 2" 和 "Joker"） 但是 Daniel 字典序比较小。
 Frozen 2 和 Joker 在 2 月的评分都是 3.5，但是 Frozen 2 的字典序比较小。
-```
+
 ```sql
 --简单题,为什么union all 上下要打括号?
 (
@@ -5618,21 +8747,25 @@ limit 1 )
 ```
 ### 94院系无效的学生
 >写一条 SQL 语句以查询那些所在院系不存在的学生的 id 和姓名
-```
+
 院系表: Departments
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 id 是该表的主键
 该表包含一所大学每个院系的 id 信息
  
 
 学生表: Students
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5640,6 +8773,8 @@ id 是该表的主键
 | name          | varchar |
 | department_id | int     |
 +---------------+---------+
+~~~
+
 id 是该表的主键
 该表包含一所大学每个学生的 id 和他/她就读的院系信息
  
@@ -5651,6 +8786,8 @@ id 是该表的主键
 下面是返回结果格式的例子
 
 Departments 表:
+
+~~~text
 +------+--------------------------+
 | id   | name                     |
 +------+--------------------------+
@@ -5658,8 +8795,11 @@ Departments 表:
 | 7    | Computer Engineering     |
 | 13   | Bussiness Administration |
 +------+--------------------------+
+~~~
 
 Students 表:
+
+~~~text
 +------+----------+---------------+
 | id   | name     | department_id |
 +------+----------+---------------+
@@ -5674,8 +8814,11 @@ Students 表:
 | 7    | Daiana   | 33            |
 | 11   | Madelynn | 1             |
 +------+----------+---------------+
+~~~
 
 结果表:
+
+~~~text
 +------+----------+
 | id   | name     |
 +------+----------+
@@ -5684,9 +8827,10 @@ Students 表:
 | 4    | Jasmine  |
 | 3    | Steve    |
 +------+----------+
+~~~
 
 John, Daiana, Steve 和 Jasmine 所在的院系分别是 14, 33, 74 和 77， 其中 14, 33, 74 和 77 并不存在于院系表
-```
+
 ```sql
 --简单题
 select
@@ -5705,9 +8849,10 @@ where department_id not in (select id from Departments)
 
 ### 95.活动参与者
 >写一条 SQL 查询那些既没有最多，也没有最少参与者的活动的名字
-```
+
 表: Friends
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5715,17 +8860,22 @@ where department_id not in (select id from Departments)
 | name          | varchar |
 | activity      | varchar |
 +---------------+---------+
+~~~
+
 id 是朋友的 id 和该表的主键
 name 是朋友的名字
 activity 是朋友参加的活动的名字
 表: Activities
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 id 是该表的主键
 name 是活动的名字
  
@@ -5739,6 +8889,8 @@ name 是活动的名字
 下面是查询结果格式的例子：
 
 Friends 表:
+
+~~~text
 +------+--------------+---------------+
 | id   | name         | activity      |
 +------+--------------+---------------+
@@ -5749,8 +8901,11 @@ Friends 表:
 | 5    | Daniel A.    | Eating        |
 | 6    | Bob B.       | Horse Riding  |
 +------+--------------+---------------+
+~~~
 
 Activities 表:
+
+~~~text
 +------+--------------+
 | id   | name         |
 +------+--------------+
@@ -5758,18 +8913,22 @@ Activities 表:
 | 2    | Singing      |
 | 3    | Horse Riding |
 +------+--------------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------+
 | activity     |
 +--------------+
 | Singing      |
 +--------------+
+~~~
 
 Eating 活动有三个人参加, 是最多人参加的活动 (Jonathan D. , Elvis Q. and Daniel A.)
 Horse Riding 活动有一个人参加, 是最少人参加的活动 (Bob B.)
 Singing 活动有两个人参加 (Victor J. and Jade W.)
-```
+
 ```sql
 -- 简单题,窗口
 select
@@ -5813,9 +8972,9 @@ price：发票的价格。
 contacts_cnt：该顾客的联系人数量。
 trusted_contacts_cnt：可信联系人的数量：既是该顾客的联系人又是商店顾客的联系人数量（即：可信联系人的电子邮件存在于客户表中）。
 
-```
 顾客表：Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5823,12 +8982,15 @@ trusted_contacts_cnt：可信联系人的数量：既是该顾客的联系人又
 | customer_name | varchar |
 | email         | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是这张表的主键。
 此表的每一行包含了某在线商店顾客的姓名和电子邮件。
  
 
 联系方式表：Contacts
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5836,6 +8998,8 @@ customer_id 是这张表的主键。
 | contact_name  | varchar |
 | contact_email | varchar |
 +---------------+---------+
+~~~
+
 (user_id, contact_email) 是这张表的主键。
 此表的每一行表示编号为 user_id 的顾客的某位联系人的姓名和电子邮件。
 此表包含每位顾客的联系人信息，但顾客的联系人不一定存在于顾客表中。
@@ -5843,6 +9007,7 @@ customer_id 是这张表的主键。
 
 发票表：Invoices
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -5850,6 +9015,8 @@ customer_id 是这张表的主键。
 | price        | int     |
 | user_id      | int     |
 +--------------+---------+
+~~~
+
 invoice_id 是这张表的主键。
 此表的每一行分别表示编号为 user_id 的顾客拥有有一张编号为 invoice_id、价格为 price 的发票。
  
@@ -5865,6 +9032,8 @@ trusted_contacts_cnt：可信联系人的数量：既是该顾客的联系人又
 查询结果的格式如下例所示：
 
 Customers table:
+
+~~~text
 +-------------+---------------+--------------------+
 | customer_id | customer_name | email              |
 +-------------+---------------+--------------------+
@@ -5873,7 +9042,11 @@ Customers table:
 | 13          | John          | john@leetcode.com  |
 | 6           | Alex          | alex@leetcode.com  |
 +-------------+---------------+--------------------+
+~~~
+
 Contacts table:
+
+~~~text
 +-------------+--------------+--------------------+
 | user_id     | contact_name | contact_email      |
 +-------------+--------------+--------------------+
@@ -5884,7 +9057,11 @@ Contacts table:
 | 2           | Meir         | meir@leetcode.com  |
 | 6           | Alice        | alice@leetcode.com |
 +-------------+--------------+--------------------+
+~~~
+
 Invoices table:
+
+~~~text
 +------------+-------+---------+
 | invoice_id | price | user_id |
 +------------+-------+---------+
@@ -5895,7 +9072,11 @@ Invoices table:
 | 55         | 500   | 13      |
 | 44         | 60    | 6       |
 +------------+-------+---------+
+~~~
+
 Result table:
+
+~~~text
 +------------+---------------+-------+--------------+----------------------+
 | invoice_id | customer_name | price | contacts_cnt | trusted_contacts_cnt |
 +------------+---------------+-------+--------------+----------------------+
@@ -5906,11 +9087,13 @@ Result table:
 | 88         | Alice         | 200   | 3            | 2                    |
 | 99         | Bob           | 300   | 2            | 0                    |
 +------------+---------------+-------+--------------+----------------------+
+~~~
+
 Alice 有三位联系人，其中两位(Bob 和 John)是可信联系人
 Bob 有两位联系人, 他们中的任何一位都不是可信联系人
 Alex 只有一位联系人(Alice)，并是一位可信联系人
 John 没有任何联系人
-```
+
 ```sql
 --简单题,对if子查询查询优化一下,采用自连接
 select
@@ -5952,9 +9135,10 @@ order by i.invoice_id
 ```
 ### 97.获取最近第二次的活动(组内count)
 >写一条SQL查询展示每一位用户 最近第二次 的活动
-```
+
 表: UserActivity
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -5963,6 +9147,8 @@ order by i.invoice_id
 | startDate     | Date    |
 | endDate       | Date    |
 +---------------+---------+
+~~~
+
 该表不包含主键
 该表包含每个用户在一段时间内进行的活动的信息
 名为 username 的用户在 startDate 到 endDate 日内有一次活动
@@ -5977,6 +9163,8 @@ order by i.invoice_id
 下面是查询结果格式的例子：
 
 UserActivity 表:
+
+~~~text
 +------------+--------------+-------------+-------------+
 | username   | activity     | startDate   | endDate     |
 +------------+--------------+-------------+-------------+
@@ -5985,18 +9173,22 @@ UserActivity 表:
 | Alice      | Travel       | 2020-02-24  | 2020-02-28  |
 | Bob        | Travel       | 2020-02-11  | 2020-02-18  |
 +------------+--------------+-------------+-------------+
+~~~
 
 Result 表:
+
+~~~text
 +------------+--------------+-------------+-------------+
 | username   | activity     | startDate   | endDate     |
 +------------+--------------+-------------+-------------+
 | Alice      | Dancing      | 2020-02-21  | 2020-02-23  |
 | Bob        | Travel       | 2020-02-11  | 2020-02-18  |
 +------------+--------------+-------------+-------------+
+~~~
 
 Alice 最近一次的活动是从 2020-02-24 到 2020-02-28 的旅行, 在此之前的 2020-02-21 到 2020-02-23 她进行了舞蹈
 Bob 只有一条记录，我们就取这条记录
-```
+
 ```sql
 -- 简单题,优化一下
 select
@@ -6029,27 +9221,33 @@ where c = 1 or r = 2
 ```
 ### 98.使用唯一标识码替换员工id
 >写一段SQL查询来展示每位用户的 唯一标识码（unique ID ）；如果某位员工没有唯一标识码，使用 null 填充即可。
-```
+
 Employees 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 id 是这张表的主键。
 这张表的每一行分别代表了某公司其中一位员工的名字和 ID 。
  
 
 EmployeeUNI 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | unique_id     | int     |
 +---------------+---------+
+~~~
+
 (id, unique_id) 是这张表的主键。
 这张表的每一行包含了该公司某位员工的 ID 和他的唯一标识码（unique ID）。
  
@@ -6061,6 +9259,8 @@ EmployeeUNI 表：
 查询结果的格式如下例所示：
 
 Employees table:
+
+~~~text
 +----+----------+
 | id | name     |
 +----+----------+
@@ -6070,8 +9270,11 @@ Employees table:
 | 90 | Winston  |
 | 3  | Jonathan |
 +----+----------+
+~~~
 
 EmployeeUNI table:
+
+~~~text
 +----+-----------+
 | id | unique_id |
 +----+-----------+
@@ -6079,8 +9282,11 @@ EmployeeUNI table:
 | 11 | 2         |
 | 90 | 3         |
 +----+-----------+
+~~~
 
 EmployeeUNI table:
+
+~~~text
 +-----------+----------+
 | unique_id | name     |
 +-----------+----------+
@@ -6090,12 +9296,13 @@ EmployeeUNI table:
 | 3         | Winston  |
 | 1         | Jonathan |
 +-----------+----------+
+~~~
 
 Alice and Bob 没有唯一标识码, 因此我们使用 null 替代。
 Meir 的唯一标识码是 2 。
 Winston 的唯一标识码是 3 。
 Jonathan 唯一标识码是 1 
-```
+
 ```sql
 --简单题
 select
@@ -6107,21 +9314,25 @@ left join EmployeeUNI on EmployeeUNI.id = Employees.id
 ### 99.按年度列出销售总额
 >编写一段 SQL 查询每个产品每年的总销售额，并包含 product_id, product_name 以及 report_year 等信息。
 销售年份的日期介于 2018 年到 2020 年之间。你返回的结果需要按 product_id 和 report_year 排序。
-```
+
 Product 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | product_id    | int     |
 | product_name  | varchar |
 +---------------+---------+
+~~~
+
 product_id 是这张表的主键。
 product_name 是产品的名称。
  
 
 Sales 表：
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
@@ -6130,6 +9341,8 @@ Sales 表：
 | period_end          | date    |
 | average_daily_sales | int     |
 +---------------------+---------+
+~~~
+
 product_id 是这张表的主键。
 period_start 和 period_end 是该产品销售期的起始日期和结束日期，且这两个日期包含在销售期内。
 average_daily_sales 列存储销售期内该产品的日平均销售额。
@@ -6142,6 +9355,8 @@ average_daily_sales 列存储销售期内该产品的日平均销售额。
 查询结果格式如下例所示：
 
 Product table:
+
+~~~text
 +------------+--------------+
 | product_id | product_name |
 +------------+--------------+
@@ -6149,8 +9364,11 @@ Product table:
 | 2          | LC T-Shirt   |
 | 3          | LC Keychain  |
 +------------+--------------+
+~~~
 
 Sales table:
+
+~~~text
 +------------+--------------+-------------+---------------------+
 | product_id | period_start | period_end  | average_daily_sales |
 +------------+--------------+-------------+---------------------+
@@ -6158,8 +9376,11 @@ Sales table:
 | 2          | 2018-12-01   | 2020-01-01  | 10                  |
 | 3          | 2019-12-01   | 2020-01-31  | 1                   |
 +------------+--------------+-------------+---------------------+
+~~~
 
 Result table:
+
+~~~text
 +------------+--------------+-------------+--------------+
 | product_id | product_name | report_year | total_amount |
 +------------+--------------+-------------+--------------+
@@ -6170,10 +9391,12 @@ Result table:
 | 3          | LC Keychain  |    2019     | 31           |
 | 3          | LC Keychain  |    2020     | 31           |
 +------------+--------------+-------------+--------------+
+~~~
+
 LC Phone 在 2019-01-25 至 2019-02-28 期间销售，该产品销售时间总计35天。销售总额 35*100 = 3500。
 LC T-shirt 在 2018-12-01 至 2020-01-01 期间销售，该产品在2018年、2019年、2020年的销售时间分别是31天、365天、1天，2018年、2019年、2020年的销售总额分别是31*10=310、365*10=3650、1*10=10。
 LC Keychain 在 2019-12-01 至 2020-01-31 期间销售，该产品在2019年、2020年的销售时间分别是：31天、31天，2019年、2020年的销售总额分别是31*1=31、31*1=31。
-```
+
 ```sql
 --简单题,怎么优化一下吧负数给在里面那层就过滤掉
 select 
@@ -6275,9 +9498,10 @@ ORDER BY CAST(p.product_id AS CHAR), CAST(pr.report_year AS CHAR)
 ```
 ### 100.股票的资本损益
 >编写一个SQL查询来报告每支股票的资本损益
-```
+
 Stocks 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6286,6 +9510,8 @@ Stocks 表：
 | operation_day | int     |
 | price         | int     |
 +---------------+---------+
+~~~
+
 (stock_name, day) 是这张表的主键
 operation 列使用的是一种枚举类型，包括：('Sell','Buy')
 此表的每一行代表了名为 stock_name 的某支股票在 operation_day 这一天的操作价格。
@@ -6301,6 +9527,8 @@ operation 列使用的是一种枚举类型，包括：('Sell','Buy')
 SQL查询结果的格式如下例所示：
 
 Stocks 表:
+
+~~~text
 +---------------+-----------+---------------+--------+
 | stock_name    | operation | operation_day | price  |
 +---------------+-----------+---------------+--------+
@@ -6315,8 +9543,11 @@ Stocks 表:
 | Handbags      | Sell      | 29            | 7000   |
 | Corona Masks  | Sell      | 10            | 10000  |
 +---------------+-----------+---------------+--------+
+~~~
 
 Result 表:
+
+~~~text
 +---------------+-------------------+
 | stock_name    | capital_gain_loss |
 +---------------+-------------------+
@@ -6324,10 +9555,12 @@ Result 表:
 | Leetcode      | 8000              |
 | Handbags      | -23000            |
 +---------------+-------------------+
+~~~
+
 Leetcode 股票在第一天以1000美元的价格买入，在第五天以9000美元的价格卖出。资本收益=9000-1000=8000美元。
 Handbags 股票在第17天以30000美元的价格买入，在第29天以7000美元的价格卖出。资本损失=7000-30000=-23000美元。
 Corona Masks 股票在第1天以10美元的价格买入，在第3天以1010美元的价格卖出。在第4天以1000美元的价格再次购买，在第5天以500美元的价格出售。最后，它在第6天以1000美元的价格被买走，在第10天以10000美元的价格被卖掉。资本损益是每次（’Buy'->'Sell'）操作资本收益或损失的和=（1010-10）+（500-1000）+（10000-1000）=1000-500+9000=9500美元。
-```
+
 ```sql
 --简单题
 select
@@ -6343,21 +9576,25 @@ group by  stock_name
 ### 101.购买了产品A产品B却没有购买产品C的顾客
 >请你设计 SQL 查询来报告购买了产品 A 和产品 B 却没有购买产品 C 的顾客的 ID 和姓名（ customer_id 和 customer_name ），我们将基于此结果为他们推荐产品 C 。
 您返回的查询结果需要按照 customer_id 排序
-```
+
 Customers 表：
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
 | customer_id         | int     |
 | customer_name       | varchar |
 +---------------------+---------+
+~~~
+
 customer_id 是这张表的主键。
 customer_name 是顾客的名称。
  
 
 Orders 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6365,6 +9602,8 @@ Orders 表：
 | customer_id   | int     |
 | product_name  | varchar |
 +---------------+---------+
+~~~
+
 order_id 是这张表的主键。
 customer_id 是购买了名为 "product_name" 产品顾客的id。
  
@@ -6377,6 +9616,8 @@ customer_id 是购买了名为 "product_name" 产品顾客的id。
 查询结果如下例所示。
 
 Customers table:
+
+~~~text
 +-------------+---------------+
 | customer_id | customer_name |
 +-------------+---------------+
@@ -6385,8 +9626,11 @@ Customers table:
 | 3           | Elizabeth     |
 | 4           | Jhon          |
 +-------------+---------------+
+~~~
 
 Orders table:
+
+~~~text
 +------------+--------------+---------------+
 | order_id   | customer_id  | product_name  |
 +------------+--------------+---------------+
@@ -6400,21 +9644,24 @@ Orders table:
 | 80         |     3        |     D         |
 | 90         |     4        |     C         |
 +------------+--------------+---------------+
+~~~
 
 Result table:
+
+~~~text
 +-------------+---------------+
 | customer_id | customer_name |
 +-------------+---------------+
 | 3           | Elizabeth     |
 +-------------+---------------+
+~~~
+
 只有 customer_id 为 3 的顾客购买了产品 A 和产品 B ，却没有购买产品 C 。
-```
+
 ```sql
 -- 嘻嘻,终于能实践一下having结合聚合函数来过滤了,简单题
-```sql
 //简化一下having having  sum(product_name='A') > 0 and sum(product_name='B') > 
 //0 and sum(product_name='C') = 0
-```
 select
 t1.customer_id,customer_name
 from
@@ -6439,21 +9686,24 @@ customer_id NOT IN(SELECT customer_id FROM Orders WHERE product_name='C')
 >写一段 SQL , 报告每个用户的旅行距离.
 返回的结果表单,  以 travelled_distance 降序排列, 如果有两个或者更多的用户旅行了相同的距离, 那么再以 name 升序排列.
 
-```
 表单: Users
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 id 是该表单主键.
 name 是用户名字.
  
 
 表单: Rides
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6461,6 +9711,8 @@ name 是用户名字.
 | user_id       | int     |
 | distance      | int     |
 +---------------+---------+
+~~~
+
 id 是该表单主键.
 user_id 是本次行程的用户的 id, 而该用户此次行程距离为 distance.
  
@@ -6474,6 +9726,8 @@ user_id 是本次行程的用户的 id, 而该用户此次行程距离为 distan
  
 
 Users 表单:
+
+~~~text
 +------+-----------+
 | id   | name      |
 +------+-----------+
@@ -6485,8 +9739,11 @@ Users 表单:
 | 13   | Jonathan  |
 | 19   | Elvis     |
 +------+-----------+
+~~~
 
 Rides 表单:
+
+~~~text
 +------+----------+----------+
 | id   | user_id  | distance |
 +------+----------+----------+
@@ -6500,8 +9757,11 @@ Rides 表单:
 | 8    | 19       | 400      |
 | 9    | 7        | 230      |
 +------+----------+----------+
+~~~
 
 Result 表单:
+
+~~~text
 +----------+--------------------+
 | name     | travelled_distance |
 +----------+--------------------+
@@ -6513,10 +9773,12 @@ Result 表单:
 | Alice    | 120                |
 | Donald   | 0                  |
 +----------+--------------------+
+~~~
+
 Elvis 和 Lee 旅行了 450 英里, Elvis 是排名靠前的旅行者, 因为他的名字在字母表上的排序比 Lee 更小.
 Bob, Jonathan, Alex 和 Alice 只有一次行程, 我们只按此次行程的全部距离对他们排序.
 Donald 没有任何行程, 他的旅行距离为 0.
-```
+
 ```sql
 -- 简单题
 select
@@ -6540,21 +9802,24 @@ order by travelled_distance desc, u.name
 写一个 SQL 语句，找出在所有测验中都处于中游的学生 (student_id, student_name)
 不要返回从来没有参加过测验的学生。返回结果表按照 student_id 排序
 
-```
 表: Student
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
 | student_id          | int     |
 | student_name        | varchar |
 +---------------------+---------+
+~~~
+
 student_id 是该表主键.
 student_name 学生名字.
  
 
 表: Exam
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6562,6 +9827,8 @@ student_name 学生名字.
 | student_id    | int     |
 | score         | int     |
 +---------------+---------+
+~~~
+
 (exam_id, student_id) 是该表主键.
 学生 student_id 在测验 exam_id 中得分为 score.
  
@@ -6577,6 +9844,8 @@ student_name 学生名字.
  
 
 Student 表：
+
+~~~text
 +-------------+---------------+
 | student_id  | student_name  |
 +-------------+---------------+
@@ -6586,8 +9855,11 @@ Student 表：
 | 4           | Jonathan      |
 | 5           | Will          |
 +-------------+---------------+
+~~~
 
 Exam 表：
+
+~~~text
 +------------+--------------+-----------+
 | exam_id    | student_id   | score     |
 +------------+--------------+-----------+
@@ -6602,13 +9874,17 @@ Exam 表：
 | 40         |     2        |    70     |
 | 40         |     4        |    80     |
 +------------+--------------+-----------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+---------------+
 | student_id  | student_name  |
 +-------------+---------------+
 | 2           | Jade          |
 +-------------+---------------+
+~~~
 
 对于测验 1: 学生 1 和 3 分别获得了最低分和最高分。
 对于测验 2: 学生 1 既获得了最高分, 也获得了最低分。
@@ -6616,7 +9892,7 @@ Result 表：
 学生 2 和 5 没有在任一场测验中获得了最高分或者最低分。
 因为学生 5 从来没有参加过任何测验, 所以他被排除于结果表。
 由此, 我们仅仅返回学生 2 的信息。
-```
+
 ```sql
 --执行错误??,发现问题把row_number该为rank.....检查了好久
 select
@@ -6671,9 +9947,10 @@ order by e.student_id;
 ```
 ### 104.净现值查询
 >写一个 SQL, 找到 Queries 表中每一次查询的净现值
-```
+
 表: NPV
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6681,18 +9958,23 @@ order by e.student_id;
 | year          | int     |
 | npv           | int     |
 +---------------+---------+
+~~~
+
 (id, year) 是该表主键.
 该表有每一笔存货的年份, id 和对应净现值的信息.
  
 
 表: Queries
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | year          | int     |
 +---------------+---------+
+~~~
+
 (id, year) 是该表主键.
 该表有每一次查询所对应存货的 id 和年份的信息.
  
@@ -6704,6 +9986,8 @@ order by e.student_id;
 查询结果的格式如下所示:
 
 NPV 表:
+
+~~~text
 +------+--------+--------+
 | id   | year   | npv    |
 +------+--------+--------+
@@ -6716,8 +10000,11 @@ NPV 表:
 | 11   | 2020   | 99     |
 | 7    | 2019   | 0      |
 +------+--------+--------+
+~~~
 
 Queries 表:
+
+~~~text
 +------+--------+
 | id   | year   |
 +------+--------+
@@ -6729,8 +10016,11 @@ Queries 表:
 | 7    | 2020   |
 | 13   | 2019   |
 +------+--------+
+~~~
 
 结果表:
+
+~~~text
 +------+--------+--------+
 | id   | year   | npv    |
 +------+--------+--------+
@@ -6742,10 +10032,11 @@ Queries 表:
 | 7    | 2020   | 30     |
 | 13   | 2019   | 40     |
 +------+--------+--------+
+~~~
 
 (7, 2018)的净现值不在 NPV 表中, 我们把它看作是 0.
 所有其它查询的净现值都能在 NPV 表中找到.
-```
+
 ```sql
 --简单题
 select 
@@ -6757,15 +10048,18 @@ left join NPV t2 on t1.id =t2.id and t1.year = t2.year
 ### 105.制作会话柱状图
 >你想知道用户在你的 app 上的访问时长情况。因此决定统计访问时长区间分别为 "[0-5>", "[5-10>", "[10-15>" 和 "15 or more" （单位：分钟）的会话数量，并以此绘制柱状图
 写一个SQL查询来报告（访问时长区间，会话总数）。结果可用任何顺序呈现
-```
+
 表：Sessions
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
 | session_id          | int     |
 | duration            | int     |
 +---------------------+---------+
+~~~
+
 session_id 是该表主键
 duration 是用户访问应用的时间, 以秒为单位
  
@@ -6779,6 +10073,8 @@ duration 是用户访问应用的时间, 以秒为单位
 下方为查询的输出格式：
 
 Sessions 表：
+
+~~~text
 +-------------+---------------+
 | session_id  | duration      |
 +-------------+---------------+
@@ -6788,8 +10084,11 @@ Sessions 表：
 | 4           | 580           |
 | 5           | 1000          |
 +-------------+---------------+
+~~~
 
 Result 表：
+
+~~~text
 +--------------+--------------+
 | bin          | total        |
 +--------------+--------------+
@@ -6798,13 +10097,13 @@ Result 表：
 | [10-15>      | 0            |
 | 15 or more   | 1            |
 +--------------+--------------+
+~~~
 
 对于 session_id 1，2 和 3 ，它们的访问时间大于等于 0 分钟且小于 5 分钟。
 对于 session_id 4，它的访问时间大于等于 5 分钟且小于 10 分钟。
 没有会话的访问时间大于等于 10 分钟且小于 15 分钟。
 对于 session_id 5, 它的访问时间大于等于 15 分钟。
 
-```
 ```sql
 --我的写法,怎么改进一下
 select
@@ -6834,11 +10133,17 @@ from
 Sessions
 )
 ```
-```sql
+
 ## 解法1
+
+```sql
 select derived2.bin,ifnull(derived1.total,0) as total 
 from
+```
+
 ## 返回每个区间的计数
+
+```sql
 (
 	select 
 		case
@@ -6852,7 +10157,11 @@ from
 	group by bin
 
 ) as derived1
+```
+
 ## 构建区间表
+
+```sql
 right join 
 (
 	select '[0-5>' as bin 
@@ -6866,10 +10175,11 @@ right join
 )derived2
 
 on derived2.bin = derived1.bin
-
-
+```
 
 ## 解法2
+
+```sql
 select '[0-5>' bin, count(*) as total from Sessions where floor(duration/(60*5))=0
 union
 select '[5-10>' bin, count(*) as total from Sessions where floor(duration/(60*5))=1 
@@ -6878,10 +10188,11 @@ select '[10-15>' bin, count(*) as total from Sessions where floor(duration/(60*5
 union
 select '15 or more' bin, count(*) as total from Sessions where floor(duration/(60*5))>=3
 order by bin
-
-
+```
 
 ## 解法3
+
+```sql
 select '[0-5>' BIN, sum(if(duration<300,1,0)) TOTAL from Sessions 
 union 
 select '[5-10>' bin, sum(if(300<=duration and duration<600,1,0)) total from Sessions
@@ -6890,23 +10201,28 @@ select '[10-15>' bin, sum(if(600<=duration and duration<900,1,0)) total from Ses
 union 
 select '15 or more' bin, sum(if(900<=duration,1,0)) total from Sessions 
 ```
+
 ### 106.计算布尔表达式的值(等量代换)☆
 >写一个 SQL 查询,  以计算表 Expressions 中的布尔表达式
-```
+
 表 Variables:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | name          | varchar |
 | value         | int     |
 +---------------+---------+
+~~~
+
 name 是该表主键.
 该表包含了存储的变量及其对应的值.
  
 
 表 Expressions:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6914,6 +10230,8 @@ name 是该表主键.
 | operator      | enum    |
 | right_operand | varchar |
 +---------------+---------+
+~~~
+
 (left_operand, operator, right_operand) 是该表主键.
 该表包含了需要计算的布尔表达式.
 operator 是枚举类型, 取值于('<', '>', '=')
@@ -6927,14 +10245,19 @@ left_operand 和 right_operand 的值保证存在于 Variables 表单中.
 查询结果格式如下例所示.
 
 Variables 表:
+
+~~~text
 +------+-------+
 | name | value |
 +------+-------+
 | x    | 66    |
 | y    | 77    |
 +------+-------+
+~~~
 
 Expressions 表:
+
+~~~text
 +--------------+----------+---------------+
 | left_operand | operator | right_operand |
 +--------------+----------+---------------+
@@ -6945,8 +10268,11 @@ Expressions 表:
 | y            | <        | x             |
 | x            | =        | x             |
 +--------------+----------+---------------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------+----------+---------------+-------+
 | left_operand | operator | right_operand | value |
 +--------------+----------+---------------+-------+
@@ -6957,8 +10283,10 @@ Result 表:
 | y            | <        | x             | false |
 | x            | =        | x             | true  |
 +--------------+----------+---------------+-------+
+~~~
+
 如上所示, 你需要通过使用 Variables 表来找到 Expressions 表中的每一个布尔表达式的值
-```
+
 ```sql
 --难题,我的解决方法就是casewhen 判断怎么优化一下?
 select e.*,
@@ -6979,9 +10307,10 @@ on e.right_operand = v2.name
 ### 107.苹果与橘子
 >写一个 SQL 查询, 报告每一天 苹果 和 桔子 销售的数目的差异.
 返回的结果表, 按照格式为 ('YYYY-MM-DD') 的 sale_date 排序.
-```
+
 表: Sales
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -6989,6 +10318,8 @@ on e.right_operand = v2.name
 | fruit         | enum    | 
 | sold_num      | int     | 
 +---------------+---------+
+~~~
+
 (sale_date,fruit) 是该表主键.
 该表包含了每一天中"苹果" 和 "桔子"的销售情况.
  
@@ -7002,6 +10333,8 @@ on e.right_operand = v2.name
  
 
 Sales 表:
+
+~~~text
 +------------+------------+-------------+
 | sale_date  | fruit      | sold_num    |
 +------------+------------+-------------+
@@ -7014,8 +10347,11 @@ Sales 表:
 | 2020-05-04 | apples     | 15          |
 | 2020-05-04 | oranges    | 16          |
 +------------+------------+-------------+
+~~~
 
 Result 表:
+
+~~~text
 +------------+--------------+
 | sale_date  | diff         |
 +------------+--------------+
@@ -7024,12 +10360,13 @@ Result 表:
 | 2020-05-03 | 20           |
 | 2020-05-04 | -1           |
 +------------+--------------+
+~~~
 
 在 2020-05-01, 卖了 10 个苹果 和 8 个桔子 (差异为 10 - 8 = 2).
 在 2020-05-02, 卖了 15 个苹果 和 15 个桔子 (差异为 15 - 15 = 0).
 在 2020-05-03, 卖了 20 个苹果 和 0 个桔子 (差异为 20 - 0 = 20).
 在 2020-05-04, 卖了 15 个苹果 和 16 个桔子 (差异为 15 - 16 = -1).
-```
+
 ```sql
 --简单题
 select
@@ -7050,27 +10387,33 @@ ORDER BY sale_date
 
 >写一个 SQL 查询,  找到活跃用户的 id 和 name.
 活跃用户是指那些至少连续 5 天登录账户的用户.
-```
+
 表 Accounts:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 id 是该表主键.
 该表包含账户 id 和账户的用户名.
  
 
 表 Logins:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | id            | int     |
 | login_date    | date    |
 +---------------+---------+
+~~~
+
 该表无主键, 可能包含重复项.
 该表包含登录用户的账户 id 和登录日期. 用户也许一天内登录多次.
  
@@ -7084,14 +10427,19 @@ id 是该表主键.
 结果表格式如下例所示:
 
 Accounts 表:
+
+~~~text
 +----+----------+
 | id | name     |
 +----+----------+
 | 1  | Winston  |
 | 7  | Jonathan |
 +----+----------+
+~~~
 
 Logins 表:
+
+~~~text
 +----+------------+
 | id | login_date |
 +----+------------+
@@ -7105,16 +10453,21 @@ Logins 表:
 | 1  | 2020-06-07 |
 | 7  | 2020-06-10 |
 +----+------------+
+~~~
 
 Result 表:
+
+~~~text
 +----+----------+
 | id | name     |
 +----+----------+
 | 7  | Jonathan |
 +----+----------+
+~~~
+
 id = 1 的用户 Winston 仅仅在不同的 2 天内登录了 2 次, 所以, Winston 不是活跃用户
 id = 7 的用户 Jonathon 在不同的 6 天内登录了 7 次, , 6 天中有 5 天是连续的, 所以, Jonathan 是活跃用户
-```
+
 ```sql
 --简答题
 select
@@ -7155,9 +10508,10 @@ order by a.id
 ```
 ### 109.矩形面积
 >写一个 SQL 语句, 报告由表中任意两点可以形成的所有可能的矩形
-```
+
 表: Points
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7165,6 +10519,8 @@ order by a.id
 | x_value       | int     |
 | y_value       | int     |
 +---------------+---------+
+~~~
+
 id 是该表主键.
 每个点都表示为二维空间 (x_value, y_value).
 写一个 SQL 语句, 报告由表中任意两点可以形成的所有可能的矩形. 
@@ -7176,6 +10532,8 @@ p1 和 p2 是矩形两个对角的 id 且 p1 < p2.
 请按照面积大小降序排列，如果面积相同的话, 则按照 p1 和 p2 升序对结果表排序
 
 Points 表:
+
+~~~text
 +----------+-------------+-------------+
 | id       | x_value     | y_value     |
 +----------+-------------+-------------+
@@ -7183,20 +10541,24 @@ Points 表:
 | 2        | 4           | 7           |
 | 3        | 2           | 10          |
 +----------+-------------+-------------+
+~~~
 
 Result 表:
+
+~~~text
 +----------+-------------+-------------+
 | p1       | p2          | area        |
 +----------+-------------+-------------+
 | 2        | 3           | 6           |
 | 1        | 2           | 2           |
 +----------+-------------+-------------+
+~~~
 
 p1 应该小于 p2 并且面积大于 0.
 p1 = 1 且 p2 = 2 时, 面积等于 |2-4| * |8-7| = 2.
 p1 = 2 且 p2 = 3 时, 面积等于 |4-2| * |7-10| = 6.
 p1 = 1 且 p2 = 3 时, 是不可能为矩形的, 因为面积等于 0.
-```
+
 ```sql
 --理解错题意了写了半天,id是对角id?
 select
@@ -7238,9 +10600,9 @@ order by area desc,p1 ,p2
 如果这个公司员工最高工资在 1000 到 10000 之间，税率为 24%
 如果这个公司员工最高工资大于 10000 ，税率为 49%
 
-```
 Salaries 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7249,6 +10611,8 @@ Salaries 表：
 | employee_name | varchar |
 | salary        | int     |
 +---------------+---------+
+~~~
+
 (company_id, employee_id) 是这个表的主键
 这个表包括员工的company id, id, name 和 salary 
  
@@ -7267,6 +10631,8 @@ Salaries 表：
 结果表格式如下例所示：
 
 Salaries 表：
+
+~~~text
 +------------+-------------+---------------+--------+
 | company_id | employee_id | employee_name | salary |
 +------------+-------------+---------------+--------+
@@ -7281,8 +10647,11 @@ Salaries 表：
 | 3          | 13          | Nyancat       | 3300   |
 | 3          | 15          | Morninngcat   | 7777   |
 +------------+-------------+---------------+--------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+-------------+---------------+--------+
 | company_id | employee_id | employee_name | salary |
 +------------+-------------+---------------+--------+
@@ -7297,12 +10666,14 @@ Result 表：
 | 3          | 13          | Nyancat       | 2508   |
 | 3          | 15          | Morninngcat   | 5911   |
 +------------+-------------+---------------+--------+
+~~~
+
 对于公司 1 ，最高工资是 21300 ，其每个员工的税率为 49%
 对于公司 2 ，最高工资是 700 ，其每个员工税率为 0%
 对于公司 3 ，最高工资是 7777 ，其每个员工税率是 24%
 税后工资计算 = 工资 - ( 税率 / 100）*工资
 对于上述案例，Morninngcat 的税后工资 = 7777 - 7777 * ( 24 / 100) = 7777 - 1866.48 = 5910.52 ，取整为 5911
-```
+
 ```sql
 --简单题,可以一步完成在case when 中使用窗口函数
 select 
@@ -7342,9 +10713,10 @@ from salaries s join tax t on s.company_id = t.company_id
 
 ### 111.周内的每天销售情况
 >写一个SQL语句，报告 周内每天 每个商品类别下订购了多少单位
-```
+
 表：Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7354,11 +10726,14 @@ from salaries s join tax t on s.company_id = t.company_id
 | item_id       | varchar |
 | quantity      | int     |
 +---------------+---------+
+~~~
+
 (order_id, item_id) 是该表主键
 该表包含了订单信息
 order_date 是id为 item_id 的商品被id为 customer_id 的消费者订购的日期.
 表：Items
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
@@ -7366,6 +10741,8 @@ order_date 是id为 item_id 的商品被id为 customer_id 的消费者订购的�
 | item_name           | varchar |
 | item_category       | varchar |
 +---------------------+---------+
+~~~
+
 item_id 是该表主键
 item_name 是商品的名字
 item_category 是商品的类别
@@ -7382,6 +10759,8 @@ item_category 是商品的类别
  
 
 Orders 表：
+
+~~~text
 +------------+--------------+-------------+--------------+-------------+
 | order_id   | customer_id  | order_date  | item_id      | quantity    |
 +------------+--------------+-------------+--------------+-------------+
@@ -7395,8 +10774,11 @@ Orders 表：
 | 8          | 5            | 2020-06-14  | 4            | 5           |
 | 9          | 5            | 2020-06-21  | 3            | 5           |
 +------------+--------------+-------------+--------------+-------------+
+~~~
 
 Items 表：
+
+~~~text
 +------------+----------------+---------------+
 | item_id    | item_name      | item_category |
 +------------+----------------+---------------+
@@ -7407,8 +10789,11 @@ Items 表：
 | 5          | LC SmartGlass  | Glasses       |
 | 6          | LC T-Shirt XL  | T-Shirt       |
 +------------+----------------+---------------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+
 | Category   | Monday    | Tuesday   | Wednesday | Thursday  | Friday    | Saturday  | Sunday    |
 +------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+
@@ -7417,6 +10802,8 @@ Result 表：
 | Phone      | 0         | 0         | 5         | 1         | 0         | 0         | 10        |
 | T-Shirt    | 0         | 0         | 0         | 0         | 0         | 0         | 0         |
 +------------+-----------+-----------+-----------+-----------+-----------+-----------+-----------+
+~~~
+
 在周一(2020-06-01, 2020-06-08)，Book分类(ids: 1, 2)下，总共销售了20个单位(10 + 10)
 在周二(2020-06-02)，Book分类(ids: 1, 2)下，总共销售了5个单位
 在周三(2020-06-03)，Phone分类(ids: 3, 4)下，总共销售了5个单位
@@ -7425,12 +10812,10 @@ Result 表：
 在周六, 没有商品销售
 在周天(2020-06-14, 2020-06-21)，Phone分类(ids: 3, 4)下，总共销售了10个单位(5 + 5)
 没有销售 T-Shirt 类别的商品
-```
+
 ```sql
 --简单题,注意怎么获取星期几,以及星期天是星期的第一天
-```sql
 //weekday dayname的使用
-```
 select
 item_category Category,
 ifnull(sum(if(date_format(order_date,"%w")=1,quantity ,0)),0) Monday ,
@@ -7449,15 +10834,18 @@ order by item_category
 >编写一个 SQL 查询来查找每个日期、销售的不同产品的数量及其名称。
 每个日期的销售产品名称应按词典序排列。
 返回按 sell_date 排序的结果表。
-```
+
 表 Activities：
 
+~~~text
 +-------------+---------+
 | 列名         | 类型    |
 +-------------+---------+
 | sell_date   | date    |
 | product     | varchar |
 +-------------+---------+
+~~~
+
 此表没有主键，它可能包含重复项。
 此表的每一行都包含产品名称和在市场上销售的日期。
  
@@ -7466,10 +10854,11 @@ order by item_category
 每个日期的销售产品名称应按词典序排列。
 返回按 sell_date 排序的结果表。
 
-
 查询结果格式如下例所示。
 
 Activities 表：
+
+~~~text
 +------------+-------------+
 | sell_date  | product     |
 +------------+-------------+
@@ -7481,8 +10870,11 @@ Activities 表：
 | 2020-06-02 | Mask        |
 | 2020-05-30 | T-Shirt     |
 +------------+-------------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+----------+------------------------------+
 | sell_date  | num_sold | products                     |
 +------------+----------+------------------------------+
@@ -7490,10 +10882,12 @@ Result 表：
 | 2020-06-01 | 2        | Bible,Pencil                 |
 | 2020-06-02 | 1        | Mask                         |
 +------------+----------+------------------------------+
+~~~
+
 对于2020-05-30，出售的物品是 (Headphone, Basketball, T-shirt)，按词典序排列，并用逗号 ',' 分隔。
 对于2020-06-01，出售的物品是 (Pencil, Bible)，按词典序排列，并用逗号分隔。
 对于2020-06-02，出售的物品是 (Mask)，只需返回该物品名。
-```
+
 ```sql
 --难题,没用过group_concat函数,注意取别名类似于hive中的炸裂函数
 select
@@ -7519,9 +10913,10 @@ group by sell_date
 ```
 ### 113.上月播放的儿童适宜电影
 >写一个 SQL 语句,  报告在 2020 年 6 月份播放的儿童适宜电影的去重电影名
-```
+
 表: TVProgram
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7529,6 +10924,8 @@ group by sell_date
 | content_id    | int     |
 | channel       | varchar |
 +---------------+---------+
+~~~
+
 (program_date, content_id) 是该表主键.
 该表包含电视上的节目信息.
 content_id 是电视一些频道上的节目的 id.
@@ -7536,6 +10933,7 @@ content_id 是电视一些频道上的节目的 id.
 
 表: Content
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -7544,6 +10942,8 @@ content_id 是电视一些频道上的节目的 id.
 | Kids_content     | enum    |
 | content_type     | varchar |
 +------------------+---------+
+~~~
+
 content_id 是该表主键.
 Kids_content 是枚举类型, 取值为('Y', 'N'), 其中: 
 'Y' 表示儿童适宜内容, 而'N'表示儿童不宜内容.
@@ -7559,6 +10959,8 @@ content_type 表示内容的类型, 比如电影, 电视剧等.
  
 
 TVProgram 表:
+
+~~~text
 +--------------------+--------------+-------------+
 | program_date       | content_id   | channel     |
 +--------------------+--------------+-------------+
@@ -7569,8 +10971,11 @@ TVProgram 表:
 | 2020-06-18 14:00   | 4            | Disney Ch   |
 | 2020-07-15 16:00   | 5            | Disney Ch   |
 +--------------------+--------------+-------------+
+~~~
 
 Content 表:
+
+~~~text
 +------------+----------------+---------------+---------------+
 | content_id | title          | Kids_content  | content_type  |
 +------------+----------------+---------------+---------------+
@@ -7580,19 +10985,24 @@ Content 表:
 | 4          | Aladdin        | Y             | Movies        |
 | 5          | Cinderella     | Y             | Movies        |
 +------------+----------------+---------------+---------------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------+
 | title        |
 +--------------+
 | Aladdin      |
 +--------------+
+~~~
+
 "Leetcode Movie" 是儿童不宜的电影.
 "Alg. for Kids" 不是电影.
 "Database Sols" 不是电影
 "Alladin" 是电影, 儿童适宜, 并且在 2020 年 6 月份播放.
 "Cinderella" 不在 2020 年 6 月份播放
-```
+
 ```sql
 --简单题,注意使用like要加%的使用
 select
@@ -7624,9 +11034,10 @@ and content_id in
 ### 114.可以放心投资的国家(总体平均值)
 >一家电信公司想要投资新的国家. 该公司想要投资的国家是:  该国的平均通话时长要严格地大于全球平均通话时长
 写一段 SQL,  找到所有该公司可以投资的国家
-```
+
 表 Person:
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -7634,23 +11045,29 @@ and content_id in
 | name           | varchar |
 | phone_number   | varchar |
 +----------------+---------+
+~~~
+
 id 是该表主键.
 该表每一行包含一个人的名字和电话号码.
 电话号码的格式是:'xxx-yyyyyyy', 其中xxx是国家码(3个字符), yyyyyyy是电话号码(7个字符), x和y都表示数字. 同时, 国家码和电话号码都可以包含前导0.
 表 Country:
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
 | name           | varchar |
 | country_code   | varchar |
 +----------------+---------+
+~~~
+
 country_code是该表主键.
 该表每一行包含国家名和国家码. country_code的格式是'xxx', x是数字.
  
 
 表 Calls:
 
+~~~text
 +-------------+------+
 | Column Name | Type |
 +-------------+------+
@@ -7658,6 +11075,8 @@ country_code是该表主键.
 | callee_id   | int  |
 | duration    | int  |
 +-------------+------+
+~~~
+
 该表无主键, 可能包含重复行.
 每一行包含呼叫方id, 被呼叫方id和以分钟为单位的通话时长. caller_id != callee_id
 一家电信公司想要投资新的国家. 该公司想要投资的国家是:  该国的平均通话时长要严格地大于全球平均通话时长.
@@ -7669,6 +11088,8 @@ country_code是该表主键.
 查询的结果格式如下例所示.
 
 Person 表:
+
+~~~text
 +----+----------+--------------+
 | id | name     | phone_number |
 +----+----------+--------------+
@@ -7679,8 +11100,11 @@ Person 表:
 | 7  | Meir     | 972-1234567  |
 | 9  | Rachel   | 972-0011100  |
 +----+----------+--------------+
+~~~
 
 Country 表:
+
+~~~text
 +----------+--------------+
 | name     | country_code |
 +----------+--------------+
@@ -7690,8 +11114,11 @@ Country 表:
 | Germany  | 049          |
 | Ethiopia | 251          |
 +----------+--------------+
+~~~
 
 Calls 表:
+
+~~~text
 +-----------+-----------+----------+
 | caller_id | callee_id | duration |
 +-----------+-----------+----------+
@@ -7706,19 +11133,24 @@ Calls 表:
 | 9         | 7         | 1        |
 | 1         | 7         | 7        |
 +-----------+-----------+----------+
+~~~
 
 Result 表:
+
+~~~text
 +----------+
 | country  |
 +----------+
 | Peru     |
 +----------+
+~~~
+
 国家Peru的平均通话时长是 (102 + 102 + 330 + 330 + 5 + 5) / 6 = 145.666667
 国家Israel的平均通话时长是 (33 + 4 + 13 + 13 + 3 + 1 + 1 + 7) / 8 = 9.37500
 国家Morocco的平均通话时长是 (33 + 4 + 59 + 59 + 3 + 7) / 6 = 27.5000 
 全球平均通话时长 = (2 * (33 + 3 + 59 + 102 + 330 + 5 + 13 + 3 + 1 + 7)) / 20 = 55.70000
 所以, Peru是唯一的平均通话时长大于全球平均通话时长的国家, 也是唯一的推荐投资的国家.
-```
+
 ```sql
 --简单题,我写的麻烦,看了下评论区事实上求总体的平均值只需要对表avg即可,不需要union all.....
 with x as (
@@ -7775,9 +11207,10 @@ where avg_country > (select avg(duration) from calls)
 >注意在join中使用  or ....这样就不需要union all了...
 ### 115.消费者下单频率
 >写一个 SQL 语句,  报告消费者的 id 和名字, 其中消费者在 2020 年 6 月和 7 月, 每月至少花费了$100.
-```
+
 表: Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7785,12 +11218,15 @@ where avg_country > (select avg(duration) from calls)
 | name          | varchar |
 | country       | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键.
 该表包含公司消费者的信息.
  
 
 表: Product
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7798,6 +11234,8 @@ customer_id 是该表主键.
 | description   | varchar |
 | price         | int     |
 +---------------+---------+
+~~~
+
 product_id 是该表主键.
 该表包含公司产品的信息.
 price 是本产品的花销.
@@ -7805,6 +11243,7 @@ price 是本产品的花销.
 
 表: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7814,6 +11253,8 @@ price 是本产品的花销.
 | order_date    | date    |
 | quantity      | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表主键.
 该表包含消费者下单的信息.
 customer_id 是买了数量为"quantity", id为"product_id"产品的消费者的 id.
@@ -7829,6 +11270,8 @@ Order_date 是订单发货的日期, 格式为('YYYY-MM-DD').
  
 
 Customers
+
+~~~text
 +--------------+-----------+-------------+
 | customer_id  | name      | country     |
 +--------------+-----------+-------------+
@@ -7836,8 +11279,11 @@ Customers
 | 2            | Jonathan  | Peru        |
 | 3            | Moustafa  | Egypt       |
 +--------------+-----------+-------------+
+~~~
 
 Product
+
+~~~text
 +--------------+-------------+-------------+
 | product_id   | description | price       |
 +--------------+-------------+-------------+
@@ -7846,8 +11292,11 @@ Product
 | 30           | LC Book     | 45          |
 | 40           | LC Keychain | 2           |
 +--------------+-------------+-------------+
+~~~
 
 Orders
+
+~~~text
 +--------------+-------------+-------------+-------------+-----------+
 | order_id     | customer_id | product_id  | order_date  | quantity  |
 +--------------+-------------+-------------+-------------+-----------+
@@ -7860,17 +11309,22 @@ Orders
 | 7            | 3           | 30          | 2020-06-25  | 2         |
 | 9            | 3           | 30          | 2020-05-08  | 3         |
 +--------------+-------------+-------------+-------------+-----------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------+------------+
 | customer_id  | name       |  
 +--------------+------------+
 | 1            | Winston    |
 +--------------+------------+ 
+~~~
+
 Winston 在2020年6月花费了$300(300 * 1), 在7月花费了$100(10 * 1 + 45 * 2).
 Jonathan 在2020年6月花费了$600(300 * 2), 在7月花费了$20(2 * 10).
 Moustafa 在2020年6月花费了$110 (10 * 2 + 45 * 2), 在7月花费了$0
-```
+
 ```sql
 --简单题,在having判断之前先进行过滤是否效率会快一点?发现速度反而慢了.....
 select
@@ -7878,9 +11332,7 @@ t1.customer_id,name
 from 
 Customers t1 join Orders t2 on t1.customer_id = t2.customer_id
              join Product t3 on t2.product_id  = t3.product_id 
-```sql
 //where  month(order_date) = 6 or month(order_date) = 7
-```
 group by t1.customer_id 
 having sum(if(left(order_date,7)="2020-06",price * quantity ,0 )) >= 100
        and    
@@ -7892,9 +11344,9 @@ having sum(if(left(order_date,7)="2020-06",price * quantity ,0 )) >= 100
 前缀名是包含字母（大写或小写）、数字、下划线 '_'、句点 '.' 和/或横杠 '-' 的字符串。前缀名必须以字母开头。
 域名是 '@leetcode.com' 
 
-```
 用户表： Users
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -7902,6 +11354,8 @@ having sum(if(left(order_date,7)="2020-06",price * quantity ,0 )) >= 100
 | name          | varchar |
 | mail          | varchar | 
 +---------------+---------+
+~~~
+
 user_id （用户 ID）是该表的主键。
 这个表包含用户在某网站上注册的信息。有些邮箱是无效的。
  
@@ -7919,6 +11373,8 @@ user_id （用户 ID）是该表的主键。
 查询格式如下所示：
 
 Users
+
+~~~text
 +---------+-----------+-------------------------+
 | user_id | name      | mail                    |
 +---------+-----------+-------------------------+
@@ -7930,8 +11386,11 @@ Users
 | 6       | David     | david69@gmail.com       |
 | 7       | Shapiro   | .shapo@leetcode.com     |
 +---------+-----------+-------------------------+
+~~~
 
 结果表：
+
+~~~text
 +---------+-----------+-------------------------+
 | user_id | name      | mail                    |
 +---------+-----------+-------------------------+
@@ -7939,11 +11398,13 @@ Users
 | 3       | Annabelle | bella-@leetcode.com     |
 | 4       | Sally     | sally.come@leetcode.com |
 +---------+-----------+-------------------------+
+~~~
+
 2 号用户的邮箱没有域名。
 5 号用户的邮箱包含非法字符 #。
 6 号用户的邮箱的域名不是 leetcode。
 7 号用户的邮箱以句点（.）开头。
-```
+
 ```sql
 --正则匹配,非常讨厌老忘记符号的含义....
 select *
@@ -7954,9 +11415,9 @@ where mail regexp '^[a-zA-Z]+[a-zA-Z0-9_\\./\\-]*@leetcode\\.com$'
 ### 117.患某疾病的患者
 >写一条 SQL 语句，查询患有 I 类糖尿病的患者 ID （patient_id）、患者姓名（patient_name）以及其患有的所有疾病代码（conditions）。I 类糖尿病的代码总是包含前缀 DIAB1 。
 
-```
 患者信息表： Patients
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -7964,6 +11425,8 @@ where mail regexp '^[a-zA-Z]+[a-zA-Z0-9_\\./\\-]*@leetcode\\.com$'
 | patient_name | varchar |
 | conditions   | varchar |
 +--------------+---------+
+~~~
+
 patient_id （患者 ID）是该表的主键。
 'conditions' （疾病）包含 0 个或以上的疾病代码，以空格分隔。
 这个表包含医院中患者的信息。
@@ -7978,6 +11441,8 @@ patient_id （患者 ID）是该表的主键。
  
 
 Patients
+
+~~~text
 +------------+--------------+--------------+
 | patient_id | patient_name | conditions   |
 +------------+--------------+--------------+
@@ -7987,16 +11452,21 @@ Patients
 | 4          | George       | ACNE DIAB100 |
 | 5          | Alain        | DIAB201      |
 +------------+--------------+--------------+
+~~~
 
 结果表：
+
+~~~text
 +------------+--------------+--------------+
 | patient_id | patient_name | conditions   |
 +------------+--------------+--------------+
 | 3          | Bob          | DIAB100 MYOP |
 | 4          | George       | ACNE DIAB100 | 
 +------------+--------------+--------------+
+~~~
+
 Bob 和 George 都患有代码以 DIAB1 开头的疾病
-```
+
 ```sql
 --like用法,有一个通过不了限制一下....
 SELECT 
@@ -8015,21 +11485,25 @@ select * from patients where conditions like "DIAB1%" or conditions like "% DIAB
 ```
 ### 118.最近的三笔订单
 >写一个 SQL 语句，找到每个用户的最近三笔订单。如果用户的订单少于 3 笔，则返回他的全部订单。
-```
+
 表：Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键
 该表包含消费者的信息
  
 
 表：Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8038,6 +11512,8 @@ customer_id 是该表主键
 | customer_id   | int     |
 | cost          | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表主键
 该表包含id为customer_id的消费者的订单信息
 每一个消费者 每天一笔订单
@@ -8050,6 +11526,8 @@ order_id 是该表主键
 查询结果格式如下例所示：
 
 Customers
+
+~~~text
 +-------------+-----------+
 | customer_id | name      |
 +-------------+-----------+
@@ -8059,8 +11537,11 @@ Customers
 | 4           | Marwan    |
 | 5           | Khaled    |
 +-------------+-----------+
+~~~
 
 Orders
+
+~~~text
 +----------+------------+-------------+------+
 | order_id | order_date | customer_id | cost |
 +----------+------------+-------------+------+
@@ -8075,8 +11556,11 @@ Orders
 | 9        | 2020-08-07 | 2           | 32   |
 | 10       | 2020-07-15 | 1           | 2    |
 +----------+------------+-------------+------+
+~~~
 
 Result table：
+
+~~~text
 +---------------+-------------+----------+------------+
 | customer_name | customer_id | order_id | order_date |
 +---------------+-------------+----------+------------+
@@ -8090,12 +11574,14 @@ Result table：
 | Winston       | 1           | 1        | 2020-07-31 |
 | Winston       | 1           | 10       | 2020-07-15 |
 +---------------+-------------+----------+------------+
+~~~
+
 Winston 有 4 笔订单, 排除了 "2020-06-10" 的订单, 因为它是最老的订单。
 Annabelle 只有 2 笔订单, 全部返回。
 Jonathan 恰好有 3 笔订单。
 Marwan 只有 1 笔订单。
 结果表我们按照 customer_name 升序排列，customer_id 升序排列，order_date 降序排列。
-```
+
 ```sql
 --简单题,窗口写法
 --注意不能以name为分组,因为名字会重复...要以id.....
@@ -8131,9 +11617,9 @@ product_name 是小写字母且不包含前后空格
 sale_date 格式为 ('YYYY-MM') 
 total 是产品在本月销售的次数
 
-```
 表：Sales
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -8141,6 +11627,8 @@ total 是产品在本月销售的次数
 | product_name | varchar |
 | sale_date    | date    |
 +--------------+---------+
+~~~
+
 sale_id 是该表主键
 该表的每一行包含了产品的名称及其销售日期
 因为在 2000 年该表是手工填写的，product_name 可能包含前后空格，而且包含大小写。
@@ -8155,6 +11643,8 @@ total 是产品在本月销售的次数
 查询结果格式如下所示：
 
 Sales 表：
+
+~~~text
 +------------+------------------+--------------+
 | sale_id    | product_name     | sale_date    |
 +------------+------------------+--------------+
@@ -8165,8 +11655,11 @@ Sales 表：
 | 5          |   LCKeyChain     | 2000-02-28   |
 | 6          | Matryoshka       | 2000-03-31   | 
 +------------+------------------+--------------+
+~~~
 
 Result 表：
+
+~~~text
 +--------------+--------------+----------+
 | product_name | sale_date    | total    |
 +--------------+--------------+----------+
@@ -8175,11 +11668,12 @@ Result 表：
 | lcphone      | 2000-02      | 1        | 
 | matryoshka   | 2000-03      | 1        | 
 +--------------+--------------+----------+
+~~~
 
 1 月份，卖了 2 个 LcPhones，请注意产品名称是小写的，中间可能包含空格
 2 月份，卖了 2 个 LCKeychains 和 1 个 LCPhone
 3 月份，卖了 1 个 matryoshka
-```
+
 ```sql
 --简单题,注意对数据的处理函数的学习,是我的薄弱点,
 --replace 可用trim函数来代替
@@ -8195,21 +11689,25 @@ order by product_name,sale_date
 ### 120.每件商品的最新订单
 >写一个SQL 语句, 找到每件商品的最新订单(可能有多个)
 返回的结果以 product_name 升序排列, 如果有排序相同, 再以 product_id 升序排列. 如果还有排序相同, 再以 order_id 升序排列
-```
+
 表: Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键.
 该表包含消费者的信息.
  
 
 表: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8218,6 +11716,8 @@ customer_id 是该表主键.
 | customer_id   | int     |
 | product_id    | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表主键.
 该表包含消费者customer_id产生的订单.
 不会有商品被相同的用户在一天内下单超过一次.
@@ -8225,6 +11725,7 @@ order_id 是该表主键.
 
 表: Products
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8232,6 +11733,8 @@ order_id 是该表主键.
 | product_name  | varchar |
 | price         | int     |
 +---------------+---------+
+~~~
+
 product_id 是该表主键.
 该表包含所有商品的信息.
  
@@ -8243,6 +11746,8 @@ product_id 是该表主键.
 查询结果格式如下例所示:
 
 Customers
+
+~~~text
 +-------------+-----------+
 | customer_id | name      |
 +-------------+-----------+
@@ -8252,8 +11757,11 @@ Customers
 | 4           | Marwan    |
 | 5           | Khaled    |
 +-------------+-----------+
+~~~
 
 Orders
+
+~~~text
 +----------+------------+-------------+------------+
 | order_id | order_date | customer_id | product_id |
 +----------+------------+-------------+------------+
@@ -8268,8 +11776,11 @@ Orders
 | 9        | 2020-08-07 | 2           | 3          |
 | 10       | 2020-07-15 | 1           | 2          |
 +----------+------------+-------------+------------+
+~~~
 
 Products
+
+~~~text
 +------------+--------------+-------+
 | product_id | product_name | price |
 +------------+--------------+-------+
@@ -8278,8 +11789,11 @@ Products
 | 3          | screen       | 600   |
 | 4          | hard disk    | 450   |
 +------------+--------------+-------+
+~~~
 
 Result
+
+~~~text
 +--------------+------------+----------+------------+
 | product_name | product_id | order_id | order_date |
 +--------------+------------+----------+------------+
@@ -8288,11 +11802,13 @@ Result
 | mouse        | 2          | 8        | 2020-08-03 |
 | screen       | 3          | 3        | 2020-08-29 |
 +--------------+------------+----------+------------+
+~~~
+
 keyboard 的最新订单在2020-08-01, 在这天有两次下单
 mouse 的最新订单在2020-08-03, 在这天只有一次下单
 screen 的最新订单在2020-08-29, 在这天只有一次下单
 hard disk 没有被下单, 我们不把它包含在结果表中
-```
+
 ```sql
 --简单题,窗口写法
 select
@@ -8351,9 +11867,9 @@ user_name 用户名
 credit 完成交易后的余额
 credit_limit_breached 检查是否透支 （"Yes" 或 "No"）
 
-```
 用户表： Users
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -8361,12 +11877,15 @@ credit_limit_breached 检查是否透支 （"Yes" 或 "No"）
 | user_name    | varchar |
 | credit       | int     |
 +--------------+---------+
+~~~
+
 user_id 是这个表的主键。
 表中的每一列包含每一个用户当前的额度信息。
  
 
 交易表：Transactions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8376,6 +11895,8 @@ user_id 是这个表的主键。
 | amount        | int     |
 | transacted_on | date    |
 +---------------+---------+
+~~~
+
 trans_id 是这个表的主键。
 表中的每一列包含银行的交易信息。
 ID 为 paid_by 的用户给 ID 为 paid_to 的用户转账。
@@ -8396,6 +11917,8 @@ credit_limit_breached 检查是否透支 （"Yes" 或 "No"）
 查询格式见如下示例：
 
 Users 表：
+
+~~~text
 +------------+--------------+-------------+
 | user_id    | user_name    | credit      |
 +------------+--------------+-------------+
@@ -8404,8 +11927,11 @@ Users 表：
 | 3          | Winston      | 10000       |
 | 4          | Luis         | 800         | 
 +------------+--------------+-------------+
+~~~
 
 Transactions 表：
+
+~~~text
 +------------+------------+------------+----------+---------------+
 | trans_id   | paid_by    | paid_to    | amount   | transacted_on |
 +------------+------------+------------+----------+---------------+
@@ -8413,8 +11939,11 @@ Transactions 表：
 | 2          | 3          | 2          | 500      | 2020-08-02    |
 | 3          | 2          | 1          | 200      | 2020-08-03    |
 +------------+------------+------------+----------+---------------+
+~~~
 
 结果表：
+
+~~~text
 +------------+------------+------------+-----------------------+
 | user_id    | user_name  | credit     | credit_limit_breached |
 +------------+------------+------------+-----------------------+
@@ -8423,11 +11952,13 @@ Transactions 表：
 | 3          | Winston    | 9900       | No                    |
 | 4          | Luis       | 800        | No                    |
 +------------+------------+------------+-----------------------+
+~~~
+
 Moustafa 在 "2020-08-01" 支付了 $400 并在 "2020-08-03" 收到了 $200 ，当前额度 (100 -400 +200) = -$100
 Jonathan 在 "2020-08-02" 收到了 $500 并在 "2020-08-08" 支付了 $200 ，当前额度 (200 +500 -200) = $500
 Winston 在 "2020-08-01" 收到了 $400 并在 "2020-08-03" 支付了 $500 ，当前额度 (10000 +400 -500) = $9900
 Luis 未收到任何转账信息，额度 = $800
-```
+
 ```sql
 --简单题,题意有点绕,实践一下join or的使用,也可以union all
 select
@@ -8449,9 +11980,10 @@ group by t1.user_id,user_name
 ```
 ### 122.按月统计订单数和顾客数
 >写一个查询语句来 按月 统计 金额大于 $20 的唯一 订单数 和唯一 顾客数 。
-```
+
 表：Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8460,6 +11992,8 @@ group by t1.user_id,user_name
 | customer_id   | int     |
 | invoice       | int     |
 +---------------+---------+
+~~~
+
 order_id 是 Orders 表的主键。
 这张表包含顾客(customer_id)所下订单的信息。
 写一个查询语句来 按月 统计 金额大于 $20 的唯一 订单数 和唯一 顾客数 。
@@ -8469,6 +12003,8 @@ order_id 是 Orders 表的主键。
 查询结果格式如下面例子所示：
 
 Orders
+
+~~~text
 +----------+------------+-------------+------------+
 | order_id | order_date | customer_id | invoice    |
 +----------+------------+-------------+------------+
@@ -8483,8 +12019,11 @@ Orders
 | 9        | 2021-01-07 | 3           | 31         |
 | 10       | 2021-01-15 | 2           | 20         |
 +----------+------------+-------------+------------+
+~~~
 
 Result 表：
+
+~~~text
 +---------+-------------+----------------+
 | month   | order_count | customer_count |
 +---------+-------------+----------------+
@@ -8493,12 +12032,14 @@ Result 表：
 | 2020-12 | 2           | 1              |
 | 2021-01 | 1           | 1              |
 +---------+-------------+----------------+
+~~~
+
 在 2020 年 09 月，有 2 份来自 2 位不同顾客的金额大于 $20 的订单。
 在 2020 年 10 月，有 2 份来自 1 位顾客的订单，并且只有其中的 1 份订单金额大于 $20 。
 在 2020 年 11 月，有 2 份来自 2 位不同顾客的订单，但由于金额都小于 $20 ，所以我们的查询结果中不包含这个月的数据。
 在 2020 年 12 月，有 2 份来自 1 位顾客的订单，且 2 份订单金额都大于 $20 。
 在 2021 年 01 月，有 2 份来自 2 位不同顾客的订单，但只有其中一份订单金额大于 $20 
-```
+
 ```sql
 --简单题,一开始我把where条件过滤,写到了select中来去重,发现语法不对?
 select
@@ -8512,9 +12053,10 @@ group by left(order_date,7)
 ```
 ### 123.仓库经理
 >写一个 SQL 查询来报告, 每个仓库的存货量是多少立方英尺.
-```
+
 表: Warehouse
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -8522,12 +12064,15 @@ group by left(order_date,7)
 | product_id   | int     |
 | units        | int     |
 +--------------+---------+
+~~~
+
 (name, product_id) 是该表主键.
 该表的行包含了每个仓库的所有商品信息.
  
 
 表: Products
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8537,6 +12082,8 @@ group by left(order_date,7)
 | Length        | int     |
 | Height        | int     |
 +---------------+---------+
+~~~
+
 product_id 是该表主键.
 该表的行包含了每件商品以英尺为单位的尺寸(宽度, 长度和高度)信息.
  
@@ -8552,6 +12099,8 @@ product_id 是该表主键.
  
 
 Warehouse 表:
+
+~~~text
 +------------+--------------+-------------+
 | name       | product_id   | units       |
 +------------+--------------+-------------+
@@ -8562,8 +12111,11 @@ Warehouse 表:
 | LCHouse2   | 2            | 2           |
 | LCHouse3   | 4            | 1           |
 +------------+--------------+-------------+
+~~~
 
 Products 表:
+
+~~~text
 +------------+--------------+------------+----------+-----------+
 | product_id | product_name | Width      | Length   | Height    |
 +------------+--------------+------------+----------+-----------+
@@ -8572,8 +12124,11 @@ Products 表:
 | 3          | LC-Phone     | 2          | 10       | 10        |
 | 4          | LC-T-Shirt   | 4          | 10       | 20        |
 +------------+--------------+------------+----------+-----------+
+~~~
 
 Result 表:
+
+~~~text
 +----------------+------------+
 | WAREHOUSE_NAME | VOLUME     | 
 +----------------+------------+
@@ -8581,6 +12136,8 @@ Result 表:
 | LCHouse2       | 20250      |
 | LCHouse3       | 800        |
 +----------------+------------+
+~~~
+
 Id为1的商品(LC-TV)的存货量为 5x50x40 = 10000
 Id为2的商品(LC-KeyChain)的存货量为 5x5x5 = 125 
 Id为3的商品(LC-Phone)的存货量为 2x10x10 = 200
@@ -8591,7 +12148,7 @@ Id为4的商品(LC-T-Shirt)的存货量为 4x10x20 = 800
           总存货量为: 2*10000 + 2*125 = 20250 立方英尺
 仓库LCHouse3: 1个单位的LC-T-Shirt.
           总存货量为: 1*800 = 800 立方英尺
-```
+
 ```sql
 --简单题
 select
@@ -8603,21 +12160,25 @@ group by name
 ```
 ### 124.进店为进行交易过的顾客
 >有一些顾客可能光顾了购物中心但没有进行交易。请你编写一个 SQL 查询，来查找这些顾客的 ID ，以及他们只光顾不交易的次数。
-```
+
 表：Visits
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | visit_id    | int     |
 | customer_id | int     |
 +-------------+---------+
+~~~
+
 visit_id 是该表的主键。
 该表包含有关光临过购物中心的顾客的信息。
  
 
 表：Transactions
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -8625,6 +12186,8 @@ visit_id 是该表的主键。
 | visit_id       | int     |
 | amount         | int     |
 +----------------+---------+
+~~~
+
 transaction_id 是此表的主键。
 此表包含 visit_id 期间进行的交易的信息。
 有一些顾客可能光顾了购物中心但没有进行交易。请你编写一个 SQL 查询，来查找这些顾客的 ID ，以及他们只光顾不交易的次数。
@@ -8634,6 +12197,8 @@ transaction_id 是此表的主键。
 查询结果格式如下例所示：
 
 Visits
+
+~~~text
 +----------+-------------+
 | visit_id | customer_id |
 +----------+-------------+
@@ -8645,8 +12210,11 @@ Visits
 | 7        | 54          |
 | 8        | 54          |
 +----------+-------------+
+~~~
 
 Transactions
+
+~~~text
 +----------------+----------+--------+
 | transaction_id | visit_id | amount |
 +----------------+----------+--------+
@@ -8656,8 +12224,11 @@ Transactions
 | 12             | 1        | 910    |
 | 13             | 2        | 970    |
 +----------------+----------+--------+
+~~~
 
 Result 表：
+
+~~~text
 +-------------+----------------+
 | customer_id | count_no_trans |
 +-------------+----------------+
@@ -8665,13 +12236,15 @@ Result 表：
 | 30          | 1              |
 | 96          | 1              |
 +-------------+----------------+
+~~~
+
 ID = 23 的顾客曾经逛过一次购物中心，并在 ID = 12 的访问期间进行了一笔交易。
 ID = 9 的顾客曾经逛过一次购物中心，并在 ID = 13 的访问期间进行了一笔交易。
 ID = 30 的顾客曾经去过购物中心，并且没有进行任何交易。
 ID = 54 的顾客三度造访了购物中心。在 2 次访问中，他们没有进行任何交易，在 1 次访问中，他们进行了 3 次交易。
 ID = 96 的顾客曾经去过购物中心，并且没有进行任何交易。
 如我们所见，ID 为 30 和 96 的顾客一次没有进行任何交易就去了购物中心。顾客 54 也两次访问了购物中心并且没有进行任何交易
-```
+
 ```sql
 --简单题
 select
@@ -8699,21 +12272,25 @@ group by customer_id
 ```
 ### 125.银行账户概要2
 >写一个 SQL,  报告余额高于 10000 的所有用户的名字和余额. 账户的余额等于包含该账户的所有交易的总和.
-```
+
 表: Users
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
 | account      | int     |
 | name         | varchar |
 +--------------+---------+
+~~~
+
 account 是该表的主键.
 表中的每一行包含银行里中每一个用户的账号.
  
 
 表: Transactions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8722,6 +12299,8 @@ account 是该表的主键.
 | amount        | int     |
 | transacted_on | date    |
 +---------------+---------+
+~~~
+
 trans_id 是该表主键.
 该表的每一行包含了所有账户的交易改变情况.
 如果用户收到了钱, 那么金额是正的; 如果用户转了钱, 那么金额是负的.
@@ -8737,6 +12316,8 @@ trans_id 是该表主键.
  
 
 Users table:
+
+~~~text
 +------------+--------------+
 | account    | name         |
 +------------+--------------+
@@ -8744,8 +12325,11 @@ Users table:
 | 900002     | Bob          |
 | 900003     | Charlie      |
 +------------+--------------+
+~~~
 
 Transactions table:
+
+~~~text
 +------------+------------+------------+---------------+
 | trans_id   | account    | amount     | transacted_on |
 +------------+------------+------------+---------------+
@@ -8757,17 +12341,22 @@ Transactions table:
 | 6          | 900003     | 6000       |  2020-09-07   |
 | 7          | 900003     | -4000      |  2020-09-11   |
 +------------+------------+------------+---------------+
+~~~
 
 Result table:
+
+~~~text
 +------------+------------+
 | name       | balance    |
 +------------+------------+
 | Alice      | 11000      |
 +------------+------------+
+~~~
+
 Alice 的余额为(7000 + 7000 - 3000) = 11000.
 Bob 的余额为1000.
 Charlie 的余额为(6000 + 6000 - 4000) = 8000.
-```
+
 ```sql
 --简单题
 select
@@ -8780,21 +12369,25 @@ having sum(amount) > 10000
 ### 126.每位顾客最常购买的商品
 >写一个 SQL 语句，找到每一个顾客最经常订购的商品。
 结果表单应该有每一位至少下过一次单的顾客 customer_id , 他最经常订购的商品的 product_id 和 product_name。
-```
+
 表：Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | name          | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键
 该表包含所有顾客的信息
  
 
 表：Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8803,6 +12396,8 @@ customer_id 是该表主键
 | customer_id   | int     |
 | product_id    | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表主键
 该表包含顾客 customer_id 的订单信息
 没有顾客会在一天内订购相同的商品 多于一次
@@ -8810,6 +12405,7 @@ order_id 是该表主键
 
 表：Products
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8817,6 +12413,8 @@ order_id 是该表主键
 | product_name  | varchar |
 | price         | int     |
 +---------------+---------+
+~~~
+
 product_id 是该表主键
 该表包含了所有商品的信息
  
@@ -8830,6 +12428,8 @@ product_id 是该表主键
 查询结果格式如下例所示：
 
 Customers
+
+~~~text
 +-------------+-------+
 | customer_id | name  |
 +-------------+-------+
@@ -8839,8 +12439,11 @@ Customers
 | 4           | Jerry |
 | 5           | John  |
 +-------------+-------+
+~~~
 
 Orders
+
+~~~text
 +----------+------------+-------------+------------+
 | order_id | order_date | customer_id | product_id |
 +----------+------------+-------------+------------+
@@ -8855,8 +12458,11 @@ Orders
 | 9        | 2020-08-07 | 2           | 3          |
 | 10       | 2020-07-15 | 1           | 2          |
 +----------+------------+-------------+------------+
+~~~
 
 Products
+
+~~~text
 +------------+--------------+-------+
 | product_id | product_name | price |
 +------------+--------------+-------+
@@ -8865,7 +12471,11 @@ Products
 | 3          | screen       | 600   |
 | 4          | hard disk    | 450   |
 +------------+--------------+-------+
+~~~
+
 Result 表：
+
+~~~text
 +-------------+------------+--------------+
 | customer_id | product_id | product_name |
 +-------------+------------+--------------+
@@ -8876,13 +12486,14 @@ Result 表：
 | 3           | 3          | screen       |
 | 4           | 1          | keyboard     |
 +-------------+------------+--------------+
+~~~
 
 Alice (customer 1) 三次订购鼠标, 一次订购键盘, 所以鼠标是 Alice 最经常订购的商品.
 Bob (customer 2) 一次订购键盘, 一次订购鼠标, 一次订购显示器, 所以这些都是 Bob 最经常订购的商品.
 Tom (customer 3) 只两次订购显示器, 所以显示器是 Tom 最经常订购的商品.
 Jerry (customer 4) 只一次订购键盘, 所以键盘是 Jerry 最经常订购的商品.
 John (customer 5) 没有订购过商品, 所以我们并没有把 John 包含在结果表中.
-```
+
 ```sql
 --简单题,窗口写法
 select
@@ -8914,21 +12525,25 @@ and (customer_id,ct) in
 ### 127.没有卖出的卖家
 >写一个SQL语句, 报告所有在2020年度没有任何卖出的卖家的名字.
 返回结果按照 seller_name 升序排列.
-```
+
 表: Customer
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | customer_name | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键.
 该表的每行包含网上商城的每一位顾客的信息.
  
 
 表: Orders
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -8938,6 +12553,8 @@ customer_id 是该表主键.
 | customer_id   | int     |
 | seller_id     | int     |
 +---------------+---------+
+~~~
+
 order_id 是该表主键.
 该表的每行包含网上商城的所有订单的信息.
 sale_date 是顾客customer_id和卖家seller_id之间交易的日期.
@@ -8945,12 +12562,15 @@ sale_date 是顾客customer_id和卖家seller_id之间交易的日期.
 
 表: Seller
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | seller_id     | int     |
 | seller_name   | varchar |
 +---------------+---------+
+~~~
+
 seller_id 是该表主键.
 该表的每行包含每一位卖家的信息.
  
@@ -8964,6 +12584,8 @@ seller_id 是该表主键.
  
 
 Customer 表:
+
+~~~text
 +--------------+---------------+
 | customer_id  | customer_name |
 +--------------+---------------+
@@ -8971,8 +12593,11 @@ Customer 表:
 | 102          | Bob           |
 | 103          | Charlie       |
 +--------------+---------------+
+~~~
 
 Orders 表:
+
+~~~text
 +-------------+------------+--------------+-------------+-------------+
 | order_id    | sale_date  | order_cost   | customer_id | seller_id   |
 +-------------+------------+--------------+-------------+-------------+
@@ -8982,8 +12607,11 @@ Orders 表:
 | 4           | 2020-09-13 | 1000         | 103         | 2           |
 | 5           | 2019-02-11 | 700          | 101         | 2           |
 +-------------+------------+--------------+-------------+-------------+
+~~~
 
 Seller 表:
+
+~~~text
 +-------------+-------------+
 | seller_id   | seller_name |
 +-------------+-------------+
@@ -8991,17 +12619,22 @@ Seller 表:
 | 2           | Elizabeth   |
 | 3           | Frank       |
 +-------------+-------------+
+~~~
 
 Result 表:
+
+~~~text
 +-------------+
 | seller_name |
 +-------------+
 | Frank       |
 +-------------+
+~~~
+
 Daniel在2020年3月卖出1次.
 Elizabeth在2020年卖出2次, 在2019年卖出1次.
 Frank在2019年卖出1次, 在2020年没有卖出.
-```
+
 ```sql
 --简单题,考察where 和 on
 select
@@ -9031,15 +12664,17 @@ order by seller_name
 注意: 最大的 customer_id 值不会超过 100.
 返回结果按 ids 升序排列
 
-```
 表: Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | customer_name | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键.
 该表第一行包含了顾客的名字和id.
  
@@ -9055,6 +12690,8 @@ customer_id 是该表主键.
  
 
 Customers 表:
+
+~~~text
 +-------------+---------------+
 | customer_id | customer_name |
 +-------------+---------------+
@@ -9062,16 +12699,21 @@ Customers 表:
 | 4           | Bob           |
 | 5           | Charlie       |
 +-------------+---------------+
+~~~
 
 Result 表:
+
+~~~text
 +-----+
 | ids |
 +-----+
 | 2   |
 | 3   |
 +-----+
+~~~
+
 表中最大的customer_id是5, 所以在范围[1,5]内, ID2和3从表中遗失.
-```
+
 >https://dev.mysql.com/doc/refman/8.0/en/with.html#common-table-expressions-recursive
 mysql8.0 循环写法
 
@@ -9098,15 +12740,17 @@ member_C是从 SchoolC中选出的
 被选中的学生具有不同的名字和ID（没有任何两个学生拥有相同的名字、没有任何两个学生拥有相同的ID）
 使用上述条件，编写SQL查询语句来找到所有可能的三人国家代表队组合。
 
-```
 表: SchoolA
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | student_id    | int     |
 | student_name  | varchar |
 +---------------+---------+
+~~~
+
 student_id 是表的主键
 表中的每一行包含了学校A中每一个学生的名字和ID
 所有student_name在表中都是独一无二的
@@ -9114,12 +12758,15 @@ student_id 是表的主键
 
 表: SchoolB
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | student_id    | int     |
 | student_name  | varchar |
 +---------------+---------+
+~~~
+
 student_id 是表的主键
 表中的每一行包含了学校B中每一个学生的名字和ID
 所有student_name在表中都是独一无二的
@@ -9127,12 +12774,15 @@ student_id 是表的主键
 
 表: SchoolC
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | student_id    | int     |
 | student_name  | varchar |
 +---------------+---------+
+~~~
+
 student_id 是表的主键
 表中的每一行包含了学校C中每一个学生的名字和ID
 所有student_name在表中都是独一无二的
@@ -9157,21 +12807,29 @@ member_C是从 SchoolC中选出的
 查询结果格式样例：
 
 SchoolA table:
+
+~~~text
 +------------+--------------+
 | student_id | student_name |
 +------------+--------------+
 | 1          | Alice        |
 | 2          | Bob          |
 +------------+--------------+
+~~~
 
 SchoolB table:
+
+~~~text
 +------------+--------------+
 | student_id | student_name |
 +------------+--------------+
 | 3          | Tom          |
 +------------+--------------+
+~~~
 
 SchoolC table:
+
+~~~text
 +------------+--------------+
 | student_id | student_name |
 +------------+--------------+
@@ -9179,14 +12837,18 @@ SchoolC table:
 | 2          | Jerry        |
 | 10         | Alice        |
 +------------+--------------+
+~~~
 
 预期结果:
+
+~~~text
 +----------+----------+----------+
 | member_A | member_B | member_C |
 +----------+----------+----------+
 | Alice    | Tom      | Jerry    |
 | Bob      | Tom      | Alice    |
 +----------+----------+----------+
+~~~
 
 让我们看看有哪些可能的组合：
 - (Alice, Tom, Tom) --> 不适用，因为member_B（Tom）和member_C（Tom）有相同的名字和ID
@@ -9195,7 +12857,7 @@ SchoolC table:
 - (Bob, Tom, Tom) --> 不适用，因为member_B和member_C有相同的名字和ID
 - (Bob, Tom, Jerry) --> 不适用，因为member_A和member_C有相同的ID
 - (Bob, Tom, Alice) --> 可能的组合.
-```
+
 ```sql
 --简单题,注意不要写错,检查了好久
 select a.student_name as member_A,b.student_name as member_B,c.student_name as member_C 
@@ -9209,27 +12871,33 @@ and b.student_name <> c.student_name
 ```
 ### 130.各赛事的用户注册率
 >写一条 SQL 语句，查询各赛事的用户注册百分率，保留两位小数。
-```
+
 用户表： Users
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | user_id     | int     |
 | user_name   | varchar |
 +-------------+---------+
+~~~
+
 user_id 是该表的主键。
 该表中的每行包括用户 ID 和用户名。
  
 
 注册表： Register
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | contest_id  | int     |
 | user_id     | int     |
 +-------------+---------+
+~~~
+
 (contest_id, user_id) 是该表的主键。
 该表中的每行包含用户的 ID 和他们注册的赛事。
  
@@ -9243,6 +12911,8 @@ user_id 是该表的主键。
  
 
 Users 表：
+
+~~~text
 +---------+-----------+
 | user_id | user_name |
 +---------+-----------+
@@ -9250,8 +12920,11 @@ Users 表：
 | 2       | Bob       |
 | 7       | Alex      |
 +---------+-----------+
+~~~
 
 Register 表：
+
+~~~text
 +------------+---------+
 | contest_id | user_id |
 +------------+---------+
@@ -9268,8 +12941,11 @@ Register 表：
 | 207        | 2       |
 | 210        | 7       |
 +------------+---------+
+~~~
 
 结果表：
+
+~~~text
 +------------+------------+
 | contest_id | percentage |
 +------------+------------+
@@ -9279,10 +12955,12 @@ Register 表：
 | 215        | 66.67      |
 | 207        | 33.33      |
 +------------+------------+
+~~~
+
 所有用户都注册了 208、209 和 210 赛事，因此这些赛事的注册率为 100% ，我们按 contest_id 的降序排序加入结果表中。
 Alice 和 Alex 注册了 215 赛事，注册率为 ((2/3) * 100) = 66.67%
 Bob 注册了 207 赛事，注册率为 ((1/3) * 100) = 33.33%
-```
+
 ```sql
 with x as (
 select count(1) as t  from Users
@@ -9302,21 +12980,25 @@ order by percentage desc ,contest_id
 截至某月底，当前在Hopper公司工作的驾驶员数量（active_drivers）。
 该月接受的乘车次数（accepted_rides）。
 返回按month 升序排列的结果表，其中month 是月份的数字（一月是1，二月是2，依此类推）。
-```
+
 表: Drivers
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | driver_id   | int     |
 | join_date   | date    |
 +-------------+---------+
+~~~
+
 driver_id是该表的主键。
 该表的每一行均包含驾驶员的ID以及他们加入Hopper公司的日期。
  
 
 表: Rides
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -9324,6 +13006,8 @@ driver_id是该表的主键。
 | user_id      | int     |
 | requested_at | date    |
 +--------------+---------+
+~~~
+
 ride_id是该表的主键。
 该表的每一行均包含行程ID(ride_id)，用户ID(user_id)以及该行程的日期(requested_at)。
 该表中可能有一些不被接受的乘车请求。
@@ -9331,6 +13015,7 @@ ride_id是该表的主键。
 
 表: AcceptedRides
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -9339,6 +13024,8 @@ ride_id是该表的主键。
 | ride_distance | int     |
 | ride_duration | int     |
 +---------------+---------+
+~~~
+
 ride_id是该表的主键。
 该表的每一行都包含已接受的行程信息。
 表中的行程信息都在“Rides”表中存在。
@@ -9353,6 +13040,8 @@ ride_id是该表的主键。
 查询结果格式如下例所示。
 
 表 Drivers:
+
+~~~text
 +-----------+------------+
 | driver_id | join_date  |
 +-----------+------------+
@@ -9364,8 +13053,11 @@ ride_id是该表的主键。
 | 1         | 2020-10-24 |
 | 6         | 2021-1-5   |
 +-----------+------------+
+~~~
 
 表 Rides:
+
+~~~text
 +---------+---------+--------------+
 | ride_id | user_id | requested_at |
 +---------+---------+--------------+
@@ -9385,8 +13077,11 @@ ride_id是该表的主键。
 | 12      | 11      | 2021-1-19    |
 | 14      | 18      | 2021-1-27    |
 +---------+---------+--------------+
+~~~
 
 表 AcceptedRides:
+
+~~~text
 +---------+-----------+---------------+---------------+
 | ride_id | driver_id | ride_distance | ride_duration |
 +---------+-----------+---------------+---------------+
@@ -9402,8 +13097,11 @@ ride_id是该表的主键。
 | 12      | 8         | 38            | 34            |
 | 14      | 1         | 90            | 74            |
 +---------+-----------+---------------+---------------+
+~~~
 
 结果表:
+
+~~~text
 +-------+----------------+----------------+
 | month | active_drivers | accepted_rides |
 +-------+----------------+----------------+
@@ -9420,6 +13118,7 @@ ride_id是该表的主键。
 | 11    | 6              | 2              |
 | 12    | 6              | 1              |
 +-------+----------------+----------------+
+~~~
 
 截至1月底->两个活跃的驾驶员（10,8），没有被接受的行程。
 截至2月底->三个活跃的驾驶员（10,8,5），没有被接受的行程。
@@ -9433,12 +13132,10 @@ ride_id是该表的主键。
 截至10月底->六个活跃的驾驶员（10,8,5,7,4,1），没有被接受的行程。
 截至11月底->六个活跃的驾驶员（10,8,5,7,4,1），两个被接受的行程（20,5）。
 截至12月底->六个活跃的驾驶员（10,8,5,7,4,1），一个被接受的行程（2）。
-```
+
 ```sql
 --有点难度,分析一下与我遇到的错误
-```sql
 //我一直没读懂第三列要求什么,直到看了答案,二:在求第三列的时候我要时间限制在<= 2020,事实上应该是=2020
-```
 
 第一步:循环求1-12
 with recursive x as (
@@ -9503,7 +13200,7 @@ order by month
 ```
 ### 132.hopper公司查询2
 >编写一个SQL查询，报告2020年每个月工作驱动程序的百分比(working_percentage)，注意，如果一个月内可用驱动程序的数量为零，我们认为working_percentage为0,返回按月升序排序的结果表
-```
+```sql
 Table: Drivers
 
 +-------------+---------+
@@ -9546,7 +13243,6 @@ It is guaranteed that each accepted ride exists in the Rides table.
  
 
 Write an SQL query to report the percentage of working drivers (working_percentage) for each month of 2020 where:
-
 
 Note that if the number of available drivers during a month is zero, we consider the working_percentage to be 0.
 
@@ -9674,7 +13370,7 @@ ORDER BY month
 ```
 ### 133.hopper公司查询3
 >编写一个SQL查询来计算从2020年1月- 3月到2020年10月- 12月的每个3个月窗口的平均ride_distance和平均ride_duration。将average ride_distance和average ride_duration四舍五入到小数点后两位。
-```
+```sql
 Table: Drivers
 
 +-------------+---------+
@@ -9856,9 +13552,10 @@ WHERE month <= 10
 >现在有一个工厂网站由几台机器运行，每台机器上运行着相同数量的进程. 请写出一条SQL计算每台机器各自完成一个进程任务的平均耗时.
 完成一个进程任务的时间指进程的'end' 时间戳 减去 'start' 时间戳. 平均耗时通过计算每台机器上所有进程任务的总耗费时间除以机器上的总进程数量获得.
 结果表必须包含machine_id（机器ID） 和对应的 average time（平均耗时） 别名 processing_time, 且四舍五入保留3位小数.
-```
+
 表: Activity
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -9867,6 +13564,8 @@ WHERE month <= 10
 | activity_type  | enum    |
 | timestamp      | float   |
 +----------------+---------+
+~~~
+
 该表展示了一家工厂网站的用户活动.
 (machine_id, process_id, activity_type) 是当前表的主键.
 machine_id 是一台机器的ID号.
@@ -9888,6 +13587,8 @@ timestamp 是浮点类型,代表当前时间(以秒为单位).
  
 
 Activity table:
+
+~~~text
 +------------+------------+---------------+-----------+
 | machine_id | process_id | activity_type | timestamp |
 +------------+------------+---------------+-----------+
@@ -9904,8 +13605,11 @@ Activity table:
 | 2          | 1          | start         | 2.500     |
 | 2          | 1          | end           | 5.000     |
 +------------+------------+---------------+-----------+
+~~~
 
 Result table:
+
+~~~text
 +------------+-----------------+
 | machine_id | processing_time |
 +------------+-----------------+
@@ -9913,12 +13617,13 @@ Result table:
 | 1          | 0.995           |
 | 2          | 1.456           |
 +------------+-----------------+
+~~~
 
 一共有3台机器,每台机器运行着两个进程.
 机器 0 的平均耗时: ((1.520 - 0.712) + (4.120 - 3.140)) / 2 = 0.894
 机器 1 的平均耗时: ((1.550 - 0.550) + (1.420 - 0.430)) / 2 = 0.995
 机器 2 的平均耗时: ((4.512 - 4.100) + (5.000 - 2.500)) / 2 = 1.456
-```
+
 ```sql
 --简单题,终于是中文的了.....
 select
@@ -9965,7 +13670,7 @@ Result table:
 | 2       | Bob   |
 +---------+-------+
 ```
-```
+```sql
 --简单题
 select
 user_id,
@@ -9975,7 +13680,7 @@ Users
 order by 
 user_id
 ```
-```
+```sql
 --length函数
 select user_id,
 concat(upper(substr(name,1,1)),lower(substr(name,2,length(name)-1))) as name
@@ -9986,21 +13691,25 @@ order by user_id
 ### 136.发票中的产品金额
 >要求写一个SQL查询，返回全部发票中每个产品的产品名称、总应缴款项、总已支付金额、总已取消金额、总已退款金额
 查询结果按 product_name排序
-```
+
 Product 表：
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | product_id  | int     |
 | name        | varchar |
 +-------------+---------+
+~~~
+
 product_id 是这张表的主键
 表中含有产品 id 、产品名称。产品名称都是小写的英文字母，产品名称都是唯一的
  
 
 Invoice 表：
 
+~~~text
 +-------------+------+
 | Column Name | Type |
 +-------------+------+
@@ -10011,6 +13720,8 @@ Invoice 表：
 | canceled    | int  |
 | refunded    | int  |
 +-------------+------+
+~~~
+
 invoice_id 发票 id ，是这张表的主键
 product_id 产品 id
 rest 应缴款项
@@ -10026,13 +13737,19 @@ refunded 已退款金额
 示例：
 
 Product 表：
+
+~~~text
 +------------+-------+
 | product_id | name  |
 +------------+-------+
 | 0          | ham   |
 | 1          | bacon |
 +------------+-------+
+~~~
+
 Invoice table:
+
+~~~text
 +------------+------------+------+------+----------+----------+
 | invoice_id | product_id | rest | paid | canceled | refunded |
 +------------+------------+------+------+----------+----------+
@@ -10043,13 +13760,19 @@ Invoice table:
 | 3          | 1          | 0    | 1    | 1        | 1        |
 | 4          | 1          | 1    | 1    | 1        | 0        |
 +------------+------------+------+------+----------+----------+
+~~~
+
 Result 表：
+
+~~~text
 +-------+------+------+----------+----------+
 | name  | rest | paid | canceled | refunded |
 +-------+------+------+----------+----------+
 | bacon | 3    | 3    | 3        | 3        |
 | ham   | 2    | 4    | 5        | 3        |
 +-------+------+------+----------+----------+
+~~~
+
 - bacon 的总应缴款项为 1 + 1 + 0 + 1 = 3
 - bacon 的总已支付金额为 1 + 0 + 1 + 1 = 3
 - bacon 的总已取消金额为 0 + 1 + 1 + 1 = 3
@@ -10058,8 +13781,8 @@ Result 表：
 - ham 的总已支付金额为 0 + 4 = 4
 - ham 的总已取消金额为 5 + 0 = 5
 - ham 的总已退款金额为 0 + 3 = 3
-```
-```
+
+```sql
 select
 name,
 sum( rest)   rest ,
@@ -10073,15 +13796,18 @@ order by name
 ```
 ### 137.无效的推文
 >写一条 SQL 语句，查询所有无效推文的编号（ID）。当推文内容中的字符数严格大于 15 时，该推文是无效的。
-```
+
 表：Tweets
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
 | tweet_id       | int     |
 | content        | varchar |
 +----------------+---------+
+~~~
+
 tweet_id 是这个表的主键。
 这个表包含某社交媒体 App 中所有的推文。
  
@@ -10095,23 +13821,30 @@ tweet_id 是这个表的主键。
  
 
 Tweets 表：
+
+~~~text
 +----------+----------------------------------+
 | tweet_id | content                          |
 +----------+----------------------------------+
 | 1        | Vote for Biden                   |
 | 2        | Let us make America great again! |
 +----------+----------------------------------+
+~~~
 
 结果表：
+
+~~~text
 +----------+
 | tweet_id |
 +----------+
 | 2        |
 +----------+
+~~~
+
 推文 1 的长度 length = 14。该推文是有效的。
 推文 2 的长度 length = 32。该推文是无效的。
-```
-```
+
+```sql
 --简单题
 select
 tweet_id 
@@ -10126,13 +13859,16 @@ where length(trim(content )) >15
 >（1）计算单位：字节
 >（2）utf8编码：一个汉字三个字节，一个数字或字母一个字节。
 （3）gbk编码：一个汉字两个字节，一个数字或字母一个字节。
+```sql
 //注意一下上面的区别
+```
 
 ### 138.每天的领导和合伙人
 >写一条 SQL 语句，使得对于每一个 date_id 和 make_name，返回不同的 lead_id 以及不同的 partner_id 的数量。
-```
+
 表：DailySales
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -10141,6 +13877,8 @@ where length(trim(content )) >15
 | lead_id     | int     |
 | partner_id  | int     |
 +-------------+---------+
+~~~
+
 该表没有主键。
 该表包含日期、产品的名称，以及售给的领导和合伙人的编号。
 名称只包含小写英文字母。
@@ -10155,6 +13893,8 @@ where length(trim(content )) >15
  
 
 DailySales 表：
+
+~~~text
 +-----------+-----------+---------+------------+
 | date_id   | make_name | lead_id | partner_id |
 +-----------+-----------+---------+------------+
@@ -10169,7 +13909,11 @@ DailySales 表：
 | 2020-12-7 | honda     | 1       | 2          |
 | 2020-12-7 | honda     | 2       | 1          |
 +-----------+-----------+---------+------------+
+~~~
+
 结果表：
+
+~~~text
 +-----------+-----------+--------------+-----------------+
 | date_id   | make_name | unique_leads | unique_partners |
 +-----------+-----------+--------------+-----------------+
@@ -10178,10 +13922,12 @@ DailySales 表：
 | 2020-12-8 | honda     | 2            | 2               |
 | 2020-12-7 | honda     | 3            | 2               |
 +-----------+-----------+--------------+-----------------+
+~~~
+
 在 2020-12-8，丰田（toyota）有领导者 = [0, 1] 和合伙人 = [0, 1, 2] ，同时本田（honda）有领导者 = [1, 2] 和合伙人 = [1, 2]。
 在 2020-12-7，丰田（toyota）有领导者 = [0] 和合伙人 = [1, 2] ，同时本田（honda）有领导者 = [0, 1, 2] 和合伙人 = [1, 2]。
-```
-```
+
+```sql
 --简单题
 select
 date_id,make_name,
@@ -10193,9 +13939,10 @@ group by  date_id , make_name
 ```
 ### 139.两人之间的通话次数
 >编写 SQL 语句，查询每一对用户 (person1, person2) 之间的通话次数和通话总时长，其中 person1 < person2 。
-```
+
 表： Calls
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -10203,6 +13950,8 @@ group by  date_id , make_name
 | to_id       | int     |
 | duration    | int     |
 +-------------+---------+
+~~~
+
 该表没有主键，可能存在重复项。
 该表包含 from_id 与 to_id 间的一次电话的时长。
 from_id != to_id
@@ -10217,6 +13966,8 @@ from_id != to_id
  
 
 Calls 表：
+
+~~~text
 +---------+-------+----------+
 | from_id | to_id | duration |
 +---------+-------+----------+
@@ -10228,8 +13979,11 @@ Calls 表：
 | 3       | 4     | 200      |
 | 4       | 3     | 499      |
 +---------+-------+----------+
+~~~
 
 结果表：
+
+~~~text
 +---------+---------+------------+----------------+
 | person1 | person2 | call_count | total_duration |
 +---------+---------+------------+----------------+
@@ -10237,11 +13991,13 @@ Calls 表：
 | 1       | 3       | 1          | 20             |
 | 3       | 4       | 4          | 999            |
 +---------+---------+------------+----------------+
+~~~
+
 用户 1 和 2 打过 2 次电话，总时长为 70 (59 + 11)
 用户 1 和 3 打过 1 次电话，总时长为 20
 用户 3 和 4 打过 4 次电话，总时长为 999 (100 + 200 + 200 + 499)
-```
-```
+
+```sql
 --简单题
 select
 person1,person2,
@@ -10262,15 +14018,18 @@ group by 1,2
 >假设今天的日期是 '2021-1-1' 。
 编写 SQL 语句，对于每个 user_id ，求出每次访问及其下一个访问（若该次访问是最后一次，则为今天）之间最大的空档期天数 window 。
 返回结果表，按用户编号 user_id 排序
-```
+
 表： UserVisits
 
+~~~text
 +-------------+------+
 | Column Name | Type |
 +-------------+------+
 | user_id     | int  |
 | visit_date  | date |
 +-------------+------+
+~~~
+
 该表没有主键。
 该表包含用户访问某特定零售商的日期日志。
  
@@ -10286,6 +14045,8 @@ group by 1,2
  
 
 UserVisits 表：
+
+~~~text
 +---------+------------+
 | user_id | visit_date |
 +---------+------------+
@@ -10296,7 +14057,11 @@ UserVisits 表：
 | 2       | 2020-12-9  |
 | 3       | 2020-11-11 |
 +---------+------------+
+~~~
+
 结果表：
+
+~~~text
 +---------+---------------+
 | user_id | biggest_window|
 +---------+---------------+
@@ -10304,6 +14069,8 @@ UserVisits 表：
 | 2       | 65            |
 | 3       | 51            |
 +---------+---------------+
+~~~
+
 对于第一个用户，问题中的空档期在以下日期之间：
     - 2020-10-20 至 2020-11-28 ，共计 39 天。
     - 2020-11-28 至 2020-12-3 ，共计 5 天。
@@ -10315,8 +14082,7 @@ UserVisits 表：
 由此得出，最大的空档期为 65 天。
 对于第三个用户，问题中的唯一空档期在 2020-11-11 至 2021-1-1 之间，共计 51 天。
 
-```
-```
+```sql
 --简单题,好久没碰到偏移量的题目了....
 select
 user_id, max(rn) biggest_window
@@ -10337,9 +14103,10 @@ order by user_id
 
 ### 141.苹果和橘子的个数
 >编写 SQL 语句，查询每个大箱子中苹果和橘子的个数。如果大箱子中包含小盒子，还应当包含小盒子中苹果和橘子的个数
-```
+
 表： Boxes
 
+~~~text
 +--------------+------+
 | Column Name  | Type |
 +--------------+------+
@@ -10348,6 +14115,8 @@ order by user_id
 | apple_count  | int  |
 | orange_count | int  |
 +--------------+------+
+~~~
+
 box_id 是该表的主键。
 chest_id 是 chests 表的外键。
 该表包含大箱子 (box) 中包含的苹果和橘子的个数。每个大箱子中可能包含一个小盒子 (chest) ，小盒子中也包含若干苹果和橘子。
@@ -10355,6 +14124,7 @@ chest_id 是 chests 表的外键。
 
 表： Chests
 
+~~~text
 +--------------+------+
 | Column Name  | Type |
 +--------------+------+
@@ -10362,6 +14132,8 @@ chest_id 是 chests 表的外键。
 | apple_count  | int  |
 | orange_count | int  |
 +--------------+------+
+~~~
+
 chest_id 是该表的主键。
 该表包含小盒子的信息，以及小盒子中包含的苹果和橘子的个数。
  
@@ -10375,6 +14147,8 @@ chest_id 是该表的主键。
  
 
 Boxes 表：
+
+~~~text
 +--------+----------+-------------+--------------+
 | box_id | chest_id | apple_count | orange_count |
 +--------+----------+-------------+--------------+
@@ -10386,8 +14160,11 @@ Boxes 表：
 | 8      | 6        | 9           | 9            |
 | 3      | 14       | 16          | 7            |
 +--------+----------+-------------+--------------+
+~~~
 
 Chests 表：
+
+~~~text
 +----------+-------------+--------------+
 | chest_id | apple_count | orange_count |
 +----------+-------------+--------------+
@@ -10397,13 +14174,18 @@ Chests 表：
 | 3        | 19          | 4            |
 | 16       | 19          | 19           |
 +----------+-------------+--------------+
+~~~
 
 结果表：
+
+~~~text
 +-------------+--------------+
 | apple_count | orange_count |
 +-------------+--------------+
 | 151         | 123          |
 +-------------+--------------+
+~~~
+
 大箱子 2 中有 6 个苹果和 15 个橘子。
 大箱子 18 中有 4 + 20 (在小盒子中) = 24 个苹果和 15 + 10 (在小盒子中) = 25 个橘子。
 大箱子 19 中有 8 + 19 (在小盒子中) = 27 个苹果和 4 + 4 (在小盒子中) = 8 个橘子。
@@ -10413,7 +14195,7 @@ Chests 表：
 大箱子 3 中有 16 + 20 (在小盒子中) = 36 个苹果和 7 + 10 (在小盒子中) = 17 个橘子。
 苹果的总个数 = 6 + 24 + 27 + 27 + 17 + 14 + 36 = 151
 橘子的总个数 = 15 + 25 + 8 + 28 + 15 + 15 + 17 = 123
-```
+
 ```sql
 简单题,注意null+ ? = null
 select
@@ -10425,15 +14207,18 @@ left join Chests t2 on t1.chest_id = t2.chest_id
 ```
 ### 142.求关注者的数量
 >写出 SQL 语句，对于每一个用户，返回该用户的关注者数量
-```
+
 表： Followers
 
+~~~text
 +-------------+------+
 | Column Name | Type |
 +-------------+------+
 | user_id     | int  |
 | follower_id | int  |
 +-------------+------+
+~~~
+
 (user_id, follower_id) 是这个表的主键。
 该表包含一个关注关系中关注者和用户的编号，其中关注者关注用户。
 写出 SQL 语句，对于每一个用户，返回该用户的关注者数量。
@@ -10445,6 +14230,8 @@ left join Chests t2 on t1.chest_id = t2.chest_id
  
 
 Followers 表：
+
+~~~text
 +---------+-------------+
 | user_id | follower_id |
 +---------+-------------+
@@ -10453,7 +14240,11 @@ Followers 表：
 | 2       | 0           |
 | 2       | 1           |
 +---------+-------------+
+~~~
+
 结果表：
+
+~~~text
 +---------+----------------+
 | user_id | followers_count|
 +---------+----------------+
@@ -10461,10 +14252,12 @@ Followers 表：
 | 1       | 1              |
 | 2       | 2              |
 +---------+----------------+
+~~~
+
 0 的关注者有 {1}
 1 的关注者有 {0}
 2 的关注者有 {0,1}
-```
+
 ```sql
 --简单题,直接count(*)即可
 select
@@ -10533,7 +14326,7 @@ order by  employee_id
 ```
 ### 144.找出每个员工花费的总时间
 >编写一个SQL查询，以分钟为单位计算每个员工每天在办公室花费的总时间
-```
+```sql
 Table: Employees
 
 +-------------+------+
@@ -10591,7 +14384,7 @@ group by 1,2
 ```
 ### 145.Leetflex禁止帐户
 >编写一个SQL查询来查找应该从Leetflex中禁止的帐户的account_id。如果一个帐户在某一时刻从两个不同的IP地址登录，应该被禁止。
-```
+```sql
 Table: LogInfo
 
 +-------------+----------+
@@ -10661,7 +14454,7 @@ and l1.login between l2.login and l2.logout
 ```
 ### 146.可回收低脂产品
 >编写一个SQL查询来查找低脂肪和可回收产品的id。
-```
+```sql
 Table: Products
 
 +-------------+---------+
@@ -10711,8 +14504,10 @@ select product_id from Products where low_fats ="Y" and recyclable ="Y"
 >写一段 SQL 语句查出 "2013-10-01" 至 "2013-10-03" 期间非禁止用户（乘客和司机都必须未被禁止）的取消率。非禁止用户即 Banned 为 No 的用户，禁止用户即 Banned 为 Yes 的用户。
 取消率 的计算方式如下：(被司机或乘客取消的非禁止用户生成的订单数量) / (非禁止用户生成的订单总数)。
 返回结果表中的数据可以按任意顺序组织。其中取消率 Cancellation Rate 需要四舍五入保留 两位小数 
-```
+
 表：Trips
+
+~~~text
 +-------------+----------+
 | Column Name | Type     |
 +-------------+----------+
@@ -10723,6 +14518,8 @@ select product_id from Products where low_fats ="Y" and recyclable ="Y"
 | Status      | enum     |
 | Request_at  | date     |     
 +-------------+----------+
+~~~
+
 Id 是这张表的主键。
 这张表中存所有出租车的行程信息。每段行程有唯一 Id ，其中 Client_Id 和 Driver_Id 是 Users 表中 Users_Id 的外键。
 Status 是一个表示行程状态的枚举类型，枚举成员为(‘completed’, ‘cancelled_by_driver’, ‘cancelled_by_client’) 。
@@ -10730,6 +14527,7 @@ Status 是一个表示行程状态的枚举类型，枚举成员为(‘completed
 
 表：Users
 
+~~~text
 +-------------+----------+
 | Column Name | Type     |
 +-------------+----------+
@@ -10737,6 +14535,8 @@ Status 是一个表示行程状态的枚举类型，枚举成员为(‘completed
 | Banned      | enum     |
 | Role        | enum     |
 +-------------+----------+
+~~~
+
 Users_Id 是这张表的主键。
 这张表中存所有用户，每个用户都有一个唯一的 Users_Id ，Role 是一个表示用户身份的枚举类型，枚举成员为 (‘client’, ‘driver’, ‘partner’) 。
 Banned 是一个表示用户是否被禁止的枚举类型，枚举成员为 (‘Yes’, ‘No’) 。
@@ -10753,6 +14553,8 @@ Banned 是一个表示用户是否被禁止的枚举类型，枚举成员为 (�
 查询结果格式如下例所示：
 
 Trips 表：
+
+~~~text
 +----+-----------+-----------+---------+---------------------+------------+
 | Id | Client_Id | Driver_Id | City_Id | Status              | Request_at |
 +----+-----------+-----------+---------+---------------------+------------+
@@ -10767,8 +14569,11 @@ Trips 表：
 | 9  | 3         | 10        | 12      | completed           | 2013-10-03 |
 | 10 | 4         | 13        | 12      | cancelled_by_driver | 2013-10-03 |
 +----+-----------+-----------+---------+---------------------+------------+
+~~~
 
 Users 表：
+
+~~~text
 +----------+--------+--------+
 | Users_Id | Banned | Role   |
 +----------+--------+--------+
@@ -10781,8 +14586,11 @@ Users 表：
 | 12       | No     | driver |
 | 13       | No     | driver |
 +----------+--------+--------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+-------------------+
 | Day        | Cancellation Rate |
 +------------+-------------------+
@@ -10790,6 +14598,7 @@ Result 表：
 | 2013-10-02 | 0.00              |
 | 2013-10-03 | 0.50              |
 +------------+-------------------+
+~~~
 
 2013-10-01：
   - 共有 4 条请求，其中 2 条取消。
@@ -10806,7 +14615,7 @@ Result 表：
   - 然而，Id=8 的请求是由禁止用户发出的，所以计算时应当忽略它
   - 因此，总共有 2 条非禁止请求参与计算，其中 1 条取消。
   - 取消率为 (1 / 2) = 0.50
-```
+
 ```sql
 --简单题
 select request_at as Day,
@@ -10821,9 +14630,10 @@ group by request_at;
 
 ### 148.第N高的薪水
 >编写一个 SQL 查询，获取 Employee 表中第 n 高的薪水（Salary）。
-```
+
 编写一个 SQL 查询，获取 Employee 表中第 n 高的薪水（Salary）。
 
+~~~text
 +----+--------+
 | Id | Salary |
 +----+--------+
@@ -10831,14 +14641,18 @@ group by request_at;
 | 2  | 200    |
 | 3  | 300    |
 +----+--------+
+~~~
+
 例如上述 Employee 表，n = 2 时，应返回第二高的薪水 200。如果不存在第 n 高的薪水，那么查询应返回 null。
 
+~~~text
 +------------------------+
 | getNthHighestSalary(2) |
 +------------------------+
 | 200                    |
 +------------------------+
-```
+~~~
+
 ```sql
 --简单题
 CREATE FUNCTION getNthHighestSalary(N INT) RETURNS INT
@@ -10855,8 +14669,7 @@ END
 
 补充两道SQL题,凑整数
 ### 149.如果为null,则取上一个不为null的值
-![image.png](/assets/img/SQL-Practice-3.webp)
-
+![image.png](/assets/img/SQL-Notes-3.webp)
 
 >方案一
 首先把不为null的数据取出来放在数组中,接着对增加一个字段,如果为null,那么就为0否则为1 ,接着原表开窗(sum()) 取数组中arr[rn-1] 的数据
@@ -10951,7 +14764,7 @@ order by  price_date
 ```
 
 ### 150.指标分析
-![image.png](/assets/img/SQL-Practice-4.webp)
+![image.png](/assets/img/SQL-Notes-4.webp)
 
 ```sql
 create table  TEST(
@@ -10988,9 +14801,10 @@ group by  DEP_CODE
 >leedcode高频题,半年前写过再写一遍.....
 ### 151.组合两张表 
 >编写一个 SQL 查询，满足条件：无论 person 是否有地址信息，都需要基于上述两表提供 person 的以下信息：
-```
+
 表1: Person
 
+~~~text
 +-------------+---------+
 | 列名         | 类型     |
 +-------------+---------+
@@ -10998,9 +14812,12 @@ group by  DEP_CODE
 | FirstName   | varchar |
 | LastName    | varchar |
 +-------------+---------+
+~~~
+
 PersonId 是上表主键
 表2: Address
 
+~~~text
 +-------------+---------+
 | 列名         | 类型    |
 +-------------+---------+
@@ -11009,6 +14826,8 @@ PersonId 是上表主键
 | City        | varchar |
 | State       | varchar |
 +-------------+---------+
+~~~
+
 AddressId 是上表主键
  
 
@@ -11018,8 +14837,7 @@ AddressId 是上表主键
 
 FirstName, LastName, City, State
 
-```     
-```
+```sql
 --简单题
 select
 FirstName,LastName, City, State 
@@ -11045,7 +14863,7 @@ on t1.PersonId  = t2. PersonId
 +---------------------+
 ```
 一开始我是这ifnull(?,null) 发现为空,where条件返回空,如果是聚合函数则不存在就会返回null
-```
+```sql
 select
 ifnull(max(Salary),null)  SecondHighestSalary
 from 
@@ -11059,18 +14877,18 @@ Employee
 where rn =2
 ```
 其他方法找到最大的子查询取max最大的但是小于max
-```
+```sql
 select max(Salary) SecondHighestSalary
 from employee
 where
 salary<(select max(salary) from employee)
 ```
 limit分页
-```
+```sql
 select (select distinct salary from Employee order by salary desc limit 1,1) as SecondHighestSalary 
 ```
 自连接
-```
+```sql
 select
 (
     select e1.Salary
@@ -11082,11 +14900,12 @@ select
 ```
 ### 153.分数排名
 >编写一个 SQL 查询来实现分数排名
-```
+
 编写一个 SQL 查询来实现分数排名。
 
 如果两个分数相同，则两个分数排名（Rank）相同。请注意，平分后的下一个名次应该是下一个连续的整数值。换句话说，名次之间不应该有“间隔”。
 
+~~~text
 +----+-------+
 | Id | Score |
 +----+-------+
@@ -11097,8 +14916,11 @@ select
 | 5  | 4.00  |
 | 6  | 3.65  |
 +----+-------+
+~~~
+
 例如，根据上述给定的 Scores 表，你的查询应该返回（按分数从高到低排列）：
 
+~~~text
 +-------+------+
 | Score | Rank |
 +-------+------+
@@ -11109,9 +14931,11 @@ select
 | 3.65  | 3    |
 | 3.50  | 4    |
 +-------+------+
+~~~
+
 重要提示：对于 MySQL 解决方案，如果要转义用作列名的保留字，可以在关键字之前和之后使用撇号。例如 `Rank`
-```
-```
+
+```sql
 --简单题
 select
 Score,
@@ -11120,7 +14944,7 @@ from
 Scores
 ```
 
-```
+```sql
 --学习一下自连接,面试常问
 select s1.Score,count(distinct(s2.score)) `Rank`
 from
@@ -11132,15 +14956,18 @@ order by `Rank`
 ```
 ### 154.连续出现的数字
 >编写一个 SQL 查询，查找所有至少连续出现三次的数字。
-```
+
 表：Logs
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | id          | int     |
 | num         | varchar |
 +-------------+---------+
+~~~
+
 id 是这个表的主键。
  
 
@@ -11155,6 +14982,8 @@ id 是这个表的主键。
  
 
 Logs 表：
+
+~~~text
 +----+-----+
 | Id | Num |
 +----+-----+
@@ -11166,16 +14995,21 @@ Logs 表：
 | 6  | 2   |
 | 7  | 2   |
 +----+-----+
+~~~
 
 Result 表：
+
+~~~text
 +-----------------+
 | ConsecutiveNums |
 +-----------------+
 | 1               |
 +-----------------+
+~~~
+
 1 是唯一连续出现至少三次的数字。
-```
-```
+
+```sql
 --不需要判断id的偏移量,因为样本id是连续的
 select
 distinct Num ConsecutiveNums
@@ -11193,14 +15027,14 @@ Logs
 ) t1
 where Id = lag_id + 1 and Id = lead_id-1 and Num = lag_num and Num =lead_num
 ```
-```
+```sql
 --一个巧妙的方法
 SELECT DISTINCT Num AS ConsecutiveNums FROM Logs 
 WHERE (Id+1, Num) IN (SELECT * FROM Logs)
 AND (Id+2, Num) IN (SELECT * FROM Logs)
 ```
 类似于连续登陆案例
-```
+```sql
 select distinct Num as ConsecutiveNums
 from (select Num,abs(Id+1-(dense_rank() over(partition by Num  order by Id)) ) as temp 
         from Logs ) as t 
@@ -11209,9 +15043,10 @@ having count(temp )>=3
 ```
 ### 155.超过经理收入的员工
 >给定 Employee 表，编写一个 SQL 查询，该查询可以获取收入超过他们经理的员工的姓名。在上面的表格中，Joe 是唯一一个收入超过他的经理的员工。
-```
+
 Employee 表包含所有员工，他们的经理也属于员工。每个员工都有一个 Id，此外还有一列对应员工的经理的 Id。
 
+~~~text
 +----+-------+--------+-----------+
 | Id | Name  | Salary | ManagerId |
 +----+-------+--------+-----------+
@@ -11220,15 +15055,19 @@ Employee 表包含所有员工，他们的经理也属于员工。每个员工�
 | 3  | Sam   | 60000  | NULL      |
 | 4  | Max   | 90000  | NULL      |
 +----+-------+--------+-----------+
+~~~
+
 给定 Employee 表，编写一个 SQL 查询，该查询可以获取收入超过他们经理的员工的姓名。在上面的表格中，Joe 是唯一一个收入超过他的经理的员工。
 
+~~~text
 +----------+
 | Employee |
 +----------+
 | Joe      |
 +----------+
-```
-```
+~~~
+
+```sql
 --简单题
 select 
 t1.Name Employee
@@ -11259,7 +15098,7 @@ where t1.Salary > t2.Salary
 +---------+
 | a@b.com |
 ```
-```
+```sql
 select 
 Email
 from 
@@ -11269,11 +15108,12 @@ having count(1) >1
 ```
 ### 157.从不订购的客户
 >某网站包含两个表，Customers 表和 Orders 表。编写一个 SQL 查询，找出所有从不订购任何东西的客户
-```
+
 某网站包含两个表，Customers 表和 Orders 表。编写一个 SQL 查询，找出所有从不订购任何东西的客户。
 
 Customers 表：
 
+~~~text
 +----+-------+
 | Id | Name  |
 +----+-------+
@@ -11282,24 +15122,31 @@ Customers 表：
 | 3  | Sam   |
 | 4  | Max   |
 +----+-------+
+~~~
+
 Orders 表：
 
+~~~text
 +----+------------+
 | Id | CustomerId |
 +----+------------+
 | 1  | 3          |
 | 2  | 1          |
 +----+------------+
+~~~
+
 例如给定上述表格，你的查询应返回：
 
+~~~text
 +-----------+
 | Customers |
 +-----------+
 | Henry     |
 | Max       |
 +-----------+
-```
-```
+~~~
+
+```sql
 简单题
 select 
 t1.Name Customers
@@ -11307,7 +15154,7 @@ from
 Customers t1 left join Orders t2 on t1.Id = t2.CustomerId
 where t2.CustomerId is null 
 ```
-```
+```sql
 子查询
 SELECT Name 'Customers'
 FROM Customers
@@ -11318,9 +15165,10 @@ WHERE Id NOT IN(
 ```
 ### 158.部门工资最高的员工
 >编写一个 SQL 查询，找出每个部门工资最高的员工。对于上述表，您的 SQL 查询应返回以下行（行的顺序无关紧要）
-```
+
 Employee 表包含所有员工信息，每个员工有其对应的 Id, salary 和 department Id。
 
+~~~text
 +----+-------+--------+--------------+
 | Id | Name  | Salary | DepartmentId |
 +----+-------+--------+--------------+
@@ -11330,16 +15178,22 @@ Employee 表包含所有员工信息，每个员工有其对应的 Id, salary �
 | 4  | Sam   | 60000  | 2            |
 | 5  | Max   | 90000  | 1            |
 +----+-------+--------+--------------+
+~~~
+
 Department 表包含公司所有部门的信息。
 
+~~~text
 +----+----------+
 | Id | Name     |
 +----+----------+
 | 1  | IT       |
 | 2  | Sales    |
 +----+----------+
+~~~
+
 编写一个 SQL 查询，找出每个部门工资最高的员工。对于上述表，您的 SQL 查询应返回以下行（行的顺序无关紧要）。
 
+~~~text
 +------------+----------+--------+
 | Department | Employee | Salary |
 +------------+----------+--------+
@@ -11347,11 +15201,13 @@ Department 表包含公司所有部门的信息。
 | IT         | Jim      | 90000  |
 | Sales      | Henry    | 80000  |
 +------------+----------+--------+
+~~~
+
 解释：
 
 Max 和 Jim 在 IT 部门的工资都是最高的，Henry 在销售部的工资最高。
-```
-```
+
+```sql
 --简单题
 select
 Department,Employee,Salary 
@@ -11364,7 +15220,7 @@ from Department t1 join Employee t2 on t1.Id = t2.DepartmentId
 ) s1 
 where rn =1
 ```
-```
+```sql
 子查询
 select 
     d.Name as Department,
@@ -11380,9 +15236,10 @@ where
 ```
 ### 159.工资前三高的员工
 >编写一个 SQL 查询，找出每个部门获得前三高工资的所有员工。例如，根据上述给定的表，查询结果应返回：
-```
+
 Employee 表包含所有员工信息，每个员工有其对应的工号 Id，姓名 Name，工资 Salary 和部门编号 DepartmentId 。
 
+~~~text
 +----+-------+--------+--------------+
 | Id | Name  | Salary | DepartmentId |
 +----+-------+--------+--------------+
@@ -11394,16 +15251,22 @@ Employee 表包含所有员工信息，每个员工有其对应的工号 Id，�
 | 6  | Randy | 85000  | 1            |
 | 7  | Will  | 70000  | 1            |
 +----+-------+--------+--------------+
+~~~
+
 Department 表包含公司所有部门的信息。
 
+~~~text
 +----+----------+
 | Id | Name     |
 +----+----------+
 | 1  | IT       |
 | 2  | Sales    |
 +----+----------+
+~~~
+
 编写一个 SQL 查询，找出每个部门获得前三高工资的所有员工。例如，根据上述给定的表，查询结果应返回：
 
+~~~text
 +------------+----------+--------+
 | Department | Employee | Salary |
 +------------+----------+--------+
@@ -11414,11 +15277,13 @@ Department 表包含公司所有部门的信息。
 | Sales      | Henry    | 80000  |
 | Sales      | Sam      | 60000  |
 +------------+----------+--------+
+~~~
+
 解释：
 
 IT 部门中，Max 获得了最高的工资，Randy 和 Joe 都拿到了第二高的工资，Will 的工资排第三。销售部门（Sales）只有两名员工，Henry 的工资最高，Sam 的工资排第二。
-```
-```
+
+```sql
 简单题窗口
 select Department, Employee, Salary
 from (
@@ -11429,7 +15294,7 @@ dense_rank() over ( partition by DepartmentId order by Salary desc) as rk
 ) m
 where rk <= 3;
 ```
-```
+```sql
 select d.Name as Department,e.Name as Employee,e.Salary as Salary
 from Employee as e left join Department as d 
 on e.DepartmentId = d.Id
@@ -11445,9 +15310,10 @@ and e.DepartmentId in (select Id from Department)
 order by d.Id asc,e.Salary desc
 ```
 ### 170.删除重复的邮箱
-```
+
 编写一个 SQL 查询，来删除 Person 表中所有重复的电子邮箱，重复的邮箱里只保留 Id 最小 的那个。
 
+~~~text
 +----+------------------+
 | Id | Email            |
 +----+------------------+
@@ -11455,27 +15321,30 @@ order by d.Id asc,e.Salary desc
 | 2  | bob@example.com  |
 | 3  | john@example.com |
 +----+------------------+
+~~~
+
 Id 是这个表的主键。
 例如，在运行你的查询语句之后，上面的 Person 表应返回以下几行:
 
+~~~text
 +----+------------------+
 | Id | Email            |
 +----+------------------+
 | 1  | john@example.com |
 | 2  | bob@example.com  |
 +----+------------------+
- 
+~~~
 
 提示：
 
 执行 SQL 之后，输出是整个 Person 表。
 使用 delete 语句。
-```
-```
+
+```sql
 delete p1 from (person as p1 left join person as p2 on p1.email = p2.email) where p1.id > p2.id ;
 
 ```
-```
+```sql
 DELETE from Person 
 Where Id not in (
     Select Id 
@@ -11576,7 +15445,7 @@ min(id)
 from titles_test
 group by emp_no ) l ) 
 ```
-```
+```sql
 delete t1  from titles_test t1 , titles_test t2
 where t1.emp_no = t2.emp_no and t1.id > t2.id
 ```
@@ -11750,7 +15619,7 @@ from
 dept_emp
 group  by dept_no
 ```
-```
+```sql
 --limit的分页功能
 select *
 from employees
@@ -11765,8 +15634,10 @@ limit 5, 5;
 来源于 leedcode 知乎 牛客等
 
 ### 171.自连接实现窗口用法
-```
+
 Table: Activity
+
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -11775,6 +15646,8 @@ Table: Activity
 | event_date   | date    |
 | games_played | int     |
 +--------------+---------+
+~~~
+
 （player_id，event_date）是此表的主键。
 这张表显示了某些游戏的玩家的活动情况。
 每一行是一个玩家的记录，他在某一天使用某个设备注销之前登录并玩了很多游戏（可能是 0 ）。
@@ -11784,6 +15657,8 @@ Table: Activity
 查询结果格式如下所示：
 
 Activity table:
+
+~~~text
 +-----------+-----------+------------+--------------+
 | player_id | device_id | event_date | games_played |
 +-----------+-----------+------------+--------------+
@@ -11793,8 +15668,11 @@ Activity table:
 | 3         | 1         | 2016-03-02 | 0            |
 | 3         | 4         | 2018-07-03 | 5            |
 +-----------+-----------+------------+--------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------+------------+---------------------+
 | player_id | event_date | games_played_so_far |
 +-----------+------------+---------------------+
@@ -11804,12 +15682,15 @@ Result table:
 | 3         | 2016-03-02 | 0                   |
 | 3         | 2018-07-03 | 5                   |
 +-----------+------------+---------------------+
+~~~
+
 对于 ID 为 1 的玩家，2016-05-02 共玩了 5+6=11 个游戏，2017-06-25 共玩了 5+6+1=12 个游戏。
 对于 ID 为 3 的玩家，2018-07-03 共玩了 0+5=5 个游戏。
 请注意，对于每个玩家，我们只关心玩家的登录日期。
-```
-```sql
+
 ### 自连接
+
+```sql
 使用自连接也能实现序列函数/分组topN等问题
 select
 t1.player_id , t1.event_date,sum(t2.games_played) games_played_so_far  
@@ -11818,7 +15699,8 @@ Activity t1 join Activity t2
 on t1.player_id = t2. player_id    and t1.event_date >= t2.event_date
 group by t1.player_id , t1.event_date
 ```
-```	
+
+```sql
 示例:排序序列函数自连接实现,来源牛客网23题
 select
 t1.emp_no ,t1.salary,count(distinct t2.salary) as t_rank 
@@ -11828,7 +15710,7 @@ where t1.salary <= t2.salary
 group by t1.emp_no ,t1.salary
 order by t_rank
 ```
-```
+```sql
 示例:分组topN自连接实现,来源牛客网74题
 select
 t1.language_id,t1.score
@@ -11837,7 +15719,7 @@ grade t1 join grade t2 on t1.language_id = t2.language_id and t1.score <= t2.sco
 group by t1.language_id,t1.score
 having count(distinct t2.score) <= 2
 ```
-```
+```sql
 示例:sum窗口大小统计,来源leedcode579题
 SELECT
   a.Id AS id, a.Month AS month,SUM(b.Salary) AS Salary
@@ -11850,12 +15732,10 @@ AND (a.Id, a.Month) NOT IN (SELECT Id, MAX(Month) FROM Employee GROUP BY Id)
 GROUP BY a.Id, a.Month
 ORDER BY a.Id, a.Month DESC
 ```
-```
--- 自连接获取第二个 having sum(o1.order_date > o2.order_date) = 1 leedcode1159
 ```sql
+-- 自连接获取第二个 having sum(o1.order_date > o2.order_date) = 1 leedcode1159
 //使用sum()统计比当前订单日期更早的订单数，若为1，说明当前订单是对应用户卖
 //出的第二单
-```
 select user_id seller_id, if(favorite_brand = item_brand, 'yes', 'no') 2nd_item_fav_brand
 from users left join (
     select seller_id, item_brand
@@ -11871,9 +15751,10 @@ from users left join (
 on user_id = seller_id
 ```
 ### 172.正序和逆序
-```
+
 Numbers 表保存数字的值及其频率。
 
+~~~text
 +----------+-------------+
 |  Number  |  Frequency  |
 +----------+-------------|
@@ -11882,17 +15763,23 @@ Numbers 表保存数字的值及其频率。
 |  2       |  3          |
 |  3       |  1          |
 +----------+-------------+
+~~~
+
 在此表中，数字为 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 3，所以中位数是 (0 + 0) / 2 = 0。
 
+~~~text
 +--------+
 | median |
 +--------|
 | 0.0000 |
 +--------+
+~~~
+
 请编写一个查询来查找所有数字的中位数并将结果命名为 median 
-```
-```
+
 ## 中位数数学含义,这里的sum求的是number的位置
+
+```sql
 select avg(number) as median
 from
 (select Number, frequency,
@@ -11903,10 +15790,12 @@ order by number asc)as a
 where total>=(select sum(frequency) from Numbers)/2
 and total1>=(select sum(frequency) from Numbers)/2
 ```
+
 下面一题同样体现了中位数的数学意义,使用两个序列函数正序和逆序就能解决问题,在牛客网的最后一题也是这个思路
-```
+
 Employee 表包含所有员工。Employee 表有三列：员工Id，公司名和薪水。
 
+~~~text
 +-----+------------+--------+
 |Id   | Company    | Salary |
 +-----+------------+--------+
@@ -11928,7 +15817,11 @@ Employee 表包含所有员工。Employee 表有三列：员工Id，公司名和
 |16   | C          | 2652   |
 |17   | C          | 65     |
 +-----+------------+--------+
+~~~
+
 请编写SQL查询来查找每个公司的薪水中位数。挑战点：你是否可以在不使用任何内置的SQL函数的情况下解决此问题。
+
+~~~text
 +-----+------------+--------+
 |Id   | Company    | Salary |
 +-----+------------+--------+
@@ -11938,9 +15831,11 @@ Employee 表包含所有员工。Employee 表有三列：员工Id，公司名和
 |9    | B          | 1154   |
 |14   | C          | 2645   |
 +-----+------------+--------+
-```
-```
+~~~
+
 ## 方法一,注意窗口要指定两个字段
+
+```sql
 select a.Id,a.Company,a.Salary
 from
 (select Id,Company,Salary,
@@ -11949,8 +15844,10 @@ cast(row_number()  over(partition by Company order  by salary asc,Id asc ) as si
 from  Employee) a
 where abs(a.id1-a.id2) =1 or abs(a.id1-a.id2)=0
 ```
-```
+
 ## 方法二,中位数的数学含义
+
+```sql
 select Id,Company,Salary
 from
 (
@@ -11963,7 +15860,7 @@ where ranking>=cnt/2 and ranking<=cnt/2+1
 ```
 
 ### 173.窗口大小
-```
+
 Employee 表保存了一年内的薪水信息。
 
 请你编写 SQL 语句，对于每个员工，查询他除最近一个月（即最大月）之外，剩下每个月的近三个月的累计薪水（不足三个月也要计算）。
@@ -11975,6 +15872,7 @@ Employee 表保存了一年内的薪水信息。
 示例：
 输入：
 
+~~~text
 | Id | Month | Salary |
 |----|-------|--------|
 | 1  | 1     | 20     |
@@ -11986,8 +15884,11 @@ Employee 表保存了一年内的薪水信息。
 | 3  | 3     | 60     |
 | 1  | 4     | 60     |
 | 3  | 4     | 70     |
+~~~
+
 输出：
 
+~~~text
 | Id | Month | Salary |
 |----|-------|--------|
 | 1  | 3     | 90     |
@@ -11996,7 +15897,7 @@ Employee 表保存了一年内的薪水信息。
 | 2  | 1     | 20     |
 | 3  | 3     | 100    |
 | 3  | 2     | 40     |
- 
+~~~
 
 解释：
 
@@ -12004,40 +15905,54 @@ Employee 表保存了一年内的薪水信息。
 
 所以近 3 个月的薪水累计分别为 (40 + 30 + 20) = 90，(30 + 20) = 50 和 20。
 
+~~~text
 | Id | Month | Salary |
 |----|-------|--------|
 | 1  | 3     | 90     |
 | 1  | 2     | 50     |
 | 1  | 1     | 20     |
+~~~
+
 员工 '2' 除去最近的一个月（月份 '2'）的话，只有月份 '1' 这一个月的薪水记录。
 
+~~~text
 | Id | Month | Salary |
 |----|-------|--------|
 | 2  | 1     | 20     |
+~~~
+
 员工 '3' 除去最近一个月（月份 '4'）后有两个月，分别为：月份 '3' 薪水为 60 和 月份 '2' 薪水为 40。所以各月的累计情况如下：
 
+~~~text
 | Id | Month | Salary |
 |----|-------|--------|
 | 3  | 3     | 100    |
 | 3  | 2     | 40     |
-```
-```
+~~~
+
 ## sum()窗口大小,rank获取最近的一个月where来过滤,使用where联合查询来过滤也可
+
+```sql
 SELECT Id, Month, Salary
 FROM (SELECT Id, Month, SUM(Salary) OVER (PARTITION BY Id ORDER BY Month ROWS 2 PRECEDING) AS Salary, rank() OVER (PARTITION BY Id ORDER BY Month DESC) AS r
       FROM Employee) t
 WHERE r > 1
 ORDER BY Id, Month DESC;
+```
 
 ## lag函数的使用
+
+```sql
 SELECT ID, MONTH, SALARY + IFNULL(L1, 0) + IFNULL(L2, 0) AS SALARY
 FROM (SELECT *, LAG(SALARY, 1) OVER(PARTITION BY ID ORDER BY MONTH) AS L1, LAG(SALARY, 2) OVER(PARTITION BY ID ORDER BY MONTH) AS L2, RANK() OVER(PARTITION BY ID ORDER BY MONTH DESC) AS `RANK`
       FROM EMPLOYEE) AS A
 WHERE `RANK` > 1
 ORDER BY 1, 2 DESC;
 ```
-```
+
 ## 自连接的使用
+
+```sql
 SELECT
   a.Id AS id, a.Month AS month,SUM(b.Salary) AS Salary
 FROM
@@ -12049,8 +15964,9 @@ AND (a.Id, a.Month) NOT IN (SELECT Id, MAX(Month) FROM Employee GROUP BY Id)
 GROUP BY a.Id, a.Month
 ORDER BY a.Id, a.Month DESC
 ```
+
 ### 174.不同分组
-```
+
 写一个查询语句，将 2016 年 (TIV_2016) 所有成功投资的金额加起来，保留 2 位小数。
 
 对于一个投保人，他在 2016 年成功投资的条件是：
@@ -12060,6 +15976,7 @@ ORDER BY a.Id, a.Month DESC
 输入格式:
 表 insurance 格式如下：
 
+~~~text
 | Column Name | Type          |
 |-------------|---------------|
 | PID         | INTEGER(11)   |
@@ -12067,21 +15984,29 @@ ORDER BY a.Id, a.Month DESC
 | TIV_2016    | NUMERIC(15,2) |
 | LAT         | NUMERIC(5,2)  |
 | LON         | NUMERIC(5,2)  |
+~~~
+
 PID 字段是投保人的投保编号， TIV_2015 是该投保人在2015年的总投保金额， TIV_2016 是该投保人在2016年的投保金额， LAT 是投保人所在城市的维度， LON 是投保人所在城市的经度。
 
 样例输入
 
+~~~text
 | PID | TIV_2015 | TIV_2016 | LAT | LON |
 |-----|----------|----------|-----|-----|
 | 1   | 10       | 5        | 10  | 10  |
 | 2   | 20       | 20       | 20  | 20  |
 | 3   | 10       | 30       | 20  | 20  |
 | 4   | 10       | 40       | 40  | 40  |
+~~~
+
 样例输出
 
+~~~text
 | TIV_2016 |
 |----------|
 | 45.00    |
+~~~
+
 解释
 
 就如最后一个投保人，第一个投保人同时满足两个条件：
@@ -12090,9 +16015,10 @@ PID 字段是投保人的投保编号， TIV_2015 是该投保人在2015年的
 第二个投保人两个条件都不满足。他在 2015 年的投资 TIV_2015 与其他任何投保人都不相同。
 且他所在城市的经纬度与第三个投保人相同。基于同样的原因，第三个投保人投资失败。
 所以返回的结果是第一个投保人和最后一个投保人的 TIV_2016 之和，结果是 45 。
-```
-```
+
 ## 不同分组,使用子查询,可能用到的函数concat()
+
+```sql
 select
 round(sum(TIV_2016),2)  TIV_2016
 from 
@@ -12106,8 +16032,10 @@ insurance
 ) t1 
 where rn >1 and rn_1 =1
 ```
-```
+
 ## 比较清晰的思路对需要的条件进行子查询
+
+```sql
 select 
 round(sum(TIV_2016) , 2) as TIV_2016
 from 
@@ -12133,8 +16061,10 @@ having count(*) = 1
 ```
 
 ### 175.偏移量函数
-```
+
 表：Stadium
+
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -12142,6 +16072,8 @@ having count(*) = 1
 | visit_date    | date    |
 | people        | int     |
 +---------------+---------+
+~~~
+
 visit_date 是表的主键
 每日人流量信息被记录在这三列信息中：序号 (id)、日期 (visit_date)、 人流量 (people)
 每天只有一行记录，日期随着 id 的增加而增加
@@ -12154,6 +16086,8 @@ visit_date 是表的主键
 查询结果格式如下所示。
 
 Stadium table:
+
+~~~text
 +------+------------+-----------+
 | id   | visit_date | people    |
 +------+------------+-----------+
@@ -12166,8 +16100,11 @@ Stadium table:
 | 7    | 2017-01-07 | 199       |
 | 8    | 2017-01-09 | 188       |
 +------+------------+-----------+
+~~~
 
 Result table:
+
+~~~text
 +------+------------+-----------+
 | id   | visit_date | people    |
 +------+------------+-----------+
@@ -12176,11 +16113,13 @@ Result table:
 | 7    | 2017-01-07 | 199       |
 | 8    | 2017-01-09 | 188       |
 +------+------------+-----------+
+~~~
+
 id 为 5、6、7、8 的四行 id 连续，并且每行都有 >= 100 的人数记录。
 请注意，即使第 7 行和第 8 行的 visit_date 不是连续的，输出也应当包含第 8 行，因为我们只需要考虑 id 连续的记录。
 不输出 id 为 2 和 3 的行，因为至少需要三条 id 连续的记录。
-```
-```
+
+```sql
 --分类讨论
 select distinct a.* from stadium a,stadium b,stadium c
 where a.people>=100 and b.people>=100 and c.people>=100
@@ -12190,7 +16129,7 @@ and (
      (a.id = b.id+1 and b.id = c.id +1)
 ) order by a.id
 ```
-```
+```sql
 select distinct t2.*    
 from(
     select *, 
@@ -12201,7 +16140,7 @@ from(
 where t.people >=100 and p2>=100 and p3>=100 and 
 t2.id>=t.id and t2.id-2<=t.id
 ```
-```
+```sql
 select id,visit_date,people from
 (select id,visit_date,people,count(*)over(partition by k1) k2  录数
 from 
@@ -12213,11 +16152,12 @@ where k2>=3
 ```
 窗口大小那题也可以使用偏移量函数来实现
 这一题也可以使用偏移量函数来实现
-```
+
 几个朋友来到电影院的售票处，准备预约连续空余座位。
 
 你能利用表 cinema ，帮他们写一个查询语句，获取所有空余座位，并将它们按照 seat_id 排序后返回吗？
 
+~~~text
 | seat_id | free |
 |---------|------|
 | 1       | 1    |
@@ -12225,23 +16165,24 @@ where k2>=3
 | 3       | 1    |
 | 4       | 1    |
 | 5       | 1    |
- 
+~~~
 
 对于如上样例，你的查询语句应该返回如下结果。
 
- 
-
+~~~text
 | seat_id |
 |---------|
 | 3       |
 | 4       |
 | 5       |
+~~~
+
 注意：
 
 seat_id 字段是一个自增的整数，free 字段是布尔类型（'1' 表示空余， '0' 表示已被占据）。
 连续空余座位的定义是大于等于 2 个连续空余的座位。
-```
-```
+
+```sql
 select 
 seat_id
 from 
@@ -12256,7 +16197,7 @@ cinema
 where free =1 and  (pre =1 or nex =1)
 order by seat_id
 ```
-```
+```sql
 with sub as (
     select seat_id,seat_id - rank() over(order by seat_id) as rk from cinema
     where free = 1
@@ -12265,7 +16206,7 @@ select seat_id
 from sub
 where rk in (select rk from sub group by rk having count(1) > 1)
 ```
-```
+```sql
 select distinct(c1.seat_id) 
 from cinema c1 join cinema c2
 on    abs(c2.seat_id-c1.seat_id)=1
@@ -12273,26 +16214,30 @@ where c1.free=1 and c2.free=1
 order by c1.seat_id
 ```
 ### 176.union all的用法
-```
+
 在 Facebook 或者 Twitter 这样的社交应用中，人们经常会发好友申请也会收到其他人的好友申请。
 
  
 
 表 request_accepted 存储了所有好友申请通过的数据记录，其中， requester_id 和 accepter_id 都是用户的编号。
 
- 
-
+~~~text
 | requester_id | accepter_id | accept_date|
 |--------------|-------------|------------|
 | 1            | 2           | 2016_06-03 |
 | 1            | 3           | 2016-06-08 |
 | 2            | 3           | 2016-06-08 |
 | 3            | 4           | 2016-06-09 |
+~~~
+
 写一个查询语句，求出谁拥有最多的好友和他拥有的好友数目。对于上面的样例数据，结果为：
 
+~~~text
 | id | num |
 |----|-----|
 | 3  | 3   |
+~~~
+
 注意：
 
 保证拥有最多好友数目的只有 1 个人。
@@ -12303,8 +16248,7 @@ order by c1.seat_id
 
 编号为 '3' 的人是编号为 '1'，'2' 和 '4' 的好友，所以他总共有 3 个好友，比其他人都多。
 
-```
-```
+```sql
 -- 使用union all 连接
 select id, count(*) num
 from 
@@ -12316,7 +16260,7 @@ order by count(*) desc
 limit 1;
 ```
 
-```
+```sql
 select
 id,nu as num
 from
@@ -12337,7 +16281,6 @@ where rn =1
 
 ### 177.sum(),count() 与if结合的注意事项
 
-```
 描述
 
 给定 3 个表： salesperson， company， orders。
@@ -12348,6 +16291,7 @@ where rn =1
 
 表： salesperson
 
+~~~text
 +----------+------+--------+-----------------+-----------+
 | sales_id | name | salary | commission_rate | hire_date |
 +----------+------+--------+-----------------+-----------+
@@ -12357,10 +16301,13 @@ where rn =1
 |   4      | Pam  | 25000  |     25          | 1/1/2005  |
 |   5      | Alex | 50000  |     10          | 2/3/2007  |
 +----------+------+--------+-----------------+-----------+
+~~~
+
 表 salesperson 存储了所有销售员的信息。每个销售员都有一个销售员编号 sales_id 和他的名字 name 。
 
 表： company
 
+~~~text
 +---------+--------+------------+
 | com_id  |  name  |    city    |
 +---------+--------+------------+
@@ -12369,10 +16316,13 @@ where rn =1
 |   3     | YELLOW |   Boston   |
 |   4     | GREEN  |   Austin   |
 +---------+--------+------------+
+~~~
+
 表 company 存储了所有公司的信息。每个公司都有一个公司编号 com_id 和它的名字 name 。
 
 表： orders
 
+~~~text
 +----------+------------+---------+----------+--------+
 | order_id | order_date | com_id  | sales_id | amount |
 +----------+------------+---------+----------+--------+
@@ -12381,10 +16331,13 @@ where rn =1
 | 3        |   3/1/2014 |    1    |    1     | 50000  |
 | 4        |   4/1/2014 |    1    |    4     | 25000  |
 +----------+----------+---------+----------+--------+
+~~~
+
 表 orders 存储了所有的销售数据，包括销售员编号 sales_id 和公司编号 com_id 。
 
 输出
 
+~~~text
 +------+
 | name | 
 +------+
@@ -12392,14 +16345,15 @@ where rn =1
 | Mark | 
 | Alex |
 +------+
+~~~
+
 解释
 
 根据表 orders 中的订单 '3' 和 '4' ，容易看出只有 'John' 和 'Pam' 两个销售员曾经向公司 'RED' 销售过。
 
 所以我们需要输出表 salesperson 中所有其他人的名字。
-```
 
-```
+```sql
 select 
 name 
 from 
@@ -12416,7 +16370,7 @@ where company.name = "RED"
 )
 ```
 
-```
+```sql
 select 
 name 
 from 
@@ -12435,13 +16389,14 @@ where company.name = "RED"
 另一个重要的知识点:辨析left join 中条件过滤 on和where的区别,这个注意事项和!=null重要
 
 ### 178.窗口不同分组
-```
+
 给如下两个表，写一个查询语句，求出在每一个工资发放日，每个部门的平均工资与公司的平均工资的比较结果 （高 / 低 / 相同）。
 
  
 
 表： salary
 
+~~~text
 | id | employee_id | amount | pay_date   |
 |----|-------------|--------|------------|
 | 1  | 1           | 9000   | 2017-03-31 |
@@ -12450,32 +16405,30 @@ where company.name = "RED"
 | 4  | 1           | 7000   | 2017-02-28 |
 | 5  | 2           | 6000   | 2017-02-28 |
 | 6  | 3           | 8000   | 2017-02-28 |
- 
+~~~
 
 employee_id 字段是表 employee 中 employee_id 字段的外键。
 
- 
-
+~~~text
 | employee_id | department_id |
 |-------------|---------------|
 | 1           | 1             |
 | 2           | 2             |
 | 3           | 2             |
- 
+~~~
 
 对于如上样例数据，结果为：
 
- 
-
+~~~text
 | pay_month | department_id | comparison  |
 |-----------|---------------|-------------|
 | 2017-03   | 1             | higher      |
 | 2017-03   | 2             | lower       |
 | 2017-02   | 1             | same        |
 | 2017-02   | 2             | same        |
+~~~
 
-```
-```
+```sql
 select
     pay_month,
     department_id,
@@ -12502,7 +16455,7 @@ from (
 ) t1
 ```
 方法二:分别求公司和部门的join比较
-```
+```sql
 select a.pay_month,b.department_id,
     case when b.d_avg_salarly>a.enter_avg_salary then 'higher' 
         when b.d_avg_salarly=a.enter_avg_salary then 'same'
@@ -12523,18 +16476,17 @@ group by date_format(s.pay_date,'%Y-%m'),e.department_id ) b
 on a.pay_month = b.pay_month
 ```
 ### 179.行转列(序列函数实现)
-```
+
 一所美国大学有来自亚洲、欧洲和美洲的学生，他们的地理信息存放在如下 student 表中。
 
- 
-
+~~~text
 | name   | continent |
 |--------|-----------|
 | Jack   | America   |
 | Pascal | Europe    |
 | Xi     | Asia      |
 | Jane   | America   |
- 
+~~~
 
 写一个查询语句实现对大洲（continent）列的 透视表 操作，使得每个学生按照姓名的字母顺序依次排列在对应的大洲下面。输出的标题应依次为美洲（America）、亚洲（Asia）和欧洲（Europe）。
 
@@ -12542,18 +16494,16 @@ on a.pay_month = b.pay_month
 
 对于样例输入，它的对应输出是：
 
- 
-
+~~~text
 | America | Asia | Europe |
 |---------|------|--------|
 | Jack    | Xi   | Pascal |
 | Jane    |      |        |
- 
+~~~
 
 进阶：如果不能确定哪个大洲的学生数最多，你可以写出一个查询去生成上述学生报告吗？
 
-```
-```
+```sql
 --分组相同州的不会出现在同一个分组中
 select
      max(case when continent='America' then name else null end) as America
@@ -12564,9 +16514,9 @@ from(
 ) t
 group by rn
 order by rn 
-```sql
-注意事项:leedcode经常有人提...group by 之后必须用聚合函数，不用的话会返回第一个
 ```
+注意事项:leedcode经常有人提...group by 之后必须用聚合函数，不用的话会返回第一个
+```sql
 select America,Asia,Europe 
 from(
     select row_number() over(order by name) as rn,name as America from student
@@ -12582,7 +16532,7 @@ left join(
 ) c on a.rn=c.rn
 ```
 ### 180.位运算
-```
+
 某城市开了一家新的电影院，吸引了很多人过来看电影。该电影院特别注意用户体验，专门有个 LED显示板做电影推荐，上面公布着影评和相关电影描述。
 
 作为该电影院的信息部主管，您需要编写一个 SQL查询，找出所有影片描述为非 boring (不无聊) 的并且 id 为奇数 的影片，结果请按等级 rating 排列。
@@ -12591,6 +16541,7 @@ left join(
 
 例如，下表 cinema:
 
+~~~text
 +---------+-----------+--------------+-----------+
 |   id    | movie     |  description |  rating   |
 +---------+-----------+--------------+-----------+
@@ -12600,17 +16551,20 @@ left join(
 |   4     | Ice song  |   Fantacy    |   8.6     |
 |   5     | House card|   Interesting|   9.1     |
 +---------+-----------+--------------+-----------+
+~~~
+
 对于上面的例子，则正确的输出是为：
 
+~~~text
 +---------+-----------+--------------+-----------+
 |   id    | movie     |  description |  rating   |
 +---------+-----------+--------------+-----------+
 |   5     | House card|   Interesting|   9.1     |
 |   1     | War       |   great 3D   |   8.9     |
 +---------+-----------+--------------+-----------+
+~~~
 
-```
-```
+```sql
 奇数&1 就是1
 SELECT
 	id,
@@ -12626,13 +16580,13 @@ ORDER BY
 	rating DESC
 ```
 
-```
 # 练习题 18：Summary-of-knowledge(2)
 
 ### 181.多条件查找having 与where联合字段☆
-```
+
 Table: Product
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -12640,9 +16594,12 @@ Table: Product
 | product_name | varchar |
 | unit_price   | int     |
 +--------------+---------+
+~~~
+
 product_id 是这张表的主键
 Table: Sales
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -12653,6 +16610,8 @@ Table: Sales
 | quantity    | int     |
 | price       | int     |
 +------ ------+---------+
+~~~
+
 这个表没有主键，它可以有重复的行.
 product_id 是 Product 表的外键.
 编写一个 SQL 查询，查询购买了 S8 手机却没有购买 iPhone 的买家。注意这里 S8 和 iPhone 是 Product 表中的产品。
@@ -12660,6 +16619,8 @@ product_id 是 Product 表的外键.
 查询结果格式如下图表示：
 
 Product table:
+
+~~~text
 +------------+--------------+------------+
 | product_id | product_name | unit_price |
 +------------+--------------+------------+
@@ -12667,8 +16628,11 @@ Product table:
 | 2          | G4           | 800        |
 | 3          | iPhone       | 1400       |
 +------------+--------------+------------+
+~~~
 
 Sales table:
+
+~~~text
 +-----------+------------+----------+------------+----------+-------+
 | seller_id | product_id | buyer_id | sale_date  | quantity | price |
 +-----------+------------+----------+------------+----------+-------+
@@ -12677,15 +16641,20 @@ Sales table:
 | 2         | 1          | 3        | 2019-06-02 | 1        | 800   |
 | 3         | 3          | 3        | 2019-05-13 | 2        | 2800  |
 +-----------+------------+----------+------------+----------+-------+
+~~~
 
 Result table:
+
+~~~text
 +-------------+
 | buyer_id    |
 +-------------+
 | 1           |
 +-------------+
+~~~
+
 id 为 1 的买家购买了一部 S8，但是却没有购买 iPhone，而 id 为 3 的买家却同时购买了这 2 部手机。
-```
+
 这是错误的写法.....我又写错啦....标注一下
 ```sql
 select
@@ -12736,9 +16705,10 @@ WHERE (PRODUCT_ID, YEAR) IN (SELECT PRODUCT_ID, MIN(YEAR)
                              GROUP BY 1);
 ```
 ### 182.指标问题
-```
+
 Activity 活动记录表
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -12747,6 +16717,8 @@ Activity 活动记录表
 | event_date   | date    |
 | games_played | int     |
 +--------------+---------+
+~~~
+
 （player_id，event_date）是此表的主键
 这张表显示了某些游戏的玩家的活动情况
 每一行表示一个玩家的记录，在某一天使用某个设备注销之前，登录并玩了很多游戏（可能是 0）
@@ -12763,6 +16735,8 @@ Activity 活动记录表
 查询结果格式如下所示：
 
 Activity 表：
+
+~~~text
 +-----------+-----------+------------+--------------+
 | player_id | device_id | event_date | games_played |
 +-----------+-----------+------------+--------------+
@@ -12772,17 +16746,22 @@ Activity 表：
 | 3         | 1         | 2016-03-01 | 0            |
 | 3         | 4         | 2016-07-03 | 5            |
 +-----------+-----------+------------+--------------+
+~~~
 
 Result 表：
+
+~~~text
 +------------+----------+----------------+
 | install_dt | installs | Day1_retention |
 +------------+----------+----------------+
 | 2016-03-01 | 2        | 0.50           |
 | 2017-06-25 | 1        | 0.00           |
 +------------+----------+----------------+
+~~~
+
 玩家 1 和 3 在 2016-03-01 安装了游戏，但只有玩家 1 在 2016-03-02 重新登录，所以 2016-03-01 的第一天留存率是 1/2=0.50
 玩家 2 在 2017-06-25 安装了游戏，但在 2017-06-26 没有重新登录，因此 2017-06-25 的第一天留存率为 0/1=0.00
-```
+
 ```sql
 select a1.install_dt,
        count(*) installs,
@@ -12810,9 +16789,10 @@ from
 )tmp
 group by first_date
 ```
-```
+
 Table: Activity
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -12821,6 +16801,8 @@ Table: Activity
 | event_date   | date    |
 | games_played | int     |
 +--------------+---------+
+~~~
+
 （player_id，event_date）是此表的主键。
 这张表显示了某些游戏的玩家的活动情况。
 每一行是一个玩家的记录，他在某一天使用某个设备注销之前登录并玩了很多游戏（可能是 0）。
@@ -12831,6 +16813,8 @@ Table: Activity
 查询结果格式如下所示：
 
 Activity table:
+
+~~~text
 +-----------+-----------+------------+--------------+
 | player_id | device_id | event_date | games_played |
 +-----------+-----------+------------+--------------+
@@ -12840,15 +16824,20 @@ Activity table:
 | 3         | 1         | 2016-03-02 | 0            |
 | 3         | 4         | 2018-07-03 | 5            |
 +-----------+-----------+------------+--------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------+
 | fraction  |
 +-----------+
 | 0.33      |
 +-----------+
+~~~
+
 只有 ID 为 1 的玩家在第一天登录后才重新登录，所以答案是 1/3 = 0.33
-```
+
 ```sql
 select 
 round((count(b.player_id) / count(a.player_id) ),2) as   fraction 
@@ -12889,9 +16878,10 @@ Activity
 where rn_1 =1
 ```
 ### 183.构建辅助表
-```
+
 支出表: Spending
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
@@ -12900,6 +16890,8 @@ where rn_1 =1
 | platform    | enum    | 
 | amount      | int     |
 +-------------+---------+
+~~~
+
 这张表记录了用户在一个在线购物网站的支出历史，该在线购物平台同时拥有桌面端（'desktop'）和手机端（'mobile'）的应用程序。
 这张表的主键是 (user_id, spend_date, platform)。
 平台列 platform 是一种 ENUM ，类型为（'desktop', 'mobile'）。
@@ -12910,6 +16902,8 @@ where rn_1 =1
 查询结果格式如下例所示：
 
 Spending table:
+
+~~~text
 +---------+------------+----------+--------+
 | user_id | spend_date | platform | amount |
 +---------+------------+----------+--------+
@@ -12920,8 +16914,11 @@ Spending table:
 | 3       | 2019-07-01 | desktop  | 100    |
 | 3       | 2019-07-02 | desktop  | 100    |
 +---------+------------+----------+--------+
+~~~
 
 Result table:
+
+~~~text
 +------------+----------+--------------+-------------+
 | spend_date | platform | total_amount | total_users |
 +------------+----------+--------------+-------------+
@@ -12932,9 +16929,11 @@ Result table:
 | 2019-07-02 | mobile   | 100          | 1           |
 | 2019-07-02 | both     | 0            | 0           |
 +------------+----------+--------------+-------------+ 
+~~~
+
 在 2019-07-01, 用户1 同时 使用桌面端和手机端购买, 用户2 仅 使用了手机端购买，而用户3 仅 使用了桌面端购买
 在 2019-07-02, 用户2 仅 使用了手机端购买, 用户3 仅 使用了桌面端购买，且没有用户 同时 使用桌面端和手机端购买
-```
+
 ```sql
 -- 先按用户维度集合,打一个标签,然后对这个标签聚合
 select 
@@ -12962,21 +16961,25 @@ group by spend_date, user_id
 on t1.spend_date = t2.spend_date and t1.platform = t2.platform
 group by t1.spend_date,t1.platform
 ```
-```
+
 Product 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | product_id    | int     |
 | product_name  | varchar |
 +---------------+---------+
+~~~
+
 product_id 是这张表的主键。
 product_name 是产品的名称。
  
 
 Sales 表：
 
+~~~text
 +---------------------+---------+
 | Column Name         | Type    |
 +---------------------+---------+
@@ -12985,6 +16988,8 @@ Sales 表：
 | period_end          | date    |
 | average_daily_sales | int     |
 +---------------------+---------+
+~~~
+
 product_id 是这张表的主键。
 period_start 和 period_end 是该产品销售期的起始日期和结束日期，且这两个日期包含在销售期内。
 average_daily_sales 列存储销售期内该产品的日平均销售额。
@@ -12997,6 +17002,8 @@ average_daily_sales 列存储销售期内该产品的日平均销售额。
 查询结果格式如下例所示：
 
 Product table:
+
+~~~text
 +------------+--------------+
 | product_id | product_name |
 +------------+--------------+
@@ -13004,8 +17011,11 @@ Product table:
 | 2          | LC T-Shirt   |
 | 3          | LC Keychain  |
 +------------+--------------+
+~~~
 
 Sales table:
+
+~~~text
 +------------+--------------+-------------+---------------------+
 | product_id | period_start | period_end  | average_daily_sales |
 +------------+--------------+-------------+---------------------+
@@ -13013,8 +17023,11 @@ Sales table:
 | 2          | 2018-12-01   | 2020-01-01  | 10                  |
 | 3          | 2019-12-01   | 2020-01-31  | 1                   |
 +------------+--------------+-------------+---------------------+
+~~~
 
 Result table:
+
+~~~text
 +------------+--------------+-------------+--------------+
 | product_id | product_name | report_year | total_amount |
 +------------+--------------+-------------+--------------+
@@ -13025,10 +17038,12 @@ Result table:
 | 3          | LC Keychain  |    2019     | 31           |
 | 3          | LC Keychain  |    2020     | 31           |
 +------------+--------------+-------------+--------------+
+~~~
+
 LC Phone 在 2019-01-25 至 2019-02-28 期间销售，该产品销售时间总计35天。销售总额 35*100 = 3500。
 LC T-shirt 在 2018-12-01 至 2020-01-01 期间销售，该产品在2018年、2019年、2020年的销售时间分别是31天、365天、1天，2018年、2019年、2020年的销售总额分别是31*10=310、365*10=3650、1*10=10。
 LC Keychain 在 2019-12-01 至 2020-01-31 期间销售，该产品在2019年、2020年的销售时间分别是：31天、31天，2019年、2020年的销售总额分别是31*1=31、31*1=31。
-```
+
 ```sql
 SELECT
     CAST(p.product_id AS CHAR) product_id,
@@ -13055,9 +17070,10 @@ ORDER BY
     report_year
 ```
 ### 184.avg口径
-```
+
 动作表： Actions
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -13067,17 +17083,22 @@ ORDER BY
 | action        | enum    |
 | extra         | varchar |
 +---------------+---------+
+~~~
+
 这张表没有主键，并有可能存在重复的行。
 action 列的类型是 ENUM，可能的值为 ('view', 'like', 'reaction', 'comment', 'report', 'share')。
 extra 列拥有一些可选信息，例如：报告理由（a reason for report）或反应类型（a type of reaction）等。
 移除表： Removals
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | post_id       | int     |
 | remove_date   | date    | 
 +---------------+---------+
+~~~
+
 这张表的主键是 post_id。
 这张表的每一行表示一个被移除的帖子，原因可能是由于被举报或被管理员审查。
  
@@ -13087,6 +17108,8 @@ extra 列拥有一些可选信息，例如：报告理由（a reason for report�
 查询结果的格式如下：
 
 Actions table:
+
+~~~text
 +---------+---------+-------------+--------+--------+
 | user_id | post_id | action_date | action | extra  |
 +---------+---------+-------------+--------+--------+
@@ -13104,26 +17127,34 @@ Actions table:
 | 5       | 5       | 2019-07-03  | view   | null   |
 | 5       | 5       | 2019-07-03  | report | racism |
 +---------+---------+-------------+--------+--------+
+~~~
 
 Removals table:
+
+~~~text
 +---------+-------------+
 | post_id | remove_date |
 +---------+-------------+
 | 2       | 2019-07-20  |
 | 3       | 2019-07-18  |
 +---------+-------------+
+~~~
 
 Result table:
+
+~~~text
 +-----------------------+
 | average_daily_percent |
 +-----------------------+
 | 75.00                 |
 +-----------------------+
+~~~
+
 2019-07-04 的垃圾广告移除率是 50%，因为有两张帖子被报告为垃圾广告，但只有一个得到移除。
 2019-07-02 的垃圾广告移除率是 100%，因为有一张帖子被举报为垃圾广告并得到移除。
 其余几天没有收到垃圾广告的举报，因此平均值为：(50 + 100) / 2 = 75%
 注意，输出仅需要一个平均值即可，我们并不关注移除操作的日期。
-```
+
 ```sql
 select 
 round(avg(s1),2)   as average_daily_percent
@@ -13153,9 +17184,10 @@ WHERE
     extra='spam'
 ```
 ### 185.tag标签
-```
+
 Transactions 记录表
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
@@ -13165,6 +17197,8 @@ Transactions 记录表
 | amount         | int     |
 | trans_date     | date    |
 +----------------+---------+
+~~~
+
 id 是这个表的主键。
 该表包含有关传入事务的信息。
 状态列是类型为 [approved（已批准）、declined（已拒绝）] 的枚举。
@@ -13172,12 +17206,15 @@ id 是这个表的主键。
 
 Chargebacks 表
 
+~~~text
 +----------------+---------+
 | Column Name    | Type    |
 +----------------+---------+
 | trans_id       | int     |
 | charge_date    | date    |
 +----------------+---------+
+~~~
+
 退单包含有关放置在事务表中的某些事务的传入退单的基本信息。
 trans_id 是 transactions 表的 id 列的外键。
 每项退单都对应于之前进行的交易，即使未经批准。
@@ -13190,6 +17227,8 @@ trans_id 是 transactions 表的 id 列的外键。
 查询结果格式如下所示：
 
 Transactions 表：
+
+~~~text
 +------+---------+----------+--------+------------+
 | id   | country | state    | amount | trans_date |
 +------+---------+----------+--------+------------+
@@ -13199,8 +17238,11 @@ Transactions 表：
 | 104  | US      | declined | 4000   | 2019-06-13 |
 | 105  | US      | approved | 5000   | 2019-06-15 |
 +------+---------+----------+--------+------------+
+~~~
 
 Chargebacks 表：
+
+~~~text
 +------------+------------+
 | trans_id   | trans_date |
 +------------+------------+
@@ -13208,8 +17250,11 @@ Chargebacks 表：
 | 101        | 2019-06-30 |
 | 105        | 2019-09-18 |
 +------------+------------+
+~~~
 
 Result 表：
+
+~~~text
 +----------+---------+----------------+-----------------+-------------------+--------------------+
 | month    | country | approved_count | approved_amount | chargeback_count  | chargeback_amount  |
 +----------+---------+----------------+-----------------+-------------------+--------------------+
@@ -13217,7 +17262,8 @@ Result 表：
 | 2019-06  | US      | 2              | 8000            | 1                 | 1000               |
 | 2019-09  | US      | 0              | 0               | 1                 | 5000               |
 +----------+---------+----------------+-----------------+-------------------+--------------------+
-```
+~~~
+
 不是要统计另一张表的退单情况,打一个标签与原始表union all 
 ```sql
 select
@@ -13246,21 +17292,25 @@ group by 1,2
 having approved_count <> 0 or chargeback_count <> 0
 ```
 ### 186.构造0-max
-```
+
 表: Visits
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | user_id       | int     |
 | visit_date    | date    |
 +---------------+---------+
+~~~
+
 (user_id, visit_date) 是该表的主键
 该表的每行表示 user_id 在 visit_date 访问了银行
  
 
 表: Transactions
 
+~~~text
 +------------------+---------+
 | Column Name      | Type    |
 +------------------+---------+
@@ -13268,6 +17318,8 @@ having approved_count <> 0 or chargeback_count <> 0
 | transaction_date | date    |
 | amount           | int     |
 +------------------+---------+
+~~~
+
 该表没有主键，所以可能有重复行
 该表的每一行表示 user_id 在 transaction_date 完成了一笔 amount 数额的交易
 可以保证用户 (user) 在 transaction_date 访问了银行 (也就是说 Visits 表包含 (user_id, transaction_date) 行)
@@ -13288,6 +17340,8 @@ transactions_count 的值从 0 到所有用户一次访问中的 max(transact
 下面是查询结果格式的例子：
 
 Visits 表:
+
+~~~text
 +---------+------------+
 | user_id | visit_date |
 +---------+------------+
@@ -13302,7 +17356,11 @@ Visits 表:
 | 9       | 2020-01-25 |
 | 8       | 2020-01-28 |
 +---------+------------+
+~~~
+
 Transactions 表:
+
+~~~text
 +---------+------------------+--------+
 | user_id | transaction_date | amount |
 +---------+------------------+--------+
@@ -13315,7 +17373,11 @@ Transactions 表:
 | 8       | 2020-01-28       | 1      |
 | 9       | 2020-01-25       | 99     |
 +---------+------------------+--------+
+~~~
+
 结果表:
+
+~~~text
 +--------------------+--------------+
 | transactions_count | visits_count |
 +--------------------+--------------+
@@ -13324,12 +17386,14 @@ Transactions 表:
 | 2                  | 0            |
 | 3                  | 1            |
 +--------------------+--------------+
+~~~
+
 * 对于 transactions_count = 0, visits 中 (1, "2020-01-01"), (2, "2020-01-02"), (12, "2020-01-01") 和 (19, "2020-01-03") 没有进行交易，所以 visits_count = 4 。
 * 对于 transactions_count = 1, visits 中 (2, "2020-01-03"), (7, "2020-01-11"), (8, "2020-01-28"), (1, "2020-01-02") 和 (1, "2020-01-04") 进行了一次交易，所以 visits_count = 5 。
 * 对于 transactions_count = 2, 没有客户访问银行进行了两次交易，所以 visits_count = 0 。
 * 对于 transactions_count = 3, visits 中 (9, "2020-01-25") 进行了三次交易，所以 visits_count = 1 。
 * 对于 transactions_count >= 4, 没有客户访问银行进行了超过3次交易，所以我们停止在 transactions_count = 3 。
-```
+
 是一次不是第一次,两表连接,group by 用户和时间,获取时间维度下,用户每次交易次数,这个对交易次数group by,获取这个交易次数下游多少用户,所以这个报表是对时间sum的,这个是难题......以后再写一遍
 ```sql
 with temp1 as (
@@ -13359,21 +17423,25 @@ where temp2.transactions_count <= (
 )
 ```
 ### 187.等量代换
-```
+
 表 Variables:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | name          | varchar |
 | value         | int     |
 +---------------+---------+
+~~~
+
 name 是该表主键.
 该表包含了存储的变量及其对应的值.
  
 
 表 Expressions:
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -13381,6 +17449,8 @@ name 是该表主键.
 | operator      | enum    |
 | right_operand | varchar |
 +---------------+---------+
+~~~
+
 (left_operand, operator, right_operand) 是该表主键.
 该表包含了需要计算的布尔表达式.
 operator 是枚举类型, 取值于('<', '>', '=')
@@ -13394,14 +17464,19 @@ left_operand 和 right_operand 的值保证存在于 Variables 表单中.
 查询结果格式如下例所示.
 
 Variables 表:
+
+~~~text
 +------+-------+
 | name | value |
 +------+-------+
 | x    | 66    |
 | y    | 77    |
 +------+-------+
+~~~
 
 Expressions 表:
+
+~~~text
 +--------------+----------+---------------+
 | left_operand | operator | right_operand |
 +--------------+----------+---------------+
@@ -13412,8 +17487,11 @@ Expressions 表:
 | y            | <        | x             |
 | x            | =        | x             |
 +--------------+----------+---------------+
+~~~
 
 Result 表:
+
+~~~text
 +--------------+----------+---------------+-------+
 | left_operand | operator | right_operand | value |
 +--------------+----------+---------------+-------+
@@ -13424,8 +17502,10 @@ Result 表:
 | y            | <        | x             | false |
 | x            | =        | x             | true  |
 +--------------+----------+---------------+-------+
+~~~
+
 如上所示, 你需要通过使用 Variables 表来找到 Expressions 表中的每一个布尔表达式的值
-```
+
 ```sql
 select e.*,
     case
@@ -13441,9 +17521,10 @@ left join Variables v2
 on e.right_operand = v2.name
 ```
 ### 188.窗口函数关联
-```
+
 表: UserActivity
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -13452,6 +17533,8 @@ on e.right_operand = v2.name
 | startDate     | Date    |
 | endDate       | Date    |
 +---------------+---------+
+~~~
+
 该表不包含主键
 该表包含每个用户在一段时间内进行的活动的信息
 名为 username 的用户在 startDate 到 endDate 日内有一次活动
@@ -13466,6 +17549,8 @@ on e.right_operand = v2.name
 下面是查询结果格式的例子：
 
 UserActivity 表:
+
+~~~text
 +------------+--------------+-------------+-------------+
 | username   | activity     | startDate   | endDate     |
 +------------+--------------+-------------+-------------+
@@ -13474,18 +17559,22 @@ UserActivity 表:
 | Alice      | Travel       | 2020-02-24  | 2020-02-28  |
 | Bob        | Travel       | 2020-02-11  | 2020-02-18  |
 +------------+--------------+-------------+-------------+
+~~~
 
 Result 表:
+
+~~~text
 +------------+--------------+-------------+-------------+
 | username   | activity     | startDate   | endDate     |
 +------------+--------------+-------------+-------------+
 | Alice      | Dancing      | 2020-02-21  | 2020-02-23  |
 | Bob        | Travel       | 2020-02-11  | 2020-02-18  |
 +------------+--------------+-------------+-------------+
+~~~
 
 Alice 最近一次的活动是从 2020-02-24 到 2020-02-28 的旅行, 在此之前的 2020-02-21 到 2020-02-23 她进行了舞蹈
 Bob 只有一条记录，我们就取这条记录
-```
+
 ```sql
 --没想到,采用一个组内全局的count来获取
 select username,activity,startDate,endDate
@@ -13516,9 +17605,10 @@ where rn = 1 or rn = 2  ) t2
 where rn1 = 1
 ```
 ### 189.在if中使用负数
-```
+
 Stocks 表：
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -13527,6 +17617,8 @@ Stocks 表：
 | operation_day | int     |
 | price         | int     |
 +---------------+---------+
+~~~
+
 (stock_name, day) 是这张表的主键
 operation 列使用的是一种枚举类型，包括：('Sell','Buy')
 此表的每一行代表了名为 stock_name 的某支股票在 operation_day 这一天的操作价格。
@@ -13542,6 +17634,8 @@ operation 列使用的是一种枚举类型，包括：('Sell','Buy')
 SQL查询结果的格式如下例所示：
 
 Stocks 表:
+
+~~~text
 +---------------+-----------+---------------+--------+
 | stock_name    | operation | operation_day | price  |
 +---------------+-----------+---------------+--------+
@@ -13556,8 +17650,11 @@ Stocks 表:
 | Handbags      | Sell      | 29            | 7000   |
 | Corona Masks  | Sell      | 10            | 10000  |
 +---------------+-----------+---------------+--------+
+~~~
 
 Result 表:
+
+~~~text
 +---------------+-------------------+
 | stock_name    | capital_gain_loss |
 +---------------+-------------------+
@@ -13565,10 +17662,11 @@ Result 表:
 | Leetcode      | 8000              |
 | Handbags      | -23000            |
 +---------------+-------------------+
+~~~
+
 Leetcode 股票在第一天以1000美元的价格买入，在第五天以9000美元的价格卖出。资本收益=9000-1000=8000美元。
 Handbags 股票在第17天以30000美元的价格买入，在第29天以7000美元的价格卖出。资本损失=7000-30000=-23000美元。
 Corona Masks 股票在第1天以10美元的价格买入，在第3天以1010美元的价格卖出。在第4天以1000美元的价格再次购买，在第5天以500美元的价格出售。最后，它在第6天以1000美元的价格被买走，在第10天以10000美元的价格被卖掉。资本损益是每次（’Buy'->'Sell'）操作资本收益或损失的和=（1010-10）+（500-1000）+（10000-1000）=1000-500+9000=9500美元。
-```
 
 ```sql
 --简单题
@@ -13610,7 +17708,7 @@ from
 group by  DEP_CODE
 ```
 ### 190.循环
-```
+```sql
 Table: Tasks
 
 +----------------+---------+
@@ -13685,21 +17783,25 @@ from
 t 
 where (task_id, subtask_id) not in (select task_id, subtask_id from Executed )
 ```
-```
+
 表: Drivers
 
+~~~text
 +-------------+---------+
 | Column Name | Type    |
 +-------------+---------+
 | driver_id   | int     |
 | join_date   | date    |
 +-------------+---------+
+~~~
+
 driver_id是该表的主键。
 该表的每一行均包含驾驶员的ID以及他们加入Hopper公司的日期。
  
 
 表: Rides
 
+~~~text
 +--------------+---------+
 | Column Name  | Type    |
 +--------------+---------+
@@ -13707,6 +17809,8 @@ driver_id是该表的主键。
 | user_id      | int     |
 | requested_at | date    |
 +--------------+---------+
+~~~
+
 ride_id是该表的主键。
 该表的每一行均包含行程ID(ride_id)，用户ID(user_id)以及该行程的日期(requested_at)。
 该表中可能有一些不被接受的乘车请求。
@@ -13714,6 +17818,7 @@ ride_id是该表的主键。
 
 表: AcceptedRides
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
@@ -13722,6 +17827,8 @@ ride_id是该表的主键。
 | ride_distance | int     |
 | ride_duration | int     |
 +---------------+---------+
+~~~
+
 ride_id是该表的主键。
 该表的每一行都包含已接受的行程信息。
 表中的行程信息都在“Rides”表中存在。
@@ -13736,6 +17843,8 @@ ride_id是该表的主键。
 查询结果格式如下例所示。
 
 表 Drivers:
+
+~~~text
 +-----------+------------+
 | driver_id | join_date  |
 +-----------+------------+
@@ -13747,8 +17856,11 @@ ride_id是该表的主键。
 | 1         | 2020-10-24 |
 | 6         | 2021-1-5   |
 +-----------+------------+
+~~~
 
 表 Rides:
+
+~~~text
 +---------+---------+--------------+
 | ride_id | user_id | requested_at |
 +---------+---------+--------------+
@@ -13768,8 +17880,11 @@ ride_id是该表的主键。
 | 12      | 11      | 2021-1-19    |
 | 14      | 18      | 2021-1-27    |
 +---------+---------+--------------+
+~~~
 
 表 AcceptedRides:
+
+~~~text
 +---------+-----------+---------------+---------------+
 | ride_id | driver_id | ride_distance | ride_duration |
 +---------+-----------+---------------+---------------+
@@ -13785,8 +17900,11 @@ ride_id是该表的主键。
 | 12      | 8         | 38            | 34            |
 | 14      | 1         | 90            | 74            |
 +---------+-----------+---------------+---------------+
+~~~
 
 结果表:
+
+~~~text
 +-------+----------------+----------------+
 | month | active_drivers | accepted_rides |
 +-------+----------------+----------------+
@@ -13803,6 +17921,7 @@ ride_id是该表的主键。
 | 11    | 6              | 2              |
 | 12    | 6              | 1              |
 +-------+----------------+----------------+
+~~~
 
 截至1月底->两个活跃的驾驶员（10,8），没有被接受的行程。
 截至2月底->三个活跃的驾驶员（10,8,5），没有被接受的行程。
@@ -13816,7 +17935,6 @@ ride_id是该表的主键。
 截至10月底->六个活跃的驾驶员（10,8,5,7,4,1），没有被接受的行程。
 截至11月底->六个活跃的驾驶员（10,8,5,7,4,1），两个被接受的行程（20,5）。
 截至12月底->六个活跃的驾驶员（10,8,5,7,4,1），一个被接受的行程（2）。
-```
 
 ```sql
 --我又写麻烦了.直接使用year和month即可
@@ -13852,15 +17970,18 @@ left join
 group by m.month
 order by m.month
 ```
-```
+
 表: Customers
 
+~~~text
 +---------------+---------+
 | Column Name   | Type    |
 +---------------+---------+
 | customer_id   | int     |
 | customer_name | varchar |
 +---------------+---------+
+~~~
+
 customer_id 是该表主键.
 该表第一行包含了顾客的名字和id.
  
@@ -13876,6 +17997,8 @@ customer_id 是该表主键.
  
 
 Customers 表:
+
+~~~text
 +-------------+---------------+
 | customer_id | customer_name |
 +-------------+---------------+
@@ -13883,16 +18006,21 @@ Customers 表:
 | 4           | Bob           |
 | 5           | Charlie       |
 +-------------+---------------+
+~~~
 
 Result 表:
+
+~~~text
 +-----+
 | ids |
 +-----+
 | 2   |
 | 3   |
 +-----+
+~~~
+
 表中最大的customer_id是5, 所以在范围[1,5]内, ID2和3从表中遗失.
-```
+
 ```sql
 with recursive x as (
 select 1 as n 
@@ -13949,18 +18077,15 @@ insert into Student values('11' , '李四' , '2012-06-06' , '女');
 insert into Student values('12' , '赵六' , '2013-06-13' , '女');
 insert into Student values('13' , '孙七' , '2014-06-01' , '女');
 
-
 create table Course(CId varchar(10),Cname nvarchar(10),TId varchar(10));
 insert into Course values('01' , '语文' , '02');
 insert into Course values('02' , '数学' , '01');
 insert into Course values('03' , '英语' , '03');
 
-
 create table Teacher(TId varchar(10),Tname varchar(10));
 insert into Teacher values('01' , '张三');
 insert into Teacher values('02' , '李四');
 insert into Teacher values('03' , '王五');
-
 
 create table SC(SId varchar(10),CId varchar(10),score decimal(18,1));
 insert into SC values('01' , '01' , 80);
@@ -13982,7 +18107,7 @@ insert into SC values('06' , '03' , 34);
 insert into SC values('07' , '02' , 89);
 insert into SC values('07' , '03' , 98);
 ```
-![表之间的关联](/assets/img/SQL-Practice-5.webp)
+![表之间的关联](/assets/img/SQL-Notes-5.webp)
 
 ### 191.查询" 01 "课程比" 02 "课程成绩高的学生的信息及课程分数
 1.子查询 
@@ -14590,7 +18715,6 @@ WHERE MONTH(Sage) = MONTH(CURDATE()) + 1;
 地址:https://github.com/nino-laiqiu/TiTan
 我在我部署在GitHub上的hexo博客中记录了一份比较完整的开发流程,有兴趣的可以看一下
 
-
 ### 241.ID-Mapping
 id-mapping是用来处理多个数据来源用户一致性问题的,可以使用图计算中的连通子图来处理,但是会存在这样的问题,把本来不属于用一个人的属性连接在一起或者把一个人的划分为两个人的维度属性了,可以采用条件过滤来处理,但是这样会造成数据丢失甚至是无法解决问题
 图计算不属于SQL练习这个部分,不再写了,我要解决的是匿名用户登录问题,匿名的行为日志消息应该属于哪个用户(账号)的
@@ -15046,7 +19170,6 @@ from
   temp
 group by user_id -- 用户画像标签计算
 
-
 -- 模块二:常用地址
 select 
   user_id, 
@@ -15246,14 +19369,12 @@ from
 group by
   o.type_id
 
-
 -- 复杂报表分析
 -- 表报分析
 -- 店铺 地区 月份 月销售金额 同地区同月份所有店铺销售金额 该店铺到该月的累计金额
 -- 数据
 shop  province    provincetable
 shop month sale   shoptable
-
 
 with y as (
   with x as (
@@ -15436,12 +19557,17 @@ row format delimited fields terminated by ','
 collection items terminated by '_'
 map keys terminated by ':'
 lines terminated by '\n';
+```
+
 ## 语句的解释
+
+```sql
 1.行列分隔符
 2.MAP STRUCT 和 ARRAY 的分隔符(数据分割符号)
 3.MAP中的key与value的分隔符
 4.行分隔符
 ```
+
 数据如下
 ```
 apple,jianshu_weibo,xiaoming:19_xiaohua:17,1000A_zhongguo
@@ -15452,24 +19578,35 @@ songsong,bingbing_lili,xiao song:18_xiaoxiao song:19,hui long guan_beijing
 apple	["jianshu","weibo"]	{"xiaoming":19,"xiaohua":17}	{"street":"1000A","city":"zhongguo"}
 songsong	["bingbing","lili"]	{"xiao song":18,"xiaoxiao song":19}	{"street":"hui long guan","city":"beijing"}
 ```
-```sql
+
 ## array的查询方法使用下标
+
+```sql
 select APP[1] from listtest;
+```
 
 ## map的查询方法使用,查询指定K
+
+```sql
 select name['xiaoxiao song']  from listtest;
+```
 
 ## struct的查询方法,使用属性.K
+
+```sql
 select  address.street from listtest;
 ```
+
 ### 252.窗口语法
 >over关键字用来指定函数执行的窗口范围，若后面括号中什么都不写，则意味着窗口包含满足WHERE条件的所有行，窗口函数基于所有行进行计算；如果不为空，则支持以下4中语法来设置窗口。
 ①window_name：给窗口指定一个别名。如果SQL中涉及的窗口较多，采用别名可以看起来更清晰易读；
 ②PARTITION BY 子句：窗口按照哪些字段进行分组，窗口函数在不同的分组上分别执行；
 ③ORDER BY子句：按照哪些字段进行排序，窗口函数将按照排序后的记录顺序进行编号；
 ④FRAME子句：FRAME是当前分区的一个子集，子句用来定义子集的规则，通常用来作为滑动窗口使用
-```sql
+
 ## 例如
+
+```sql
 select name,orderdate,cost,
 sum(cost) over() as fullagg, --所有行相加
 sum(cost) over(partition by name) as fullaggbyname, --按name分组，组内数据相加
@@ -15481,6 +19618,7 @@ sum(cost) over(partition by name order by orderdate rows between current row and
 over (order by score range between 2 preceding and 2 following) 窗口范围为当前行的数据幅度减2加2后的范围内的数据求和。
 from order; 
 ```
+
 >控制窗口大小的使用
 PRECEDING：往前
 FOLLOWING：往后
@@ -15522,8 +19660,11 @@ where t.rmp<=3;
 4,2020-01-11
 4,2020-01-13
 4,2020-01-15
+```
 
 ## 建表与SQL
+
+```sql
 create table sigin1(
 userid int,
 sigindate string
@@ -15531,6 +19672,7 @@ sigindate string
 fields terminated by ",";
 load data local inpath '/root/user1.txt' into table sigin1;
 ```
+
 ```sql
 select
 userid
@@ -15545,8 +19687,10 @@ group by userid,num_rn
 having count(1)  >= 3 ;
 ```
 ###### 练习
-```sql
+
 ## 测试数据
+
+```sql
 jack,2017-01-01,10
 tony,2017-01-02,15
 jack,2017-02-03,23
@@ -15561,18 +19705,25 @@ neil,2017-05-10,12
 mart,2017-04-11,75
 neil,2017-06-12,80
 mart,2017-04-13,94
+```
 
 ## 建表与需求
+
+```sql
 create table business
 (
 name string, 
 orderdate string,
 cost int
 )ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+```
 
 ## 加载数据
+
+```sql
 load  data local inpath "/root/business.txt" into table business;
 ```
+
 ###### 1、查询在2017年4月份购买过的顾客及总人数(不去重)
 ```sql
 select
@@ -15630,20 +19781,27 @@ CONCAT_WS(separator, str1, str2,…):这是一个特殊的CONCAT(),第一个参�
 COLLECT_SET():函数只接受基本数据类型，它的主要作用是将某字段的值进行去重汇总，产生array类型字段
 CONCAT_WS(SEPARATOR ,COLLECT_SET(column)) ===>GROUP_CONCAT（）函数
 
-```sql
 ## 数据
+
+```sql
 孙尚香,白羊座,A
 司马懿,射手座,A
 吕布,白羊座,B
 貂蝉,白羊座,A
 许褚,射手座,A
+```
 
 ## 需求
+
+```sql
 射手座,A    司马懿|许褚
 白羊座,A    孙尚香|貂蝉
 白羊座,B    吕布
+```
 
 ## 建表和SQL
+
+```sql
 create table person_info(
 name string,
 constellation string,
@@ -15651,6 +19809,7 @@ blood_type string)
 row format delimited fields terminated by ",";
 load data local inpath "/root/f.txt" into table person_info;
 ```
+
 ```sql
 select
 //concat(constellation,",",blood_type),
@@ -15664,14 +19823,20 @@ group by  constellation,blood_type;
 >EXPLODE(col)：将hive一列中复杂的array或者map结构拆分成多行。
 LATERAL VIEW:用于和split, explode等UDTF一起使用，它能够将一列数据拆成多行数据，在此基础上可以对拆分后的数据进行聚合
 split(str , 分隔符):返回一个数组
-```sql
+
 ## SQL
+
 ## 数据
+
+```sql
 《疑犯追踪》 悬疑,动作,科幻,剧情
 《Lie to me》	悬疑,警匪,动作,心理,剧情
 《战狼2》 战争,动作,灾难
+```
 
 ## 需求
+
+```sql
 《疑犯追踪》      悬疑
 《疑犯追踪》      动作
 《疑犯追踪》      科幻
@@ -15684,8 +19849,11 @@ split(str , 分隔符):返回一个数组
 《战狼2》        战争
 《战狼2》        动作
 《战狼2》        灾难
+```
 
 ## 建表与SQL
+
+```sql
 create table movie_info(
 movie string,
 category array<string>)
@@ -15694,6 +19862,7 @@ collection items terminated by ",";
 
 load data local inpath "/root/g.txt" into table movie_info;
 ```
+
 ```sql
 select
 movie
@@ -15707,8 +19876,10 @@ explode(category) result as result
 >CASE 字段 WHEN 值1 THEN 值1 [WHEN 值2 THEN 值2] [ELSE 值] END
 CASE WHEN 条件表达式 THEN 值1 [WHEN 条件表达式 [and or] 条件表达式THEN 值2] [ELSE 值] END
 ### 256.case when的简单使用
-```sql
+
 ## 数据与需求
+
+```sql
 (用户工资组成表,基本工资,基金,提成)
 1,2000,3000,1500,1
 2,5000,500,1000,2
@@ -15791,9 +19962,12 @@ from  gz  join  x  on gz.uid = x.uid
 group by  x.gender,x.stage
 order by stage desc ;
 ```
+
 ### 257.一道面试题
-```sql
+
 ## 数据与需求
+
+```sql
 现有这么一批数据，现要求出：  
 每个用户截止到每月为止的最大单月访问次数和累计到该月的总访问次数  
 三个字段的意思：  
@@ -15816,8 +19990,11 @@ B,2015-03,11
 create table if not exists infos(name string, date string, ftime int) 
 row format delimited fields terminated by ",";
 load data local inpath "/root/j.txt" into table infos;
+```
 
 ## sql(窗口写法)
+
+```sql
 select
 name,mydate,
 max(t1.ints) over (partition by name order by mydate),
@@ -15850,13 +20027,16 @@ on a.name = b.name
 where datea <= dateb
 group by nameb, dateb, visitb;
 ```
+
 ### 258.分区和分桶
 
-
 ###### 分区
-```sql
+
 ## 案例
+
 ## 数据user.txt
+
+```sql
 u001 ZSS 23 M beijing
 u002 YMM 33 F nanjing
 u003 LSS 43 M beijing
@@ -15869,8 +20049,11 @@ u009 YM 23 F nanjing
 u010 XM 23 M beijing
 u011 XD 23 F beijing
 u012 LH 23 M dongjing
+```
 
 ## 建普通表语句
+
+```sql
 create  table  if not exists  tb_user(
 uid string ,
 name  string ,
@@ -15879,11 +20062,17 @@ gender string ,
 address string
 )
 row format delimited fields  terminated by  " " ;
+```
 
 ### 加载数据
+
+```sql
 load data local  inpath  "/root/user.txt"  into table  tb_user ;
+```
 
 ### 创建目标表
+
+```sql
 create  table  if not exists  tb_p_user(
 uid string ,
 name  string ,
@@ -15893,17 +20082,24 @@ address string
 )
 partitioned  by (addr string)
 row format delimited fields  terminated by  " " ;
+```
 
 ## 开启动态分区设置
+
+```sql
 set hive.exec.dynamic.partition=true ;
 set hive.exec.dynamic.partition.mode= nonstrict;  可以从普通表中导入数据
+```
 
 ## 插入数据(这里是全部插入,也可以插入普通表的部分字段)
+
+```sql
 普通表5个字段
 分区表 5个主字段 1 个分区字段
 插入数据的时候字段个数类型一致  最后一个字段就是分区字段 
 insert into tb_p_user partition(addr) select uid , name , age , gender , address,address  from  tb_user ;
 ```
+
 ###### 分桶
 >分区针对的是数据的存储路径；分桶针对的是数据文件,
 分区提供一个隔离数据和优化查询的便利方式。不过，并非所有的数据集都可形成合理的分区，特别是之前所提到过的要确定合适的划分大小这个疑虑
@@ -15922,57 +20118,96 @@ load data local inpath '/root/e.txt' into table
 stu_buck;
 ```
 ### 259.小文件处理方法
-```
+
 set hive.merge.mapfiles = true ##在 map only 的任务结束时合并小文件
 set hive.merge.mapredfiles = false ## true 时在 MapReduce 的任务结束时合并小文件
 set hive.merge.size.per.task = 256*1000*1000 ##合并文件的大小
 set mapred.max.split.size=256000000; ##每个 Map 最大分割大小
 set mapred.min.split.size.per.node=1; ##一个节点上 split 的最少值
 set hive.input.format=org.apache.hadoop.hive.ql.io.CombineHiveInputFormat; ##执行 Map 前进行小文件合并
-```
-```
+
 ## 每个Map最大输入大小(这个值决定了合并后文件的数量)
+
+```text
 set mapred.max.split.size=256000000;
+```
 
 ## 一个节点上split的至少的大小(这个值决定了多个DataNode上的文件是否需要合并)
+
+```text
 set mapred.min.split.size.per.node=100000000;
+```
 
 ## 一个交换机下split的至少的大小(这个值决定了多个交换机上的文件是否需要合并)
+
+```text
 set mapred.min.split.size.per.rack=100000000;
+```
 
 ## 执行Map前进行小文件合并
+
+```text
 set hive.input.format=org.apache.hadoop.hive.ql.io.CombineHiveInputFormat;
+```
 
 ## ===设置map输出和reduce输出进行合并的相关参数：
 
 ## 设置map端输出进行合并，默认为true
+
+```text
 set hive.merge.mapfiles = true
+```
 
 ## 设置reduce端输出进行合并，默认为false
+
+```text
 set hive.merge.mapredfiles = true
+```
 
 ## 设置合并文件的大小
+
+```text
 set hive.merge.size.per.task = 256*1000*1000
+```
 
 ## 当输出文件的平均大小小于该值时，启动一个独立的MapReduce任务进行文件merge。
+
+```text
 set hive.merge.smallfiles.avgsize=16000000
 ```
-```sql
+
 ## 用来控制归档是否可用
+
+```sql
 set hive.archive.enabled=true;
+```
+
 ## 通知Hive在创建归档时是否可以设置父目录
+
+```sql
 set hive.archive.har.parentdir.settable=true;
+```
+
 ## 控制需要归档文件的大小
+
+```sql
 set har.partfile.size=1099511627776;
+```
 
 ## 使用以下命令进行归档
+
+```sql
 ALTER TABLE srcpart ARCHIVE PARTITION(ds='2020-04-08', hr='12');
+```
 
 ## 对已归档的分区恢复为原文件
+
+```sql
 ALTER TABLE srcpart UNARCHIVE PARTITION(ds='2020-04-08', hr='12');
+```
 
 ## 注意，归档的分区不能够INSERT OVERWRITE，必须先unarchive
-```
+
 ### 260.补充事项
 
 >substr(a,b)：从字符串a中，第b位开始取，取右边所有的字符
@@ -15989,7 +20224,6 @@ from_unixtime(unix_timestamp(date_created),yyyy-MM-dd HH:mm:ss)来规范时间�
 # 练习题 22：每月十题(一)
 
 >该主题告一段落,市面上的SQL题大致我这个主题基本都囊括了,入门绰绰有余,剩余的,这个主题,我争取每个月更新一篇,主要是文本处理,窗口处理,多表处理,多条件处理,另类写法SQL/HQL,其中的题目来源来自面试题 公众号 社区
-
 
 ### 261.窗口函数打标签
 
@@ -16550,7 +20784,7 @@ group by type,equipment;
 ```
 ### 275.混合排序
 有点难度....
-![示例](/assets/img/SQL-Practice-6.webp)
+![示例](/assets/img/SQL-Notes-6.webp)
 
 name 是店铺名称，名称中带有“-”表示分店，score 是销售额。出题人希望能依据城市、销售额查看各个店铺的销售数据，并且当存在分店时，分店能紧挨在总店后面按照 id 排序
 ```sql
@@ -16623,7 +20857,6 @@ fruit_data.platter
 from fruit_data
 group by platter
 having sum(if(ready=1,1,0)) = count(*);
-
 
 select distinct platter
 from fruit_data
@@ -17142,7 +21375,6 @@ percentile：percentile(col, p) col是要计算的列（值必须为int类型）
 percentile_approx：percentile_approx(col, p)。列为数值类型都可以。
 percentile_approx还有一种形式percentile_approx(col, p，B)，参数B控制内存消耗的近似精度，B越大，结果的精度越高。默认值为10000。当col字段中的distinct值的个数小于B时，结果就为准确的百分位数
 
-
 ### 287.打标签(1)
 >下面两题是携程数仓的面试题
 ```sql
@@ -17202,7 +21434,7 @@ from (
   having  count(rn) >= 3 and datediff(max(time_day),min(time_day)) + 1 = count(rn);
 ```
 ### 289.魔力猫盒面试题
-```
+
 主粮,渴望,0.45
 主粮,哈根纽翠斯,0.15
 主粮,爱肯纳,0.40
@@ -17213,7 +21445,6 @@ from (
 零食,益智选,0.33
 零食,mikbone,0.20
 零食,巅峰,0.23
-```
 
 要求：求取amount_percent从大到小，累计和大于等于75%,的情况，且以大于等于75%为界限
 ```sql
@@ -17282,7 +21513,6 @@ date_cal string,
 price double
 )
 row format delimited fields terminated by ",";
-
 
 data
 
@@ -17356,7 +21586,6 @@ select
    lag(price,1,price) over(partition by stock_id  order by date_cal) as lag_price
    from null_attribution_lag
     ) as a1;
-
 
 join的方式解决该类问题：
 
@@ -17756,15 +21985,15 @@ INSERT INTO T0412B VALUES (5,2,'主机E',1)
 
 得到如下结果
 机房 0 1  2
-```` 
 ```
+```sql
 select
 a.机房,ifnull(sum(if(b.主机状态 = 0,1,0)),0) as '0',
        ifnull(sum(if(b.主机状态 = 1,1,0)),0) as '1',
        ifnull(sum(if(b.主机状态 = 2,1,0)),0) as '2'
 from T0412A a left join T0412B b on a.ID = b.机房ID
 group by a.机房;
-```sql
+```
 此处主要回顾一下case when 和if语法,if语法不用说太多,注意一下if(负数)的用法即可还有count(null)...也就这些了,我经常混淆case  when的用法这里简单地梳理一下
 1. 在group by中使用case when 是用来分类的,注意在select中也要有相同内容的case when 
 2. case when 和 case .. when 无本质的区别,主要是是否复用值的区别,如下
@@ -17775,7 +22004,6 @@ CASE WHEN 条件表达式 THEN 值1 [WHEN 条件表达式 [and or] 条件表达�
 3. 在select中的case when 和if语法是一致的,如果参与聚合分类判断,则case when 就比if方便,主要也是用来分类的
 4. 在用于列转行/行转列的使用在case when 外面来嵌套一层聚合函数,用来分类,这里要注意一下细节
 
-```
 # 练习题 26：每月十题(五)
 
 ### 301.值班排表
@@ -17818,13 +22046,12 @@ order by d ;
 ### 302.TOP_N条件下计算最近14天趋势
 SQL要求在kylin和presto中都能跑通
 
-```
 需求
 
 有表test.table_0526
 字段 常驻地resident_prov_name 人次person_num 时间 d 
 现在要求获取到上海的前20的客源地(按人次获取客源地),获取这些客源地最近14天的热度趋势(以用户输入的结束时间-14天为准,关于热度趋势的计算就是获取占比即可)
-```
+
 请求的区间必须大于14天,否则无法返回14天的趋势
 ```sql
 SELECT resident_prov_name, d, CAST(person_nums * 1.0 / SUM(person_nums) OVER (PARTITION BY resident_prov_name ) AS DECIMAL(9, 4)) AS ratio
@@ -17948,7 +22175,7 @@ date_add('day',-14, date'2021-01-01' )
 新建的一张分区表要补数,一般是一天一天的补数,但是这样比较麻烦,采用动态分区的方法来补数,效率将大大提升,set动态分区的参数,d>= 分区的初始时间,需要注意的是要先跑几个分区对比一下数据,当然这种动态分区补数的方法也是有缺陷的,动态分区的时间不是分区d就不能使用,因为可能其他的时间维度与分区不是一一对应的
 
 如下一般的set参数
-```
+```sql
 set hive.merge.mapfiles=true;      --map端
 set hive.merge.mapredfiles=true;       --reduce端
 set hive.map.aggr=true;
@@ -17959,14 +22186,13 @@ set hive.exec.parallel=true;
 ```
 
 ### 306.TOP_20%条件下计算词频
-```
+
 有表test_table2,包含 master_hotel_name(酒店名称),,tag_name(评价词),
 score(酒店评分),pplrt_num(评价词的词频)
 
 现在的需求是要统计前20%酒店(按评分来排序)的评价词的词频
 test_table2是我加工的表,来自于一张评价词词频表和酒店相关扩展表(包含酒店名称,评分等)
 
-```
 ```sql
 SELECT tag_name as tag,sum(pplrt_nums) as pplrt_sum
 FROM (
@@ -18022,15 +22248,18 @@ INTERVAL floor(minute(Times) / 15) * 15  minute),1,17),'00') as datetime);
 ```
 我的思路如下,获取时间的分钟数与15进行比较,这样就正确处理了时间分钟,接着要对时间的秒进行处理,我这里是使用substr来切分concat来补充
 ### 308.时间段重叠取数问题
-```
+
 某直播业务会记录主播开播及关播时间。需要计算出每天的峰值及峰值出现时间。数据表如下,粒度为每秒
+
+~~~text
 | user_id | start_time | end_time |
 | ------- | ------------------- | ------------------- |
 | 1 | 2020-01-07 01:03:01 | 2020-01-07 03:03:01 |
 | 2 | 2020-01-07 01:05:01 | 2020-01-07 02:03:01 |
 | 3 | 2020-01-07 01:09:01 | 2020-01-07 05:03:01 |
 | 1 | 2020-01-07 09:10:01 | 2020-01-07 10:03:01 |
-```
+~~~
+
 这道题主要考虑就是写一个循环,hive中提供了一个udaf函数,之前写过
 ```sql
 WITH a AS (
@@ -18195,11 +22424,11 @@ SELECT tf.*
 FROM a
     LATERAL VIEW POSEXPLODE
  (SPLIT(SPACE(DATEDIFF(TO_DATE(a.depart_time), TO_DATE(a.arrive_time)) - 1), ' ')) tf 
- ```
+```
 
 ###### 3. -- LATERAL VIEW explode的使用(explode(array (or map))
 1. 示例一
-```
+```sql
 WITH x AS (
         SELECT 'a' AS id, '12_14_15' AS age
         UNION ALL
@@ -18210,7 +22439,7 @@ FROM x
     LATERAL VIEW explode(split(x.age, '_')) temp AS age_single
 ```
 2. 示例二,这里不使用with来展示,是由于这边的spark引擎不支持在with中使用array类型
-```
+```sql
 SELECT col
 FROM (
     SELECT 'UU', array('A', 'B', 'C') AS arr
@@ -18218,10 +22447,10 @@ FROM (
     LATERAL VIEW explode(t.arr) tf AS col
 ```
 3.示例三
-```
+```sql
 select t1.*,sp  from  (select 1 ) as t1    
 lateral view explode(split(concat_ws(',','1','2','3','4','5','6','7','8','9'),',')) t as sp
-```sql
+```
 这里本来是使用with的,但是发现可能是版本问题导致,所以我就使用嵌套一层select来处理了
 4. 说明
 lateral view explode() as temp 相当于生成了一张虚拟表,后与原表进行笛卡尔积
@@ -18233,7 +22462,7 @@ https://cwiki.apache.org/confluence/display/Hive/LanguageManual+UDF
 ### 313. 同比环比
 如上,按月份聚合统计不同业务的同比/环比情况
 这个SQL就是之前conf上写的SQL,这里复制一下,具体的看那篇博客即可
-```
+```sql
 select
 lag,j_lag,
 MAX(case when substring(j_month,6,7) = '01' then relative  end ) as m1,
@@ -18309,7 +22538,7 @@ FROM (
 WHERE substring(j_month, 0, 4) = '2021'
 GROUP by lag,j_lag
 order by substring(lag,3,4),substring(lag,0,2),j_lag
-```sql
+```
 关于这道SQL主要用了如下知识点:标签,lead偏移,order by复合排序
 ### 314. 列转行
 上边同比环比的超级简化版,简单复习一下列转行,注意max(case when的时候不要使用else null 可能会出问题)
@@ -18329,7 +22558,7 @@ year    M1   M2   M3   M4
 2020	9.1	9.2	9.3	9.4
 2021	8.1	8.2	8.3	8.4
 
-````
+```
 ```sql
 create  table if not exists  b0628(
     year varchar(4), month varchar(1) ,amount double
@@ -18599,7 +22828,6 @@ INSERT INTO T0608 VALUES
 select  *   from T0608 where  A like  concat('%',B,'%');
 ```
 
-````
 # 练习题 28：每季十题(七-)
 
 >坚持了半年,没啥精力找SQL题了,感觉基本上除了递归,函数应用,UDF/UDAF就没啥可写的了,这里就把每月10题改成每季十题吧.......其实也就是凑个数
@@ -18745,7 +22973,6 @@ order by  login_date
 ```
 同学提供的写法,但是感觉在求取比率的时候分母不太对,分母求取的应该是在当前之前从未登陆的人,也不太好求取因为存在从未登陆的人(不限制结束时间),另一个问题就是窗口函数改成`sum(allover) over (rows  between  current row and unbounded following )`或者`sum(allover) over (rows  between  1 following and unbounded following )`应该更符合业务方提出的需求的含义
 
-
 ### 323. 偶数对
 有一串字符串,有几个类似的,00,11,22,33这样的对子,比如"14,55,00"导出的结果就是2;"14,01,02"导出的结果就是0,使用SQL来解决
 
@@ -18780,8 +23007,9 @@ FOLLOWING：往后
 CURRENT ROW：当前行
 UNBOUNDED：起点，UNBOUNDED PRECEDING 表示从前面的起点， UNBOUNDED FOLLOWING：表示到后面的终点**
 
-```sql
 ## 例如
+
+```sql
 select name,orderdate,cost,
 sum(cost) over() as fullagg, --所有行相加
 sum(cost) over(partition by name) as fullaggbyname, --按name分组，组内数据相加
@@ -18793,6 +23021,7 @@ sum(cost) over(partition by name order by orderdate rows between current row and
 over (order by score range between 2 preceding and 2 following) 窗口范围为当前行的数据幅度减2加2后的范围内的数据求和。
 from order; 
 ```
+
 ### 325. 母店下所有子店
 有表dimhtl
 ```
@@ -19020,7 +23249,6 @@ SELECT explode(split(
                  '\\;') 以分号作为分隔符(split函数以分号作为分隔)
           ); 
 
-
 嵌套一层json_tuple
 select json_tuple(json, 'website', 'name') 
 from (
@@ -19067,7 +23295,6 @@ website:baidu.com:name:百度:website:google.com:name:谷歌
 
 这里有个难点是怎么获取奇数值，作者使用了posexplode函数，第一个值是索引，第二是值是value值，我在想其实不用吧  ,--> :
 
-
 ### 333. 遍历字符串
 1. 'a,b,c,d,e,f'
 ```sql
@@ -19094,9 +23321,7 @@ select posexplode(split(space(length("abcdef")-1),' '))
 （2）已知某个长度值，根据长度值生成索引的方法。space()函数及posexplode()函数
 （3）通过索引值及substr()函数获取当前索引处的字符串值。
 
-
 ### 334. 删除字符串中多余的字符  translate(input, from, to)
-
 
 input：输入字符串【集是要被替换的字符串】
 from：需要匹配的字符【即需要被替换的字符】，这里一定要注意是字符不是字符串
@@ -19135,7 +23360,6 @@ from books
 1. 用like正则匹配
 2. 用locate()函数判断
 3. 用regexp正则匹配。注意此时regxp()里面的正则为regexp(’.* 1.*’)
-
 
 ### 337. HIVE日期函数大全
 ```sql
@@ -19412,7 +23636,6 @@ create table log_consume(
     order_price double
 );
 
-
 insert into log_consume value('A','2022-01-01',100);
 insert into log_consume value('A','2022-01-02',100);
 insert into log_consume value('A','2022-02-02',100);
@@ -19466,8 +23689,7 @@ order_month,tag,sum(tag) over (), sum(tag) over (partition by uid),sum(tag) over
 from x ) t1 group by uid,k having count(1) >= 2;
 ```
 
-
-![问题的解决](/assets/img/SQL-Practice-7.webp)
+![问题的解决](/assets/img/SQL-Notes-7.webp)
 为什么会出现这种结果,我很诧异.....
 ```sql
 select uid, order_month, tag,sum(tag) over (partition by uid order by order_month rows between unbounded preceding and current row)
@@ -19510,7 +23732,6 @@ create table log_trail(
     scan_time varchar(24)
 
 );
-
 
 insert into log_trail value ('1000001','100A','2022-01-01 09:01:09');
 insert into log_trail value ('1000001','100A','2022-01-01 12:01:09');
@@ -19561,18 +23782,14 @@ and  t2.start_time + interval 10  minute <= t1.end_time
 ```
 ### 343. 同比、环比增长率
 
-
-
 之前有篇博客有讲SQL怎么写
 [SQL-分组月度环比同比](https://www.jianshu.com/p/7baac7b5c117),思路很简单就是偏移量函数结合排序的应用,注意点就是可能某个月没有数据会导致计算错误,需要使用full join 来避免问题的
 ### 344. 计算直播间的人气值
 
-```
 直播开播记录表
 直播观看记录表
 
 ACU为平均同时在线人数,计算方式为:观众侧观看时长/某场直播的开播时长,没有人观看的时候显示0
-```
 
 ### 345. 地铁换乘线路查询☆
 1. mysql递归
@@ -19804,3 +24021,338 @@ FROM c;
 ### 354. AB球队得分流水表,得到连续三次得分的队员名字和每次赶超对手的球员名字
 ### 355. 拉链表
 ### 356.
+
+# 报表同比与环比实现
+
+需求和背景:不能直接对外展示具体的值,让客户自己查询同比,所以需要我们直接给同比值
+
+表头:出行时间(天),到达国家,到达省份,到达城市,景区
+
+解决:
+我们的报表系统无法直接求取同比值,想到使用自定义SQL,但是要支持选择时间,我要暴露这个字段,无法实现,只能做表了
+
+其实很简单,我需要在select同时暴露当期值和同期值即可,我的做法是采用两段子句join ,在join的条件上限制
+
+```
+concat(CAST(CAST(substring(a.d, 1, 4) AS int) - 1 AS string), substring(a.d, 5, 7)) = b.d
+```
+
+但是这样写,查询的结果与使用底表查结果数据不一致,后来发现使用了错误的join,如果左边的数据为空,就不会有右边的数据了,这样查询结果就不一致了,所有应该使用 full join ,但是又有问题,我们查询的时候会限制数据不为null,所以在select 上需要作出一层判断:如果a的国家/省份/城市/景点为空,则为b
+
+大致如下:
+```sql
+SELECT if(a.d IS NULL, concat(CAST(CAST(substring(b.d, 1, 4) AS int) + 1 AS string), substring(b.d, 5, 7)), a.d)
+    , '中国' AS country
+    , if(a.prov IS NULL, b.prov , a.prov )
+    , if(a.city IS NULL, b.city , a.city )
+    , if(a.name IS NULL, b.name , a.name )
+    , a.persons AS current_persons, b.persons AS pre_persons, a.order_prices AS current_prices, b.order_prices AS pre_prices
+FROM (
+    SELECT d, prov , city ,  name 
+        , SUM(person_num) AS persons, SUM(order_price) AS order_prices
+    FROM tabel
+    WHERE d >= '2019-01-01'
+        AND country= '中国'
+        AND prov IS NOT NULL
+        AND city IS NOT NULL
+        AND name IS NOT NULL
+    GROUP BY d, prov , city ,name 
+) a
+    full JOIN (
+        SELECT d, prov , city , name
+            , SUM(person_num) AS persons, SUM(order_price) AS order_prices
+        FROM tabel
+        WHERE d >= '2019-01-01'
+            AND country= '中国'
+            AND prov IS NOT NULL
+            AND city IS NOT NULL
+            AND name IS NOT NULL
+        GROUP BY d, prov , city , name 
+    ) b
+    ON a.prov = b.prov 
+        AND a.city = b.city 
+        AND a.name = b.name 
+        AND concat(CAST(CAST(substring(a.d, 1, 4) AS int) - 1 AS string), substring(a.d, 5, 7)) = b.d
+```
+
+环比同理在join上改变条件即可
+
+# 分组月度环比与同比
+
+有一个需求是按月份统计环比和同比值,每次都取一遍非常麻烦,同时也容易出错,这里我把要取的数据报表化,这里提供一个模板,这个SQL写了我好久,经过对比数据发现,这样写是没什么问题的,这里提供一些注意事项
+
+1. 同比环比的定义
+月份同比计算  (2021-01 - 2020-01) / 2020-01
+月份环比计算  (2021-02 - 2021-01) / 2021-01
+
+2. 在计算同比的时候要注意order by要对月份和年份都要排序,原因是lead 中的order by只指定了一个排序规则,这里都要指定,否则会乱序,这个检查了我好久的时间
+
+3. 同比和环比的SQL思路
+同比,lead按照业务线分组,之后lead上推度量值,注意要排序使得相同月份,不同年份的数据在一起
+环比,这里也是使用lead来上推,这个没什么注意事项
+
+开始的写法,我这里把同比和环比放在一行了,这种写法的缺点就是不够直观
+```sql
+select 
+lag,j_month,basis,relative
+FROM
+(
+SELECT lag, j_month, order_price
+    , (order_price - lead_price_basis) * 1.0 / lead_price_basis AS basis
+    , relative,
+FROM (
+    SELECT lag, j_month, order_price, relative
+        , lead(order_price, 1, NULL) OVER (PARTITION BY lag ORDER BY substring(j_month, 6, 7) DESC,substring(j_month, 0, 4) desc) AS lead_price_basis
+    FROM (
+        SELECT lag, j_month, order_price
+            , (order_price - lead_price_relative) * 1.0 / lead_price_relative AS relative
+        FROM (
+            SELECT lag, j_month, order_price
+                , lead(order_price, 1, NULL) OVER (PARTITION BY lag ORDER BY j_month DESC) AS lead_price_relative
+            FROM (
+                SELECT concat(lag_country, bu) AS lag, j_month, order_price
+                FROM (
+                    SELECT bu
+                        , CASE 
+                            WHEN to_country_id = 1 THEN '国内'
+                            WHEN to_country_id <> 1 THEN '国外'
+                        END AS lag_country, substring(d, 0, 7) AS j_month
+                        , round(SUM(order_price), 0) AS order_price
+                    FROM table
+                    WHERE d >= '2019-01-01'
+                        AND bu IN ('机票', '酒店', '度假')
+                        AND d <> '4000-01-01'
+                    GROUP BY bu, substring(d, 0, 7), CASE 
+                            WHEN to_country_id = 1 THEN '国内'
+                            WHEN to_country_id <> 1 THEN '国外'
+                        END
+                ) a
+                ORDER BY lag, j_month DESC
+            ) b
+            WHERE lag IS NOT NULL
+        ) c
+    ) d
+) e
+) f 
+where  substring(j_month,0,4) = '2021'
+```
+
+后来使用union all 把同比和环比分开显示,然后使用行转列,就得到了下面的效果图,个人认为是一种非常好的报表展示
+![展示效果](/assets/img/SQL-Notes-8.webp)
+
+```sql
+select
+lag,j_lag,
+MAX(case when substring(j_month,6,7) = '01' then relative  end ) as m1,
+MAX(case when substring(j_month,6,7) = '02' then relative  end ) as m2,
+MAX(case when substring(j_month,6,7) = '03' then relative  end ) as m3,
+MAX(case when substring(j_month,6,7) = '04' then relative  end ) as m4,
+MAX(case when substring(j_month,6,7) = '05' then relative  end ) as m5,
+MAX(case when substring(j_month,6,7) = '06' then relative  end ) as m6,
+MAX(case when substring(j_month,6,7) = '07' then relative  end ) as m7,
+MAX(case when substring(j_month,6,7) = '08' then relative  end ) as m8,
+MAX(case when substring(j_month,6,7) = '09' then relative  end ) as m9,
+MAX(case when substring(j_month,6,7) = '10' then relative  end ) as m10,
+MAX(case when substring(j_month,6,7) = '11' then relative  end ) as m11,
+MAX(case when substring(j_month,6,7) = '12' then relative  end ) as m12
+from 
+(
+SELECT lag, '环比' AS j_lag, j_month
+    , (order_price - lead_price_relative) * 1.0 / lead_price_relative AS relative
+FROM (
+    SELECT lag, j_month, order_price
+        , lead(order_price, 1, NULL) OVER (PARTITION BY lag ORDER BY j_month DESC) AS lead_price_relative
+    FROM (
+        SELECT concat(lag_country, bu) AS lag, j_month, order_price
+        FROM (
+            SELECT bu
+                , CASE 
+                    WHEN to_country_id = 1 THEN '国内'
+                    WHEN to_country_id <> 1 THEN '国外'
+                END AS lag_country, substring(d, 0, 7) AS j_month
+                , round(SUM(order_price), 0) AS order_price
+            FROM table
+            WHERE d >= '2019-01-01'
+                AND bu IN ('机票', '酒店', '度假')
+                AND d <> '4000-01-01'
+            GROUP BY bu, substring(d, 0, 7), CASE 
+                    WHEN to_country_id = 1 THEN '国内'
+                    WHEN to_country_id <> 1 THEN '国外'
+                END
+        ) a
+    ) b
+    WHERE lag IS NOT NULL
+) c
+UNION ALL
+(
+SELECT lag, '同比' , j_month
+    , (order_price - lead_price_basis) * 1.0 / lead_price_basis 
+FROM (
+    SELECT lag, j_month, order_price
+        , lead(order_price, 1, NULL) OVER (PARTITION BY lag ORDER BY substring(j_month, 6, 7) DESC,substring(j_month, 0, 4) desc) AS lead_price_basis
+    FROM (
+        SELECT concat(lag_country, bu) AS lag, j_month, order_price
+        FROM (
+            SELECT bu
+                , CASE 
+                    WHEN to_country_id = 1 THEN '国内'
+                    WHEN to_country_id <> 1 THEN '国外'
+                END AS lag_country, substring(d, 0, 7) AS j_month
+                , round(SUM(order_price), 0) AS order_price
+            FROM table
+            WHERE d >= '2019-01-01'
+                AND bu IN ('机票', '酒店', '度假')
+                AND d <> '4000-01-01'
+            GROUP BY bu, substring(d, 0, 7), CASE 
+                    WHEN to_country_id = 1 THEN '国内'
+                    WHEN to_country_id <> 1 THEN '国外'
+                END
+        ) a
+    ) b
+    WHERE lag IS NOT NULL
+) c
+)
+) 
+WHERE substring(j_month, 0, 4) = '2021'
+GROUP by lag,j_lag
+order by substring(lag,3,4),substring(lag,0,2),j_lag
+```
+同时我们要对多月份进行汇总计算同比值,如果在这些报表上直接添加汇总是非常麻烦的,需求也是易变的,这里要对每一年的sum(度量)进行报表化,分业务类型,这个报表是简单的,直接分别统计不同年份,直接 union all ,然后使用行转列转变格式即可,还是非常简单的,我们基于这张表来计算多月份的同比就比较简单了,就不用每次麻烦取数了,这张报表展示如下
+![报表的展示](/assets/img/SQL-Notes-9.webp)
+
+完成这个需求,我发现SQL的设计同SQL的优化一样重要,如果这个SQL得出的结果不够直观还要二次处理非常低效
+
+# 数仓面试题（快手 2020）
+
+>摘取一些SQL题
+
+### 1.用户登陆日志
+app, user_id, datetime
+a1,user1,2020-01-01 00:00:00
+a2,user2,2020-01-01 00:00:01
+a3,user3,2020-01-01 00:00:02
+a4,user4,2020-01-01 00:00:03
+……
+输出每个app下访问次数最多的5个用户
+
+```sql
+with x as (
+select
+app,user_id,count(1) as rn
+from
+table1 
+group by app,user_id
+)
+select 
+t.app,
+t.user_id
+from 
+(
+select
+app,
+user_id,
+row_number() over(partition by app order by rn desc) as max_user
+from 
+x
+) as t 
+where t.max_user <= 5
+```
+
+### 2.认识的组合数
+现有城市网吧访问数据，字段：网吧id，访客id（身份证号），上线时间，下线时间
+规则1、如果有两个用户在一家网吧的前后上下线时间在10分钟以内，则两人可能认识
+规则2、如果这两个用户在三家以上网吧出现【规则1】的情况，则两人一定认识
+需求：
+该城市上网用户中两人一定认识的组合数
+
+```sql
+//自连接
+//最初是限制了t0.uid!=t1.uid，这是筛选出同一个网吧不同id的组合，但是这样会有个问题，A-B与B-A实际上是一个意思，却出现了两条。我们只需要一条数据就可以了，能说明A与B是认识的。在这里是取B-A。或者t0.uid<t1.uid也可以的
+```
+```sql
+设表名：table0
+字段：wid ， uid ，ontime ，offtime
+select
+	id,
+	count(distinct wid) c
+from
+	(select
+		wid,
+		concat(t0.uid,t1.uid) as id
+	from
+		(select
+			wid,
+			uid,
+			unix_timestamp(ontime,'yyyyMMdd HH:mm:ss') as ontime,
+			unix_timestamp(offtime,'yyyyMMdd HH:mm:ss') as offtime
+		from 
+			table0
+		)t0
+	join
+		(select
+			wid,
+			uid,
+			unix_timestamp(ontime,'yyyyMMdd HH:mm:ss') as ontime,
+			unix_timestamp(offtime,'yyyyMMdd HH:mm:ss') as offtime
+		from 
+			table0
+		)t1
+	on t0.wid=t1.wid
+	    and t0.uid>t1.uid
+		and (abs(t0.ontime-t1.ontime)<10*60 or abs(t0.offtime-t1.offtime)<10*60)
+		
+	)t0
+group by 
+	id
+having
+	c>=3
+```
+方法二,来自王知无大数据(保留答案,这里有个问题就是出现在不同网吧的可能不是同两个人,这里应该要lag用户id进行concat拼接,这里的难点就是排序了,可以在窗口中预先按照uid来排序来避免这个问题)
+```sql
+select count(uid) as com_cnt
+from(
+    select uid
+          ,count(1) as flag
+    from(
+        select wid
+              ,uid
+              ,abs(unix_timestamp(ontime,'yyyy-MM-dd HH:mm:ss')-unix_timestamp(lag(ontime,1,'1970-01-01 08:00:00') over(partition by wid order by ontime),'yyyy-MM-dd HH:mm:ss')) / 60 ontime_diff
+              ,abs(unix_timestamp(offtime,'yyyy-MM-dd HH:mm:ss')-unix_timestamp(lag(offtime,1,'1970-01-01 08:00:00') over(partition by wid order by offtime),'yyyy-MM-dd HH:mm:ss')) / 60 offtime_diff
+        from table0
+    ) m
+    where ontime_diff<=10 and offtime_diff<=10
+    group by uid
+) n
+where flag>=3
+```
+### 3.收入前一万
+现在有中国人从1980年到2020年每年每人的收入记录表A如下：
+id，year，income
+求每年收入前一万的人
+
+```sql
+with x as (
+select
+id,year,income,
+row_number() over(partition by year ,substr(income,1,4) order by income desc ) as rn  
+from 
+table3
+where rn <= 10000
+) 
+select 
+t.id,
+t.year
+from 
+(
+select
+id,year，income,
+row_number() over(partition by year order by income desc ) as rm 
+from 
+x 
+where rm <= 10000
+) t
+```
+
+```
+spark中action算子top获取前1万,思想是分治,每个组获取前一万,然后在reduce端汇总
+```

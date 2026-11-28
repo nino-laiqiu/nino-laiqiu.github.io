@@ -1115,6 +1115,7 @@ main {
 
 .prose table {
   width: 100%;
+  min-width: max-content;
   border-collapse: collapse;
   font-size: 14px;
   line-height: 1.65;
@@ -1723,7 +1724,53 @@ kbd {
 }
 
 /* --- responsive ----------------------------------------------------------- */
+
+/* 移动端目录：桌面用右栏，窄屏折叠成一块 */
+.toc-mobile {
+  display: none;
+  margin: 1.8em 0 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.toc-mobile summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.75em 0;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+.toc-mobile summary span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+}
+.toc-mobile ol {
+  list-style: none;
+  margin: 0 0 0.7em;
+  padding: 0;
+}
+.toc-mobile .toc-item {
+  margin: 0.5em 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.toc-mobile .toc-item--h3 {
+  padding-left: 1em;
+  font-size: 0.82rem;
+  color: var(--ink-2);
+}
+
 @media (max-width: 1080px) {
+  .toc-mobile {
+    display: block;
+  }
   .post-layout {
     grid-template-columns: minmax(0, 1fr);
     justify-content: center;
@@ -1839,12 +1886,36 @@ kbd {
   .prose {
     font-size: 16.5px;
     line-height: 1.9;
-  }  .prose h2 {
+  }
+  .prose h2 {
     font-size: 21px;
   }
+  /* 代码块在窄屏满宽显示，右侧留一道渐隐提示还能横向滚动 */
+  .prose figure.code {
+    margin-left: -18px;
+    margin-right: -18px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    position: relative;
+  }
+  .prose figure.code::after {
+    content: '';
+    position: absolute;
+    top: 33px;
+    right: 0;
+    bottom: 0;
+    width: 26px;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0), var(--code-bg));
+    pointer-events: none;
+  }
+  .code-head {
+    padding-left: 18px;
+    padding-right: 14px;
+  }
   .prose figure.code pre {
-    font-size: 12.4px;
-    padding: 14px;
+    font-size: 12.6px;
+    padding: 14px 18px;
   }
   .hero-actions .btn {
     padding: 10px 18px;

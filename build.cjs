@@ -314,7 +314,12 @@ function searchIndex(posts) {
 }
 
 function main() {
-  fs.rmSync(DIST, { recursive: true, force: true });
+  try {
+    fs.rmSync(DIST, { recursive: true, force: true, maxRetries: 10, retryDelay: 150 });
+  } catch (e) {
+    // 预览服务器占着文件句柄时 Windows 会拒绝删除；退化为就地覆盖
+    console.warn('warn: 无法清空 dist（' + e.code + '），改为就地覆盖');
+  }
   ensureDir(DIST);
 
   const posts = readPosts();

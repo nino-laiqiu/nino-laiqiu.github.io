@@ -70,7 +70,7 @@ Get-Process node | Stop-Process -Force      # 先停预览
 & F:\node\node.exe build.cjs                # 期望 built 31 posts, 10 categories, 15 tags -> dist/
 ```
 
-当前产物规模：255 个 HTML、326 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。
+当前产物规模：256 个 HTML、327 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。站点现有 29 篇文章、10 个分类、15 个标签。
 
 ## 5. 三道产物校验
 
@@ -90,7 +90,7 @@ Get-Process node | Stop-Process -Force      # 先停预览
 & F:\node\node.exe _tools\qa.cjs             # 期望 problems: 0
 ```
 
-- `gen-urls` 当前产出 254 条 URL，`qa` 逐条跑 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
+- `gen-urls` 当前产出 255 条 URL，`qa` 逐条跑 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
 - 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/search/`、任一新旧文章页、320 与 390 宽度。
 - 没有深色模式（主题切换已移除），不需要再验。
 
@@ -134,4 +134,5 @@ curl.exe -sS -x http://127.0.0.1:7897 -o NUL -w "%{http_code} %{size_download}\n
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
 4. 站点身份：`site.json` 的 `author` 为 **童勇涛**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
 5. 首页只保留：hero、统计条、全部笔记（分类/标签/最近更新/学习路径/关于 均已按需求移除）。
+
 

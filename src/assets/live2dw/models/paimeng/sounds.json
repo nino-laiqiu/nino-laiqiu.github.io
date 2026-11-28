@@ -1,0 +1,90 @@
+{
+  "Tap": [
+    {
+      "file": "sounds/啊 我明白了_01.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/吃了很多好吃的呢_01.mp3",
+      "delay": 500
+    },
+    {
+      "file": "sounds/一直支持着你哦.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/这个笑话说很多次就不好笑了.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/你在外面还有其他食品.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/对事物要有敬畏之心.mp3",
+      "delay": 500
+    },
+    {
+      "file": "sounds/最近好累啊.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/这么说来你就是我的妹妹了.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/咕嘟咕嘟咕嘟.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/好无聊啊.mp3",
+      "delay": 0
+    }
+  ],
+  "Tap头部": [
+    {
+      "file": "sounds/嘿嘿嘿 羡慕吗.mp3",
+      "delay": 0
+    },
+    null,
+    null,
+    null,
+    {
+      "file": "sounds/陪你旅行到现在.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/嗯！？.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/身体不舒服.mp3",
+      "delay": 0
+    }
+  ],
+  "Taphead1": [
+    null
+  ],
+  "Start": [
+    {
+      "file": "sounds/陪你旅行到现在.mp3",
+      "delay": 0
+    }
+  ],
+  "Shake": [
+    {
+      "file": "sounds/嗯！？.mp3",
+      "delay": 0
+    },
+    {
+      "file": "sounds/身体不舒服.mp3",
+      "delay": 0
+    }
+  ],
+  "Leave": [
+    {
+      "file": "sounds/一直支持着你哦.mp3",
+      "delay": 0
+    }
+  ]
+}

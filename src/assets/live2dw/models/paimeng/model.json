@@ -1,0 +1,125 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "paimeng.moc3",
+    "Textures": [
+      "paimeng.4096/texture_00.png"
+    ],
+    "Physics": "paimeng.physics3.json",
+    "Motions": {
+      "Tap": [
+        {
+          "File": "motions/啊 我明白了.motion3.json",
+          "Name": "啊 我明白了"
+        },
+        {
+          "File": "motions/吃到好吃的.motion3.json",
+          "Name": "吃了好吃的"
+        },
+        {
+          "File": "motions/派蒙一直支持着你哦.motion3.json",
+          "Name": "派蒙会一直支持着你哦"
+        },
+        {
+          "File": "motions/知道你要说什么.motion3.json",
+          "Name": "一看你张嘴就知道你要说什么"
+        },
+        {
+          "File": "motions/难道你在外面还有其他的应急食品吗.motion3.json"
+        },
+        {
+          "File": "motions/duishiwuyaoyoujingweizhixin.motion3.motion3.json",
+          "Name": "对食物要有敬畏之心"
+        },
+        {
+          "File": "motions/最近好累啊.motion3.json"
+        },
+        {
+          "File": "motions/这么说来你就是我的妹妹了.motion3.json"
+        },
+        {
+          "File": "motions/咕嘟咕嘟.motion3.json"
+        },
+        {
+          "File": "motions/好无聊.motion3.json"
+        }
+      ],
+      "Tap头部": [
+        {
+          "File": "motions/嘿嘿嘿，羡慕吗.motion3.json",
+          "Name": "嘿嘿嘿羡慕吧"
+        },
+        {
+          "File": "motions/欸.motion3.json",
+          "Name": "欸"
+        },
+        {
+          "File": "motions/这个 我也不太清楚.motion3.json"
+        },
+        {
+          "File": "motions/派蒙不是宠物.motion3.json"
+        },
+        {
+          "File": "motions/陪你旅行到现在.motion3.json"
+        },
+        {
+          "File": "motions/嗯.motion3.json"
+        },
+        {
+          "File": "motions/身体不太舒服.motion3.json"
+        }
+      ],
+      "Taphead1": [
+        {
+          "File": "motions/欸.motion3.json",
+          "Name": "欸？"
+        }
+      ],
+      "Start": [
+        {
+          "File": "motions/陪你旅行到现在.motion3.json"
+        }
+      ],
+      "Shake": [
+        {
+          "File": "motions/嗯.motion3.json"
+        },
+        {
+          "File": "motions/身体不太舒服.motion3.json"
+        }
+      ],
+      "Leave": [
+        {
+          "File": "motions/派蒙一直支持着你哦.motion3.json"
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ],
+  "HitAreas": [
+    {
+      "Name": "头部",
+      "Id": "face"
+    },
+    {
+      "Name": "身体",
+      "Id": "body"
+    }
+  ]
+}

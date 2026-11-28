@@ -15,12 +15,8 @@
 
 ## 1. 素材：旧站快照
 
-```powershell
-& F:\node\node.exe _import\fetch.cjs      # 抓 25 篇文章 HTML -> _import\html\
-```
-
-- 产物：`_import\html\*.html`（25 篇）、`_import\old-tree.json`（旧站 308 条路径）。
-- 验收：25 个 HTML，大小与 `_import\posts.json` 一致。
+- 已抓好的 25 篇旧页面在 `_import\html\*.html`，旧站路径清单在 `_import\old-tree.json`（308 条）。
+- 需要重新抓时：`& F:\node\node.exe _import\fetch-tree.cjs`（列目录）与 `_import\fetch-img.cjs`（正文图，带 Referer）。
 
 ## 2. 转换：HTML → Markdown
 
@@ -74,7 +70,7 @@
 & F:\node\node.exe _tools\qa.cjs             # 期望 problems: 0
 ```
 
-- 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/path/`、`/about/`、`/search/`、任一文章页、深色模式、手机宽度。
+- 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/path/`、`/search/`、`/search/`、任一文章页、深色模式、手机宽度。
 - `qa.cjs` 覆盖 173 个 URL × 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
 - 注意：预览服务器占着 `dist` 的句柄时构建会退化为就地覆盖；大改前先停服务再构建。
 
@@ -116,3 +112,4 @@ curl.exe -sS -o NUL -w "%{http_code} %{url_effective}\n" --proxy http://127.0.0.
 2. `check-links` 0 broken、`check-legacy` 0 missing：旧 URL 全部仍可达（文章路径、分类/标签、归档、分页、`/search.xml`、`/guestbook/`）。
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
 4. 站点身份：`site.json` 的 `author` 为 **童勇涛**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
+

@@ -90,7 +90,14 @@ function readPosts() {
     const rawSummary = String(fm.summary || '').replace(/\s+/g, ' ').trim();
     const excerpt = String(rendered.excerpt || '').replace(/\s+/g, ' ').trim();
     const looksCodey = (s) => !s || s.length < 12 || /^\d[\d\s]{7,}/.test(s) || /\d{7,}/.test(s);
-    const summary = looksCodey(rawSummary) && excerpt ? excerpt.slice(0, 140) : rawSummary;
+    const stripDigitRuns = (s) =>
+      s
+        .replace(/\d[\d\s]{8,}/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    let summary = looksCodey(rawSummary) && excerpt ? excerpt.slice(0, 140) : rawSummary;
+    summary = stripDigitRuns(summary);
+    if (summary.length < 12) summary = '';
     posts.push({
       file,
       title: String(fm.title || file.replace(/\.md$/, '')),
@@ -206,10 +213,12 @@ function copyAssets() {
 
 function copyFonts() {
   const pairs = [
-    ['node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2', 'instrument-serif-latin-400-normal.woff2'],
-    ['node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2', 'instrument-serif-latin-400-italic.woff2'],
+    ['node_modules/@fontsource/archivo/files/archivo-latin-400-normal.woff2', 'archivo-latin-400-normal.woff2'],
+    ['node_modules/@fontsource/archivo/files/archivo-latin-600-normal.woff2', 'archivo-latin-600-normal.woff2'],
     ['node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2', 'jetbrains-mono-latin-400-normal.woff2'],
     ['node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2', 'jetbrains-mono-latin-500-normal.woff2'],
+    ['node_modules/@fontsource/baloo-2/files/baloo-2-latin-600-normal.woff2', 'baloo-2-latin-600-normal.woff2'],
+    ['node_modules/@fontsource/baloo-2/files/baloo-2-latin-700-normal.woff2', 'baloo-2-latin-700-normal.woff2'],
   ];
   const dir = path.join(DIST, 'assets/fonts');
   ensureDir(dir);
@@ -229,11 +238,11 @@ function writeRedirect(from, to) {
 <link rel="canonical" href="${target}">
 <meta http-equiv="refresh" content="0; url=${to}">
 <style>
-  html { background: #f8f6f1; color: #171614; }
-  @media (prefers-color-scheme: dark) { html { background: #0f1012; color: #e8e4dc; } }
+  html { background: #ffffff; color: #0d1116; }
+  
   body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
          font: 15px/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-  a { color: #ad3f28; }
+  a { color: #1f45d8; }
 </style>
 </head>
 <body>
@@ -326,7 +335,7 @@ function main() {
   linkNeighbors(posts);
   const { tops, index } = buildCategoryTree(posts);
   const tags = buildTags(posts);
-  const data = { site, posts, categories: tops };
+  const data = { site, posts, categories: tops, tags };
 
   const routes = [];
 
@@ -425,7 +434,7 @@ function main() {
   const redirects = [
     ['page', '/'], ['page/2', '/'], ['page/3', '/'],
     ['archives/page', '/archives/'], ['archives/page/2', '/archives/'], ['archives/page/3', '/archives/'],
-    ['guestbook', '/about/'],
+    ['guestbook', '/'],
   ];
   for (const y of years) {
     redirects.push([`archives/${y}/page`, `/archives/${y}/`]);
@@ -466,6 +475,7 @@ function main() {
       canonical: site.url + '/categories/' + cat.path + '/',
       body: V.categoryView(data, { ...cat, posts: list }),
       active: 'themes',
+      bodyClass: 'is-theme',
     }));
     routes.push({ loc: '/categories/' + cat.path + '/' });
   }
@@ -493,26 +503,7 @@ function main() {
     routes.push({ loc: '/tags/' + tag.slug + '/' });
   }
 
-  // 学习路径 / 关于 / 搜索
-  write('path/index.html', layout({
-    site,
-    title: '学习路径',
-    description: '按主题串起一条阅读顺序。',
-    canonical: site.url + '/path/',
-    body: V.pathView(data),
-    active: 'path',
-  }));
-  routes.push({ loc: '/path/' });
-
-  write('about/index.html', layout({
-    site,
-    title: '关于',
-    description: `关于 ${site.author} 与这个站点。`,
-    canonical: site.url + '/about/',
-    body: V.aboutView(data),
-    active: 'about',
-  }));
-  routes.push({ loc: '/about/' });
+  // 搜索
 
   write('search/index.html', layout({
     site,
@@ -545,3 +536,5 @@ function main() {
 }
 
 main();
+
+

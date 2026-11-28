@@ -56,6 +56,16 @@ const CATEGORY_META = {
     en: 'Data Warehouse System',
     desc: '离线数仓的数据接入、分层建模与指标口径。',
   },
+  'Data Analysis': {
+    zh: '数据分析',
+    en: 'Data Analysis',
+    desc: '在 ClickHouse 上做用户行为分析：漏斗、留存与路径。',
+  },
+  'Data Analysis/SQL': {
+    zh: 'SQL',
+    en: 'SQL',
+    desc: 'SQL 速查、练习题，以及数仓里的报表实现。',
+  },
 };
 
 function ensureDir(dir) {

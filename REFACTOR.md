@@ -1,115 +1,136 @@
-# 重构流程（标准步骤）
+# 开发与发布流程（标准步骤）
 
-本站是从旧 Hexo 站点迁移来的手写静态站。任何改动都按下面的顺序走，每一步都有明确的验收标准，不达标不进入下一步，也不推送。
+本站是从旧 Hexo 站点迁移来的手写静态站，同时发布到 GitHub Pages 与 Vercel（同一个 `dist/`）。
+任何改动都按下面的顺序走，每一步都有验收标准，不达标不进入下一步，也不推送。
 
 ## 0. 环境
 
 | 项 | 值 |
 | --- | --- |
-| Node | `F:\node\node.exe` v18.19.0（CJS 生成器，不依赖 ESM） |
-| npm | `& F:\node\node.exe 'F:\node\node_modules\npm\bin\npm-cli.js' …`，必须加 `--registry=https://registry.npmmirror.com` |
-| 预览端口 | `http://127.0.0.1:4173` |
+| Node | `F:\node\node.exe` v18.19.0（生成器是 CJS，本机够用；CI 用 Node 22） |
+| npm | `& F:\node\node.exe 'F:\node\node_modules\npm\bin\npm-cli.js' …`（`.npmrc` 已锁 npmmirror） |
+| 预览端口 | `http://127.0.0.1:4173`（`_tools\serve.cjs` 服务 `dist/`） |
 | 代理（访问 GitHub 用） | `http://127.0.0.1:7897` |
+| 凭证 | `E:\dsh-home\.credentials.yaml` 的 `GITHUB_MCP_PAT`（需 `workflow` scope） |
 
-> pwsh 不能把 node 的输出接管道或重定向（会触发命名管道拒绝），一律裸调用；需要落盘就让脚本自己写文件。
+> pwsh 不能把 node 的输出接管道或重定向（会触发命名管道拒绝），一律裸调用；要落盘就让脚本自己写文件。
+> 构建前必须先 `Get-Process node | Stop-Process -Force`，否则预览服务占着 `dist` 会报 `ENOTEMPTY` / `EPERM copyfile`。
 
-## 1. 素材：旧站快照
+## 1. 结构与设计
 
-- 已抓好的 25 篇旧页面在 `_import\html\*.html`，旧站路径清单在 `_import\old-tree.json`（308 条）。
-- 需要重新抓时：`& F:\node\node.exe _import\fetch-tree.cjs`（列目录）与 `_import\fetch-img.cjs`（正文图，带 Referer）。
-
-## 2. 转换：HTML → Markdown
-
-```powershell
-& F:\node\node.exe _import\import.cjs
+```
+build.cjs            构建入口：读 src/posts/*.md → 写 dist/
+site.json            站点身份：title/author/tagline/url/since/description
+lib/text.cjs         文本工具（esc / dateShort / charCount / readingTime）
+lib/markdown.cjs     markdown-it：anchor(h-<n>) / hljs fence / TOC / excerpt / 表格包裹 / 外链
+lib/layout.cjs       页面骨架：head（preload 字体）/ 胶囊页头 / footer / 搜索 dialog / 脚本注入
+lib/views.cjs        各页视图：home / post / archives / categories / tags / search / 404 …
+src/posts/*.md       文章（frontmatter: title/date/permalink/categories/tags/summary）
+src/assets/css       site.css（全部样式，末尾是一轮轮覆盖块）
+src/assets/js        site.js（搜索、TOC、复制、音符、花瓣、头像点击）/ live2d.js（派蒙）
+src/assets/img       头像与正文图
+src/assets/fonts     hero-serif-{sc,en}.woff2（汉字/拉丁子集）
+src/assets/live2dw   派蒙模型与运行时（39 个文件，6.75MB）
 ```
 
-- 产物：`_import\md\*.md`，frontmatter 含 `title/date/permalink/categories/tags/summary`。
-- 保真约定：段落内换行转成「行尾两空格 + 换行」（配合 markdown-it `breaks:true` 渲染成 `<br>`）；`<strong>/<em>` 跨行时直接输出原始 HTML，绕开 CommonMark 的 flanking 规则；代码块语言与文本原样保留；`<table>` 保留 HTML 并包 `.table-wrap`。
-- 验收：无异常退出，md 数量 25。
+视觉方向：粉白二次元 + 局部玻璃材质。只有页头（`.site-header`）与搜索弹窗（`.search-panel`）用 `backdrop-filter`，其余是白卡片。
+首页三段：满屏 hero（≥1200 垂直居中的左文案 + 右 440px 头像）→ 统计条 `.stats-strip` → 全部笔记 `.index`。
+`categories` 的中文显示名在 `build.cjs` 的 `CATEGORY_META` 里维护，新增一级/二级主题时必须同步加。
 
-## 3. 逐篇保真校验（旧 HTML vs 新 Markdown）
+## 2. 新增/修改文章
 
-```powershell
-& F:\node\node.exe _import\verify.cjs    # 期望 25/25 posts verified OK
+- 把 md 放进 `src/posts/`，frontmatter 照现有文章写：
+
+```yaml
+---
+title: "标题"
+date: 2025-05-03T10:00:00+08:00
+permalink: "2025/05/03/Slug-Name"
+categories: ["Data Analysis"]
+tags: ["ClickHouse", "Path Analysis"]
+summary: "一句话摘要，代码类文章不要直接截正文的开头数字"
+---
 ```
 
-比较项：代码块文本与语言、标题序列、纯文本（剔除行号）、`li` 数量与嵌套、图片数。
+- `permalink` 决定线上路径 `/2025/05/03/Slug-Name/`；`categories` 用英文原名（和 `CATEGORY_META` 的 key 对齐）。
+- 正文图片放 `src/assets/img/<Slug>-N.<ext>`，md 里写 `/assets/img/<Slug>-N.<ext>`（jianshu 图实际是 webp，扩展名要写 `.webp`，否则静态托管会按 png 返回、浏览器解码失败）。
 
-## 4. 同步到站点源目录
+## 3. 旧站迁移链路（只在改动迁移逻辑时用）
 
-```powershell
-& F:\node\node.exe _tools\sync-posts.cjs
-```
+1. 旧站 25 页 HTML 在 `_import\html\`，路径清单 `_import\old-tree.json`
+2. `_import\import.cjs` 转 md（约定：段内换行用「行尾两空格」+ markdown-it `breaks:true`；跨行 `<strong>/<em>` 直接输出原始 HTML；`<table>` 保留并包 `.table-wrap`）
+3. `_import\verify.cjs` → 期望 `25/25 posts verified OK`
+4. `_tools\sync-posts.cjs` → 复制到 `src\posts\`
+5. `_tools\check-dist.cjs` → 期望 `25/25 posts match original`（只覆盖迁移来的 25 篇；新增文章不在其内）
 
-- 把 md 复制到 `src\posts\`，并把 `/posts/<slug>/img-1` 重写为 `/assets/img/<slug>-1.png`。
-- 验收：`src\posts` 25 个 md。
-
-## 5. 构建
-
-```powershell
-& F:\node\node.exe build.cjs    # 期望：built 25 posts, 8 categories, 7 tags -> dist/
-```
-
-产物 `dist/`：173 个 HTML、187 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。
-
-## 6. 三道产物校验
+## 4. 构建
 
 ```powershell
-& F:\node\node.exe _tools\check-dist.cjs     # 期望 DIST CHECK: 25/25 posts match original
-& F:\node\node.exe _tools\check-links.cjs    # 期望 broken internal refs: 0
-& F:\node\node.exe _tools\check-legacy.cjs   # 期望旧站 64 个页面 0 missing
+Get-Process node | Stop-Process -Force      # 先停预览
+& F:\node\node.exe build.cjs                # 期望 built 28 posts, 9 categories, 11 tags -> dist/
 ```
 
-任一不达标：回到第 1–2 步查转换，不要改 `dist`。
+当前产物规模：213 个 HTML、275 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。
 
-## 7. 本地预览与视觉 QA
+## 5. 三道产物校验
+
+```powershell
+& F:\node\node.exe _tools\check-dist.cjs     # 25/25 posts match original
+& F:\node\node.exe _tools\check-links.cjs    # broken internal refs: 0
+& F:\node\node.exe _tools\check-legacy.cjs   # 旧站页面 0 missing
+```
+
+任一不达标：回到转换链路查，不要手改 `dist/`。
+
+## 6. 本地预览与视觉 QA
 
 ```powershell
 & F:\node\node.exe _tools\serve.cjs          # 后台跑，服务 dist
+& F:\node\node.exe _tools\gen-urls.cjs       # 重新生成 URL 清单（增删页面后必做）
 & F:\node\node.exe _tools\qa.cjs             # 期望 problems: 0
 ```
 
-- 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/path/`、`/search/`、`/search/`、任一文章页、深色模式、手机宽度。
-- `qa.cjs` 覆盖 173 个 URL × 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
-- 注意：预览服务器占着 `dist` 的句柄时构建会退化为就地覆盖；大改前先停服务再构建。
+- `gen-urls` 当前产出约 212 条 URL，`qa` 逐条跑 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
+- 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/search/`、任一新旧文章页、320 与 390 宽度。
+- 没有深色模式（主题切换已移除），不需要再验。
 
-## 8. 提交与推送
+## 7. 提交与推送
 
 ```powershell
-# 工作区改动同步到部署仓库（E:\ai\_deploy\repo 保留 52 条旧历史）
-& F:\node\node.exe _tools\sync-repo.cjs
+& F:\node\node.exe _tools\sync-repo.cjs      # 同步到 E:\ai\_deploy\repo（保留旧提交历史）
 
 cd E:\ai\_deploy\repo
+& F:\node\node.exe 'F:\node\node_modules\npm\bin\npm-cli.js' ci --no-fund --no-audit
+& F:\node\node.exe build.cjs                  # 干净环境里再验一次构建
 git add -A
 git commit -m "…"
 git -c http.proxy=http://127.0.0.1:7897 -c https.proxy=http://127.0.0.1:7897 `
-    push "https://nino-laiqiu:<token>@github.com/nino-laiqiu/nino-laiqiu.github.io.git" main
+    push "https://nino-laiqiu:<token>@github.com/nino-laiqiu/nino-laiqiu.github.io.git" main:main
 ```
 
-- token 必须含 `workflow` scope（否则添加/更新 `.github/workflows/deploy.yml` 会被拒）。
-- 直连 github.com:443 超时，必须走代理；URL 里用 `nino-laiqiu:<token>@`，`x-access-token:` 形式会认证失败。
-- **推送闸门：本地预览确认无误后才推。**
+- `sync-repo.cjs` 的 files 列表：`build.cjs / serve.cjs / site.json / package.json / package-lock.json / README.md / REFACTOR.md / .gitignore / .npmrc / vercel.json` 以及 `.github/ lib/ src/`。
+- token 必须含 `workflow` scope；直连 github.com:443 超时，必须走代理；URL 用 `nino-laiqiu:<token>@`（`x-access-token:` 形式会认证失败）。
+- **推送闸门：本地预览 + 全绿校验，且用户明确同意后才推。**
 
-## 9. 发布与线上验证
+## 8. 发布与线上验证
 
-- Actions：`.github/workflows/deploy.yml`（push main 触发，`npm ci` → `npm run build` → `upload-pages-artifact` → `deploy-pages`）。
-- Pages 必须为 `build_type=workflow`（`PUT /repos/{o}/{r}/pages`，body 只有 `{"build_type":"workflow"}`）。
-- 验收：
+- GitHub Pages：`.github/workflows/deploy.yml`（push main 触发，`npm ci` → `npm run build` → `upload-pages-artifact` → `deploy-pages`），Pages 必须是 `build_type=workflow`。
+- Vercel：`vercel.json` 约定 `buildCommand=npm run build`、`outputDirectory=dist`、`framework=null`，由 GitHub push 自动触发。
+- 两个域名都要验（正文与资源）：
 
 ```powershell
-curl.exe -sS -o NUL -w "%{http_code} %{url_effective}\n" --proxy http://127.0.0.1:7897 `
+curl.exe -sS -x http://127.0.0.1:7897 -o NUL -w "%{http_code} %{size_download}\n" `
   https://nino-laiqiu.github.io/ `
-  https://nino-laiqiu.github.io/2020/12/10/Data-System-Warehouse/ `
-  https://nino-laiqiu.github.io/feed.xml
+  https://nino-laiqiu-github-io.vercel.app/ `
+  https://nino-laiqiu.github.io/assets/css/site.css
 ```
 
-选中几页用无头浏览器加载，确认失败请求 0、标题与正文正确。
+两份首页 HTML 字节数应当一致（同源同产物）。
 
 ## 不变量（每次都必须成立）
 
-1. `verify` 25/25、`check-dist` 25/25：正文与旧站逐篇一致。
-2. `check-links` 0 broken、`check-legacy` 0 missing：旧 URL 全部仍可达（文章路径、分类/标签、归档、分页、`/search.xml`、`/guestbook/`）。
+1. `check-dist` 25/25：迁移来的 25 篇正文与旧站逐篇一致。
+2. `check-links` 0 broken、`check-legacy` 0 missing：旧 URL 全部仍可达。
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
 4. 站点身份：`site.json` 的 `author` 为 **童勇涛**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
-
+5. 首页只保留：hero、统计条、全部笔记（分类/标签/最近更新/学习路径/关于 均已按需求移除）。

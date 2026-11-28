@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_import/html/
+_shots/
+public/
+*.log
+.DS_Store
+Thumbs.db

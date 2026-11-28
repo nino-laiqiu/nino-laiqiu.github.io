@@ -1,0 +1,25 @@
+{
+  "name": "nino-laiqiu.github.io",
+  "private": true,
+  "version": "2.0.0",
+  "description": "tongyongtao's blog — a hand-written static site",
+  "scripts": {
+    "build": "node build.cjs",
+    "serve": "node serve.cjs",
+    "dev": "node build.cjs && node serve.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "highlight.js": "^11.12.0",
+    "js-yaml": "^5.5.0",
+    "markdown-it": "^15.0.3",
+    "markdown-it-anchor": "^10.1.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0"
+  }
+}

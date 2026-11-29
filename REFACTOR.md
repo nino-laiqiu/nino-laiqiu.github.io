@@ -132,7 +132,7 @@ curl.exe -sS -x http://127.0.0.1:7897 -o NUL -w "%{http_code} %{size_download}\n
 1. `check-dist` 25/25：迁移来的 25 篇正文与旧站逐篇一致。
 2. `check-links` 0 broken、`check-legacy` 0 missing：旧 URL 全部仍可达。
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
-4. 站点身份：`site.json` 的 `author` 为 **童勇涛**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
+4. 站点身份：`site.json` 的 `author` 为 **nino**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
 5. 首页只保留：hero、统计条、全部笔记（分类/标签/最近更新/学习路径/关于 均已按需求移除）。
 
 

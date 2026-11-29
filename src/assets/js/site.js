@@ -532,3 +532,76 @@ document.addEventListener('click', function (event) {
 
 
 
+
+/* theme toggle */
+(function () {
+  var root = document.documentElement;
+  var btn = document.querySelector('[data-theme-toggle]');
+  if (!btn) return;
+  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function apply(dark, persist) {
+    if (dark) root.setAttribute('data-theme', 'dark');
+    else root.removeAttribute('data-theme');
+    btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    if (persist) {
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+    }
+  }
+
+  apply(root.getAttribute('data-theme') === 'dark', false);
+
+  btn.addEventListener('click', function () {
+    apply(root.getAttribute('data-theme') !== 'dark', true);
+  });
+
+  if (media && media.addEventListener) {
+    media.addEventListener('change', function (event) {
+      var stored = null;
+      try { stored = localStorage.getItem('theme'); } catch (e) {}
+      if (!stored) apply(event.matches, false);
+    });
+  }
+})();
+
+
+/* keep giscus in sync with the theme toggle */
+(function () {
+  function giscusTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+  function postToGiscus() {
+    var frame = document.querySelector('iframe.giscus-frame');
+    if (!frame || !frame.contentWindow) return;
+    frame.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusTheme() } } }, 'https://giscus.app');
+  }
+  function boot() {
+    var host = document.querySelector('.giscus');
+    if (!host) return;
+    var frame = host.querySelector('iframe.giscus-frame');
+    if (frame) postToGiscus();
+    else setTimeout(boot, 400);
+  }
+  if (document.querySelector('.giscus')) {
+    boot();
+    var btn = document.querySelector('[data-theme-toggle]');
+    if (btn) btn.addEventListener('click', function () { setTimeout(postToGiscus, 60); });
+  }
+  document.addEventListener('message', function (event) {
+    if (event.origin !== 'https://giscus.app') return;
+    if (event.data && event.data.giscus) postToGiscus();
+  });
+})();
+
+/* hide the mascot while the comment area is on screen, so it never covers the form */
+(function () {
+  var doll = document.getElementById('live2d-widget');
+  var comments = document.querySelector('.comments');
+  if (!doll || !comments || !('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      doll.classList.toggle('is-away', entry.isIntersecting && entry.intersectionRatio > 0.15);
+    });
+  }, { threshold: [0, 0.15, 0.4] });
+  io.observe(comments);
+})();

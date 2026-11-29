@@ -1,5 +1,6 @@
 {
   "title": "tongyongtao",
+  "displayTitle": "Nino の日常記録",
   "author": "nino",
   "tagline": "Committed to the construction",
   "description": "大数据、分布式系统与编程语言——从原理到实现，从代码到架构，把踩过的坑与想通的事记下来。",
@@ -7,3 +8,4 @@
   "github": "https://github.com/nino-laiqiu",
   "since": 2020
 }
+

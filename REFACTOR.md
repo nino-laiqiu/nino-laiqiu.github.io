@@ -27,7 +27,7 @@ lib/layout.cjs       页面骨架：head（preload 字体）/ 胶囊页头 / foo
 lib/views.cjs        各页视图：home / post / archives / categories / tags / search / 404 …
 src/posts/*.md       文章（frontmatter: title/date/permalink/categories/tags/summary）
 src/assets/css       site.css（全部样式，末尾是一轮轮覆盖块）
-src/assets/js        site.js（搜索、TOC、复制、音符、花瓣、头像点击）/ live2d.js（派蒙）
+src/assets/js        site.js（搜索、TOC、复制、音符、花瓣、头像点击、主题切换、评论区显隐）/ live2d.js（派蒙）
 src/assets/img       头像与正文图
 src/assets/fonts     hero-serif-{sc,en}.woff2（汉字/拉丁子集）
 src/assets/intro     首屏开场视频 intro.mp4 + intro-poster.jpg
@@ -37,6 +37,13 @@ src/assets/live2dw   派蒙模型与运行时（39 个文件，6.75MB）
 视觉方向：粉白二次元 + 局部玻璃材质。只有页头（`.site-header`）与搜索弹窗（`.search-panel`）用 `backdrop-filter`，其余是白卡片。
 首页三段：满屏 hero（≥1200 垂直居中的左文案 + 右 440px 头像）→ 统计条 `.stats-strip` → 全部笔记 `.index`。
 `categories` 的中文显示名在 `build.cjs` 的 `CATEGORY_META` 里维护，新增一级/二级主题时必须同步加。
+
+### 深色模式 / 关于页 / 评论 / 分享封面
+
+- 深色模式：site.json 的 displayTitle 决定浏览器标题（当前 Nino の日常記録）；<head> 内联脚本先按 localStorage['theme'] 或 prefers-color-scheme 给 <html> 加 data-theme="dark"，页头 [data-theme-toggle] 手动切换并写回 localStorage；配色全部在 site.css 的 html[data-theme="dark"] 块里，新增组件记得同步。
+- 关于页：lib/views.cjs 的 boutView(data) + uild.cjs 里 /about/ 的路由；改文案只动这一个函数。
+- 评论：giscus，lib/views.cjs 的 postView 末尾 .comments 段，参数写死 repo/category id（Announcements 分类）。**仓库需已安装 giscus GitHub App**，否则 iframe 一直停在“正在加载评论”；site.js 会把当前主题用 postMessage 同步给 iframe；评论区进入视口时派蒙自动淡出（.is-away）。
+- 分享封面：src/assets/img/og-cover.jpg（1200×630），layout.cjs 里输出 og:image / 	witter:image / 	witter:card=summary_large_image。
 
 ### 首屏开场动画
 
@@ -81,7 +88,7 @@ Get-Process node | Stop-Process -Force      # 先停预览
 & F:\node\node.exe build.cjs                # 期望 built 31 posts, 10 categories, 15 tags -> dist/
 ```
 
-当前产物规模：322 个 HTML、399 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。站点现有 32 篇文章、10 个分类、21 个标签。
+当前产物规模：323 个 HTML、403 个文件（含 sitemap、feed、search-index、旧 URL 跳转页、旧 `search.xml`）。站点现有 32 篇文章、10 个分类、21 个标签。
 
 ## 5. 三道产物校验
 
@@ -101,9 +108,9 @@ Get-Process node | Stop-Process -Force      # 先停预览
 & F:\node\node.exe _tools\qa.cjs             # 期望 problems: 0
 ```
 
-- `gen-urls` 当前产出 321 条 URL，`qa` 逐条跑 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
+- `gen-urls` 当前产出 322 条 URL，`qa` 逐条跑 1440/390 两种宽度，检查横向溢出、坏图、缺 h1、空链接、console 报错。
 - 人工看：`/`、`/posts/`、`/categories/`、`/tags/`、`/search/`、任一新旧文章页、320 与 390 宽度。
-- 没有深色模式（主题切换已移除），不需要再验。
+- 深色模式要两种都看：系统深色首屏、页头按钮手动切换后搜索弹窗/文章页/评论区是否跟着变。
 
 ## 7. 提交与推送
 
@@ -145,3 +152,4 @@ curl.exe -sS -x http://127.0.0.1:7897 -o NUL -w "%{http_code} %{size_download}\n
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
 4. 站点身份：`site.json` 的 `author` 为 **nino**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
 5. 首页只保留：hero、统计条、全部笔记（分类/标签/最近更新/学习路径/关于 均已按需求移除）。
+

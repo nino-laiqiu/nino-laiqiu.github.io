@@ -517,6 +517,17 @@ function main() {
     routes.push({ loc: '/tags/' + tag.slug + '/' });
   }
 
+  // 关于
+  write('about/index.html', layout({
+    site,
+    title: '关于',
+    description: '关于 ' + site.author + '：数据工程方向的开发者，这里记录数据仓库、实时计算与工程实践。',
+    canonical: site.url + '/about/',
+    body: V.aboutView(data),
+    active: 'about',
+  }));
+  routes.push({ loc: '/about/' });
+
   // 搜索
 
   write('search/index.html', layout({

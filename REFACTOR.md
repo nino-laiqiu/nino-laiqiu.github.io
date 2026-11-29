@@ -30,12 +30,23 @@ src/assets/css       site.css（全部样式，末尾是一轮轮覆盖块）
 src/assets/js        site.js（搜索、TOC、复制、音符、花瓣、头像点击）/ live2d.js（派蒙）
 src/assets/img       头像与正文图
 src/assets/fonts     hero-serif-{sc,en}.woff2（汉字/拉丁子集）
+src/assets/intro     首屏开场视频 intro.mp4 + intro-poster.jpg
 src/assets/live2dw   派蒙模型与运行时（39 个文件，6.75MB）
 ```
 
 视觉方向：粉白二次元 + 局部玻璃材质。只有页头（`.site-header`）与搜索弹窗（`.search-panel`）用 `backdrop-filter`，其余是白卡片。
 首页三段：满屏 hero（≥1200 垂直居中的左文案 + 右 440px 头像）→ 统计条 `.stats-strip` → 全部笔记 `.index`。
 `categories` 的中文显示名在 `build.cjs` 的 `CATEGORY_META` 里维护，新增一级/二级主题时必须同步加。
+
+### 首屏开场动画
+
+- `lib/layout.cjs` 在 `<head>` 里用内联脚本判断：`matchMedia('(prefers-reduced-motion: reduce)')` 为真、或 `sessionStorage['intro-seen']` 已存在时直接跳过；否则给 `<html>` 加 `intro-first`。
+- 页头前是 `.intro` 覆盖层：`<video id="intro-video" src="/assets/intro/intro.mp4" poster="/assets/intro/intro-poster.jpg" playsinline preload="none">` + 「点击进入」+「跳过」。
+- `src/assets/js/site.js` 末尾的 IIFE：先尝试有声 `play()`，被浏览器拦下就显示 `点击进入`；`ended` / 点击跳过 / Esc / 12s 兜底都会 `finish()` → 给遮罩加 `.is-leaving`（0.78s 溶解）→ 820ms 后移除节点、解除 `intro-first`、写入 `sessionStorage['intro-seen']`。
+- 视频必须 H.264 + AAC（源片常是 HEVC，Chrome 放不了），转码命令：
+  `ffmpeg -i in.mp4 -c:v libx264 -profile:v high -crf 24 -preset slow -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" src/assets/intro/intro.mp4`（ffmpeg 在 `_tools/node_modules/@ffmpeg-installer/win32-x64/ffmpeg.exe`）。
+- `preload="none"` 是必须的：否则每个页面都会去拉视频，`qa` 会慢到翻倍。
+- 测试时用新标签页；同一标签页只会播一次（`qa.cjs` 里已用 `evaluateOnNewDocument` 预写 `intro-seen` 跳过）。
 
 ## 2. 新增/修改文章
 
@@ -134,7 +145,3 @@ curl.exe -sS -x http://127.0.0.1:7897 -o NUL -w "%{http_code} %{size_download}\n
 3. `qa` 0 problems：1440 与 390 双宽无溢出、无坏图、无 console 报错。
 4. 站点身份：`site.json` 的 `author` 为 **nino**，品牌字 `tongyongtao`，tagline `Committed to the construction`。
 5. 首页只保留：hero、统计条、全部笔记（分类/标签/最近更新/学习路径/关于 均已按需求移除）。
-
-
-
-

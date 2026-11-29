@@ -475,3 +475,60 @@ document.addEventListener('click', function (event) {
     });
   }, { passive: true });
 })();
+/* first-visit intro video: once per session, skippable */
+(function () {
+  var html = document.documentElement;
+  if (!html.classList.contains('intro-first')) return;
+  var overlay = document.getElementById('intro');
+  var video = document.getElementById('intro-video');
+  var skip = overlay ? overlay.querySelector('[data-intro-skip]') : null;
+  var playBtn = overlay ? overlay.querySelector('[data-intro-play]') : null;
+  var finished = false;
+  var timer = null;
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    if (timer) window.clearTimeout(timer);
+    try { sessionStorage.setItem('intro-seen', '1'); } catch (e) {}
+    if (overlay) overlay.classList.add('is-leaving');
+    window.setTimeout(function () {
+      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      html.classList.remove('intro-first');
+      if (video) { try { video.pause(); } catch (e) {} }
+    }, 820);
+  }
+
+  if (!video) { finish(); return; }
+  video.addEventListener('ended', finish);
+  video.addEventListener('error', finish);
+  if (skip) skip.addEventListener('click', finish);
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape') finish();
+  });
+
+  function start() {
+    video.muted = false;
+    var p = video.play();
+    if (p && typeof p.then === 'function') {
+      p.then(function () {
+        if (overlay) overlay.classList.remove('is-blocked');
+      }).catch(function () {
+        if (overlay) overlay.classList.add('is-blocked');
+      });
+    }
+  }
+
+  if (playBtn) {
+    playBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      start();
+    });
+  }
+
+  start();
+  timer = window.setTimeout(finish, 12000);
+})();
+
+
+

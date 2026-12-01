@@ -1,9 +1,12 @@
 ---
 title: "Clickhouse 流量分析（三）：路径分析案例"
+featured: true
 date: 2025-05-03T10:00:00+08:00
 permalink: "2025/05/03/Clickhouse-Path-Analysis"
 categories: ["Data Analysis"]
 tags: ["ClickHouse","Path Analysis"]
+series: "ClickHouse 流量分析"
+series_no: 3
 summary: "用 sequenceMatch / sequenceCount 做路径分析：模式语法、同一秒事件的误差来源，以及关键路径的统计例子。"
 ---
 ## 1. 路径分析定义
@@ -409,3 +412,5 @@ systemctl disable firewalld.service
 这个注释千万不能去掉....暂时不知道怎么处理..卸载重装吧
 
 [clickhouse卸载重装](https://blog.csdn.net/zjx_z/article/details/95449050)
+
+

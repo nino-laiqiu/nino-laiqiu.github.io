@@ -1,9 +1,12 @@
 ---
 title: "Clickhouse 流量分析（一）：漏斗分析案例"
+featured: true
 date: 2025-05-01T10:00:00+08:00
 permalink: "2025/05/01/Clickhouse-Funnel-Analysis"
 categories: ["Data Analysis"]
 tags: ["ClickHouse","Funnel Analysis"]
+series: "ClickHouse 流量分析"
+series_no: 1
 summary: "用 ClickHouse 的 windowFunnel 做有序漏斗：函数参数、建表与造数、按用户统计各层转化的完整例子。"
 ---
 ## 1. 漏斗分析定义
@@ -280,3 +283,5 @@ from nonodb.log_action_tf
 where toDate(eventTime) >= '2021-01-01'
 group by uid,toDate(eventTime) ) group by day order by  day;
 ```
+
+

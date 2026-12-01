@@ -130,6 +130,9 @@ function readPosts() {
       proseText,
       count,
       minutes: T.readingMinutes(count),
+      series: fm.series ? String(fm.series) : '',
+      seriesNo: Number(fm.series_no ?? fm.seriesNo) || 0,
+      featured: fm.featured === true,
       neighbors: {},
     });
   }
@@ -200,6 +203,37 @@ function linkNeighbors(posts) {
     post.neighbors.prev = asc[i - 1] || null;
     post.neighbors.next = asc[i + 1] || null;
   });
+}
+
+// 相关文章：标签按稀有度加权（idf），再叠加同主题/同细分分类的加成
+function computeRelated(posts) {
+  const N = posts.length;
+  const df = new Map();
+  for (const p of posts) {
+    for (const t of new Set(p.tags)) df.set(t, (df.get(t) || 0) + 1);
+  }
+  const idf = (t) => Math.log((N + 1) / ((df.get(t) || 0) + 1)) + 1;
+  const themeOf = (p) => String(p.categoryKey || '').split('/')[0];
+
+  for (const p of posts) {
+    const scored = posts
+      .filter((q) => q !== p)
+      .map((q) => {
+        let score = 0;
+        const seen = new Set();
+        for (const t of p.tags) {
+          if (!seen.has(t) && q.tags.includes(t)) {
+            seen.add(t);
+            score += idf(t);
+          }
+        }
+        if (themeOf(p) && themeOf(q) === themeOf(p)) score += 2.4;
+        if (p.categoryKey && q.categoryKey === p.categoryKey) score += 1.2;
+        return { post: q, score };
+      })
+      .sort((a, b) => b.score - a.score || (a.post.date < b.post.date ? 1 : -1));
+    p.related = scored.slice(0, 3).map((s) => s.post);
+  }
 }
 
 function copyAssets() {
@@ -343,6 +377,7 @@ function main() {
 
   const posts = readPosts();
   linkNeighbors(posts);
+  computeRelated(posts);
   const { tops, index } = buildCategoryTree(posts);
   const tags = buildTags(posts);
   const data = { site, posts, categories: tops, tags };

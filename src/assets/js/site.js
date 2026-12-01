@@ -35,32 +35,34 @@
     return indexPromise;
   }
 
-  function search(posts, query) {
+  function search(posts, query, themeFilter) {
     var q = query.trim().toLowerCase();
-    if (!q) return [];
     var terms = q.split(/\s+/).filter(Boolean);
     var scored = [];
     posts.forEach(function (p) {
-      var title = (p.t || '').toLowerCase();
-      var tags = (p.g || []).join(' ').toLowerCase();
-      var theme = (p.c || '').toLowerCase();
-      var summary = (p.s || '').toLowerCase();
-      var body = (p.x || '').toLowerCase();
-      var haystack = [title, tags, theme, summary, body].join(' ');
-      var ok = terms.every(function (term) {
-        return haystack.indexOf(term) !== -1;
-      });
-      if (!ok) return;
+      if (themeFilter && p.c !== themeFilter) return;
       var score = 0;
-      terms.forEach(function (term) {
-        if (title === term) score += 120;
-        if (title.indexOf(term) === 0) score += 60;
-        if (title.indexOf(term) !== -1) score += 40;
-        if (tags.indexOf(term) !== -1) score += 18;
-        if (summary.indexOf(term) !== -1) score += 12;
-        if (theme.indexOf(term) !== -1) score += 8;
-        if (body.indexOf(term) !== -1) score += 4;
-      });
+      if (q) {
+        var title = (p.t || '').toLowerCase();
+        var tags = (p.g || []).join(' ').toLowerCase();
+        var theme = (p.c || '').toLowerCase();
+        var summary = (p.s || '').toLowerCase();
+        var body = (p.x || '').toLowerCase();
+        var haystack = [title, tags, theme, summary, body].join(' ');
+        var ok = terms.every(function (term) {
+          return haystack.indexOf(term) !== -1;
+        });
+        if (!ok) return;
+        terms.forEach(function (term) {
+          if (title === term) score += 120;
+          if (title.indexOf(term) === 0) score += 60;
+          if (title.indexOf(term) !== -1) score += 40;
+          if (tags.indexOf(term) !== -1) score += 18;
+          if (summary.indexOf(term) !== -1) score += 12;
+          if (theme.indexOf(term) !== -1) score += 8;
+          if (body.indexOf(term) !== -1) score += 4;
+        });
+      }
       scored.push({ p: p, score: score });
     });
     scored.sort(function (a, b) {
@@ -83,20 +85,65 @@
     return base;
   }
 
-  function bindSearch(input, results) {
+  function bindSearch(input, results, themesEl, opts) {
     if (!input || !results) return;
     var active = -1;
     var items = [];
+    var activeTheme = '';
+    var themeList = [];
 
-    function render(query) {
+    function syncUrl() {
+      if (!opts || !opts.syncUrl) return;
+      var params = new URLSearchParams(location.search);
+      var q = input.value.trim();
+      if (q) params.set('q', q);
+      else params.delete('q');
+      if (activeTheme) params.set('theme', activeTheme);
+      else params.delete('theme');
+      var qs = params.toString();
+      history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+    }
+
+    function renderThemes(posts) {
+      if (!themesEl) return;
+      var freq = {};
+      posts.forEach(function (p) {
+        if (p.c) freq[p.c] = (freq[p.c] || 0) + 1;
+      });
+      themeList = Object.keys(freq).sort(function (a, b) {
+        return freq[b] - freq[a] || a.localeCompare(b);
+      });
+      var html =
+        '<button type="button" class="st-chip' + (activeTheme === '' ? ' is-active' : '') + '" data-theme="">全部</button>' +
+        themeList
+          .map(function (t) {
+            return '<button type="button" class="st-chip' + (activeTheme === t ? ' is-active' : '') + '" data-theme="' + escHtml(t) + '">' + escHtml(t) + '</button>';
+          })
+          .join('');
+      themesEl.innerHTML = html;
+      Array.prototype.forEach.call(themesEl.querySelectorAll('.st-chip'), function (chip) {
+        chip.addEventListener('click', function () {
+          var val = chip.getAttribute('data-theme') || '';
+          if (activeTheme === val) return;
+          activeTheme = val;
+          renderThemes(posts);
+          render();
+          if (opts && opts.syncUrl) syncUrl();
+        });
+      });
+    }
+
+    function render() {
       active = -1;
-      if (!query.trim()) {
+      var query = input.value;
+      if (!query.trim() && !activeTheme) {
         results.innerHTML = '';
         return;
       }
       loadIndex().then(function (posts) {
+        if (themesEl && !themeList.length) renderThemes(posts);
         var terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        var found = search(posts, query);
+        var found = search(posts, query, activeTheme);
         if (!found.length) {
           results.innerHTML = '<p class="res-empty">没有找到匹配的文章</p>';
           items = [];
@@ -128,7 +175,8 @@
     }
 
     input.addEventListener('input', function () {
-      render(input.value);
+      render();
+      if (opts && opts.syncUrl) syncUrl();
     });
     input.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') {
@@ -142,16 +190,36 @@
         window.location.href = items[active].getAttribute('href');
       }
     });
+
+    function resetTheme() {
+      activeTheme = '';
+      themeList.length = 0;
+      render();
+      if (opts && opts.syncUrl) syncUrl();
+    }
+    function setTheme(theme) {
+      activeTheme = theme || '';
+      themeList.length = 0;
+      render();
+      if (opts && opts.syncUrl) syncUrl();
+    }
+    if (themesEl) {
+      themesEl._api = { resetTheme: resetTheme, setTheme: setTheme };
+    }
+    render();
+    return { resetTheme: resetTheme, setTheme: setTheme };
   }
 
   var dialog = document.getElementById('search-dialog');
   var dialogInput = document.getElementById('search-input');
   if (dialog && dialogInput) {
-    bindSearch(dialogInput, document.getElementById('search-results'));
+    var dialogThemes = document.getElementById('search-themes-dialog');
+    bindSearch(dialogInput, document.getElementById('search-results'), dialogThemes);
     var openDialog = function () {
       if (typeof dialog.showModal === 'function') {
         dialog.showModal();
         dialogInput.value = '';
+        if (dialogThemes && dialogThemes._api) dialogThemes._api.resetTheme();
         setTimeout(function () {
           dialogInput.focus();
         }, 20);
@@ -185,13 +253,13 @@
 
   var pageInput = document.getElementById('search-page-input');
   if (pageInput) {
-    bindSearch(pageInput, document.getElementById('search-page-results'));
-    var params = new URLSearchParams(location.search);
-    var q = params.get('q');
-    if (q) {
-      pageInput.value = q;
-      pageInput.dispatchEvent(new Event('input'));
-    }
+    var pageThemes = document.getElementById('search-themes-page');
+    var params0 = new URLSearchParams(location.search);
+    var q0 = params0.get('q');
+    var th0 = params0.get('theme');
+    if (q0) pageInput.value = q0;
+    var binder = bindSearch(pageInput, document.getElementById('search-page-results'), pageThemes, { syncUrl: true });
+    if (th0 && binder) binder.setTheme(th0);
     pageInput.focus();
   }
 
@@ -538,12 +606,13 @@ document.addEventListener('click', function (event) {
   var root = document.documentElement;
   var btn = document.querySelector('[data-theme-toggle]');
   if (!btn) return;
-  var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   function apply(dark, persist) {
     if (dark) root.setAttribute('data-theme', 'dark');
     else root.removeAttribute('data-theme');
     btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    var tm = document.getElementById('theme-color');
+    if (tm) tm.setAttribute('content', dark ? '#17111c' : '#ffffff');
     if (persist) {
       try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
     }
@@ -554,14 +623,6 @@ document.addEventListener('click', function (event) {
   btn.addEventListener('click', function () {
     apply(root.getAttribute('data-theme') !== 'dark', true);
   });
-
-  if (media && media.addEventListener) {
-    media.addEventListener('change', function (event) {
-      var stored = null;
-      try { stored = localStorage.getItem('theme'); } catch (e) {}
-      if (!stored) apply(event.matches, false);
-    });
-  }
 })();
 
 

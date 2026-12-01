@@ -1,9 +1,12 @@
 ---
 title: "Clickhouse 流量分析（二）：留存分析案例"
+featured: true
 date: 2025-05-02T10:00:00+08:00
 permalink: "2025/05/02/Clickhouse-Retention-Analysis"
 categories: ["Data Analysis"]
 tags: ["ClickHouse","Retention Analysis"]
+series: "ClickHouse 流量分析"
+series_no: 2
 summary: "用 RoaringBitmap 与 retention 函数算留存：位图求交替代 join，把两天的用户重合算到秒级。"
 ---
 ## 1. 留存分析定义
@@ -328,3 +331,5 @@ select bitmapToArray(bitmapAndnot(bitmapBuild([1,2,3,4,5,6]), bitmapBuild([3,4,5
 ```sql
 SELECT bitmapAndCardinality(bitmapBuild([1,2,3,4,5,6]), bitmapBuild([3,4,5,6,7,8])) AS res;
 ```
+
+

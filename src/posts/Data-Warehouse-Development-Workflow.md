@@ -1,5 +1,6 @@
 ---
 title: "数仓开发工作流：把写 SQL 变成一条可校验的流水线"
+featured: true
 date: 2026-11-28T21:00:00+08:00
 permalink: "2026/11/28/Data-Warehouse-Development-Workflow"
 categories: ["Project practice results", "Data Warehouse System"]
@@ -141,3 +142,4 @@ python tools/inspect.py
 这套流程不追求让 AI 一次写对 SQL，而是让“写错”变得可见：口径有唯一来源，双轨留下选择证据，门禁只认证据，全过程有 journal 可回放。真正的收益不是快了，而是**下一次改同一张表时，知道自己上次为什么这么定**。
 
 仓库在这里：`github.com/nino-laiqiu/data-warehouse-workflow`。
+

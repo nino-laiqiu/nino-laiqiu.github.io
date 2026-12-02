@@ -2161,6 +2161,21 @@ body::after {
   box-shadow: 0 10px 22px -20px rgba(120, 52, 88, 0.6);
   transition: transform 0.22s var(--spring), color 0.2s ease, border-color 0.2s ease;
 }
+button.round-link {
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  line-height: 1;
+}
+.round-link.is-playing {
+  color: var(--accent);
+  border-color: rgba(255, 173, 205, 0.9);
+}
+.music-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .round-link:hover {
   transform: translateY(-2px);
   color: var(--accent);
@@ -2194,7 +2209,11 @@ body::after {
   border-radius: 50%;
   border: 5px solid #fff;
   display: block;
+  transition: transform 0.3s var(--spring);
+  will-change: transform;
 }
+/* vinyl spin is driven by JS (site.js music toggle):
+   playing -> rAF rotates the img; paused -> transitions back to 0deg */
 .hero-avatar-dot {
   position: absolute;
   right: 18px;
@@ -4676,3 +4695,4 @@ html[data-theme="dark"] .f-series {
   background: rgba(255, 111, 174, 0.14);
   color: #ffb6d5;
 }
+

@@ -666,3 +666,224 @@ document.addEventListener('click', function (event) {
   }, { threshold: [0, 0.15, 0.4] });
   io.observe(comments);
 })();
+
+/* click fireworks: one burst, one accent hue, a bright core flash and a fading shell —
+   restrained (no hue cycling, no random glitter) per the frontend-design taste rules */
+(function () {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!document.createElement('canvas').getContext) return;
+
+  var cv = document.createElement('canvas');
+  cv.id = 'fx-fireworks';
+  cv.setAttribute('aria-hidden', 'true');
+  cv.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;';
+  document.body.appendChild(cv);
+  var ctx = cv.getContext('2d');
+
+  var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
+    W = cv.width = Math.round(innerWidth * dpr);
+    H = cv.height = Math.round(innerHeight * dpr);
+    cv.style.width = innerWidth + 'px';
+    cv.style.height = innerHeight + 'px';
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  var parts = [];
+  var cores = [];
+  var MAX = 600;
+  var raf = 0;
+  var last = 0;
+
+  // one burst uses ONE hue (no per-particle hue cycling): the site's own palette
+  var HUES = [
+    { h: 338, s: 88, l: 58 },  // accent pink #f0448a
+    { h: 46,  s: 98, l: 66 },  // lemon gold #ffcf5c
+    { h: 200, s: 100, l: 67 }  // sky blue #56c8ff
+  ];
+
+  function hsla(h, s, l, a) {
+    return 'hsla(' + h + ',' + s + '%,' + l + '%,' + a + ')';
+  }
+
+  function burst(cx, cy) {
+    if (parts.length > MAX) parts.length = 0;
+    var pick = HUES[Math.floor(Math.random() * HUES.length)];
+    var h = pick.h, s = pick.s, l = pick.l;
+
+    // the bright flash where it bursts
+    cores.push({ x: cx, y: cy, r0: 5 * dpr, r1: (26 + Math.random() * 14) * dpr, t: 0, ttl: 300, h: h, s: s, l: l });
+
+    // the shell: a nearly-even ring of sparks, speed spread across the circle
+    var N = 38;
+    for (var i = 0; i < N; i++) {
+      var a = (i / N) * Math.PI * 2 + (Math.random() - 0.5) * 0.16;
+      var sp = (6.5 + Math.random() * 3.6) * dpr;
+      parts.push({
+        x: cx, y: cy, px: cx, py: cy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: 1,
+        drag: 0.9 + Math.random() * 0.06,     // slow them down as they travel
+        size: (0.9 + Math.random() * 0.9) * dpr,
+        h: h, s: s, l: l + (Math.random() * 12 - 4),
+        bright: Math.random() < 0.18          // a few brighter stars in the shell
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
+
+  function loop(now) {
+    if (!last) last = now;
+    var dt = Math.min(3, (now - last) / 16.667); // normalize toward 60fps, capped
+    last = now;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // the flash core: expands and fades, one soft light
+    for (var c = cores.length - 1; c >= 0; c--) {
+      var co = cores[c];
+      co.t += dt;
+      var k = co.t / co.ttl;
+      if (k >= 1) { cores.splice(c, 1); continue; }
+      var r = co.r0 + (co.r1 - co.r0) * (k * k);
+      var al = Math.pow(1 - k, 1.6) * 0.85;
+      var g = ctx.createRadialGradient(co.x, co.y, 0, co.x, co.y, r * 2.4);
+      g.addColorStop(0, hsla(co.h, co.s, co.l, al));
+      g.addColorStop(0.55, hsla(co.h, co.s, co.l, al * 0.35));
+      g.addColorStop(1, hsla(co.h, co.s, co.l, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(co.x, co.y, r * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // shell sparks: a fading ring of dots with tapered trails
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= Math.pow(p.drag, dt);
+      p.vy *= Math.pow(p.drag, dt);
+      p.vy += 0.02 * dpr * dt; // barely-there gravity; it reads as weight, not rain
+      p.life -= 0.015 * dt;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+
+      // shell reads bright while it flies, then melts away
+      var al = p.life > 0.55 ? 1 : (p.life / 0.55);
+      var seg = p.size * (0.5 + al * 0.9);
+      var cl = hsla(p.h, p.s, p.l, al * 0.9);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = cl;
+      ctx.lineWidth = seg * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(p.px, p.py);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+
+      // a soft glow at the head of bright stars only (kept rare)
+      if (p.bright) {
+        var g2 = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, seg * 3);
+        g2.addColorStop(0, hsla(p.h, p.s, p.l, al * 0.35));
+        g2.addColorStop(1, hsla(p.h, p.s, p.l, 0));
+        ctx.fillStyle = g2;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, seg * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (parts.length || cores.length) raf = requestAnimationFrame(loop);
+    else { raf = 0; last = 0; ctx.clearRect(0, 0, W, H); }
+  }
+
+  document.addEventListener('click', function (e) {
+    burst(e.clientX * dpr, e.clientY * dpr);
+  }, { passive: true });
+})();
+
+/* home-page music toggle: plays/pauses a single ambient track */
+(function () {
+  var btn = document.querySelector('[data-music]');
+  if (!btn) return;
+  var audio = null;
+  var playing = false;
+
+  // vinyl-style spin: rAF while playing, ease back to 0deg on pause
+  var spinImg = document.querySelector('.hero-avatar img');
+  var spinHue = 0;
+  var spinRaf = 0;
+  var spinLast = 0;
+
+  function icon(which) {
+    return which === 'pause'
+      ? '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M8 5.5h2.6v13H8zM13.4 5.5H16v13h-2.6z"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3.5 3.5 0 0 1-7 .1 3.5 3.5 0 0 1 2.4-3.34L4.6 4.2a1.2 1.2 0 0 1 .98-1.17l12.6-2.6a1.2 1.2 0 0 1 1.4 1.18v12.4A3.5 3.5 0 0 1 12.5 14 3.5 3.5 0 0 1 11 10.6V6.3L8.1 6.9v11.6h.02ZM10 18.5c.53-.58.82-1.33.82-2.14L10 4.9z"/></svg>';
+  }
+
+  function startSpin() {
+    if (!spinImg) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    spinImg.style.transition = 'none';
+    spinLast = performance.now();
+    function step(now) {
+      var dt = now - spinLast;
+      spinLast = now;
+      spinHue = (spinHue + dt * (360 / 8000)) % 360; // one full turn per 8s
+      spinImg.style.transform = 'rotate(' + spinHue + 'deg)';
+      spinRaf = requestAnimationFrame(step);
+    }
+    spinRaf = requestAnimationFrame(step);
+  }
+
+  function stopSpin() {
+    if (!spinImg) return;
+    if (spinRaf) { cancelAnimationFrame(spinRaf); spinRaf = 0; }
+    spinImg.style.transition = 'transform 1.4s cubic-bezier(.22, 1.02, .36, 1)';
+    spinImg.style.transform = 'rotate(0deg)';
+    var done = function () {
+      spinImg.style.transition = '';
+      spinImg.style.transform = '';
+      spinHue = 0;
+    };
+    spinImg.addEventListener('transitionend', function f(e) {
+      if (e.propertyName !== 'transform') return;
+      spinImg.removeEventListener('transitionend', f);
+      done();
+    }, false);
+    setTimeout(done, 1600); // safety net
+  }
+
+  function setState(on) {
+    playing = on;
+    document.documentElement.classList.toggle('is-music', on);
+    btn.setAttribute('aria-label', on ? '暂停音乐' : '播放音乐');
+    btn.title = on ? '暂停音乐' : '播放音乐';
+    var ico = btn.querySelector('.music-state') || btn;
+    ico.innerHTML = icon(on ? 'pause' : 'music');
+    btn.classList.toggle('is-playing', on);
+    if (on) startSpin(); else stopSpin();
+  }
+
+  btn.addEventListener('click', function () {
+    if (!audio) {
+      audio = new Audio('/assets/music/world-execute-me.mp3');
+      audio.preload = 'none';
+      audio.loop = false;
+      audio.addEventListener('ended', function () { setState(false); });
+      audio.addEventListener('pause', function () {
+        if (audio && !audio.ended) setState(false);
+      });
+    }
+    if (playing) {
+      audio.pause();
+      setState(false);
+    } else {
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+      setState(true);
+    }
+  });
+})();
